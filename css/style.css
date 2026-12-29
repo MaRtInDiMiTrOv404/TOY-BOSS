@@ -505,3 +505,195 @@ body.big-text .small{font-size:15px}
   #panel{max-height:94dvh}
   .panel-body{font-size:15.5px;line-height:1.5}
 }
+
+/* =====================================================================
+   v5.1 „СЕКСИ ГРАД“ — единна дизайн система: стъкло, градиенти, сенки,
+   заоблени карти, плавни преходи, километраж, мобилни корекции.
+   ===================================================================== */
+:root{
+  --glass-bg:rgba(24,16,34,.62);
+  --glass-grad:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 55%,rgba(255,207,92,.08));
+  --glass-line:rgba(255,255,255,.24);
+  --glass-shadow:0 18px 50px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.28);
+  --accent:#ffcf5c; --accent2:#ff8a3c; --pink:#ff6b9d; --cyan:#38bdf8; --green:#34d399;
+  --radius:18px;
+}
+button:focus-visible,.tab:focus-visible,.dicon:focus-visible,.papp:focus-visible,.paint-swatch:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.inp,textarea.code{font-size:16px}
+.panel-body .msg,.panel-body code,.panel-body pre,.panel-body .inp,.panel-body textarea{user-select:text;-webkit-user-select:text}
+.load-bar i{display:block;height:100%;width:40%;border-radius:6px;background:linear-gradient(90deg,#ff9d3c,#ffcf5c);animation:loadslide 1s ease-in-out infinite alternate}
+
+/* ---------- HUD: стъкло, компактен, над джойстика ---------- */
+#hud{z-index:9;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left))}
+.hud-left,.hud-row,#hudLoc,.chip,#prompt,.toast,.hbtn{
+  background:var(--glass-grad),var(--glass-bg);
+  border:1px solid var(--glass-line);
+  box-shadow:0 10px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.25);
+  backdrop-filter:blur(12px) saturate(1.35);-webkit-backdrop-filter:blur(12px) saturate(1.35);
+}
+.hud-left{max-width:min(56vw,320px);border-radius:var(--radius);padding:10px 13px;gap:5px}
+.hud-left>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money{position:relative;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.money.pop{animation:moneypop .38s ease-out}
+@keyframes moneypop{35%{transform:scale(1.09)}}
+#moneyDelta{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);font-size:14px;font-weight:900;padding:3px 10px;border-radius:999px;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#moneyDelta.show{opacity:1;animation:deltarise 1.5s ease-out forwards}
+#moneyDelta.pos{background:rgba(22,163,74,.92);color:#ecfdf5}
+#moneyDelta.neg{background:rgba(220,38,38,.92);color:#fef2f2}
+@keyframes deltarise{0%{transform:translateY(-30%);opacity:0}18%{opacity:1}100%{transform:translateY(-150%);opacity:0}}
+#hudNeeds{display:flex;gap:12px;align-items:center}
+.need-line{display:inline-flex;gap:5px;align-items:center}
+.mini-bar{display:inline-block;width:44px;height:7px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;vertical-align:middle}
+.mini-bar u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fb923c,#facc15);transition:width .5s ease}
+.mini-bar.energy u{background:linear-gradient(90deg,#38bdf8,#a78bfa)}
+.eat-now{color:#fca5a5}
+#hudLoc{border-radius:999px;padding:7px 16px;color:#ffe9c4;font-weight:800}
+#hudEvent{position:absolute;left:50%;top:calc(50px + env(safe-area-inset-top));transform:translateX(-50%);border-radius:999px;font-weight:850;color:#ffe9c4;white-space:nowrap}
+#fpsHud{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));border-radius:999px;font-variant-numeric:tabular-nums}
+#hudDrive{top:calc(88px + env(safe-area-inset-top));border-radius:999px;max-width:min(92vw,560px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.hud-right{gap:7px}
+#mini{border-radius:16px;border:1px solid var(--glass-line);box-shadow:0 12px 30px rgba(0,0,0,.42);background:rgba(10,14,24,.72)}
+.hud-row{border-radius:999px;color:#ffe9c4;font-weight:800}
+.hbtn{width:46px;height:46px;border-radius:15px;position:relative;transition:transform .1s,background .15s}
+.hbtn:hover{transform:translateY(-1px)} .hbtn:active{transform:scale(.93)}
+#prompt{border-radius:999px;padding:10px 18px;font-weight:750;z-index:8}
+#toasts{top:calc(126px + env(safe-area-inset-top));z-index:60}
+#toasts.over{top:calc(14px + env(safe-area-inset-top));bottom:auto}
+.toast{border-radius:16px;padding:10px 18px;font-weight:650;animation:toastin .32s cubic-bezier(.2,1.4,.4,1)}
+@keyframes toastin{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+@media(max-width:900px){#hudLoc{display:none}#hudEvent{top:calc(10px + env(safe-area-inset-top))}#hudDrive{top:calc(50px + env(safe-area-inset-top))}#toasts{top:calc(92px + env(safe-area-inset-top))}}
+@media(max-width:700px){
+  .hud-left{max-width:52vw}
+  #hudGoal{display:none}
+  #hudRep{display:none}
+  .mini-bar{width:30px}
+  #mini{width:112px;height:79px}
+}
+
+/* ---------- тъч: джойстикът не закрива HUD; шофиране без застъпване ---------- */
+#joyZone{top:auto;bottom:0;height:62%}
+body.driving #btnBag,body.driving #btnHorn{display:none}
+body.touch.driving .drive-pedals{bottom:calc(16px + env(safe-area-inset-bottom));right:calc(14px + env(safe-area-inset-right))}
+body.touch.driving .drive-steer{bottom:calc(16px + env(safe-area-inset-bottom));left:calc(14px + env(safe-area-inset-left))}
+body.touch.driving .t-right{left:calc(104px + env(safe-area-inset-left));right:auto;bottom:calc(104px + env(safe-area-inset-bottom))}
+body.touch.driving .t-btn.act{width:72px;height:72px}
+.drive-btn.hand{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:calc(104px + env(safe-area-inset-bottom));width:78px;height:72px;border-radius:20px;background:rgba(245,158,11,.78);border-color:rgba(253,230,138,.9);font-size:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;pointer-events:auto}
+.drive-btn{transition:transform .07s,filter .07s}
+.drive-btn.gas{background:linear-gradient(180deg,rgba(34,197,94,.88),rgba(21,128,61,.88))}
+.drive-btn.brake{background:linear-gradient(180deg,rgba(239,68,68,.88),rgba(185,28,28,.88))}
+.drive-btn.steer{background:linear-gradient(180deg,rgba(51,65,85,.82),rgba(15,23,42,.82))}
+body.touch.driving #prompt{bottom:auto;top:calc(92px + env(safe-area-inset-top))}
+
+/* ---------- километраж ---------- */
+#speedo{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:196px;height:196px;z-index:8;pointer-events:none;filter:drop-shadow(0 16px 34px rgba(0,0,0,.55));animation:speedoin .3s cubic-bezier(.2,1.4,.4,1)}
+#speedo.cart{width:168px;height:168px}
+@keyframes speedoin{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+body.touch #speedo{width:150px;height:150px;right:calc(14px + env(safe-area-inset-right));bottom:calc(126px + env(safe-area-inset-bottom))}
+body.touch #speedo.cart{width:132px;height:132px}
+@media(max-height:520px) and (pointer:coarse){body.touch #speedo{width:118px;height:118px;bottom:calc(118px + env(safe-area-inset-bottom))}}
+
+/* ---------- главно меню: анимиран фон, стъклена карта, чипове ---------- */
+#menu{overflow:auto;background:
+  radial-gradient(ellipse 60% 45% at 18% 12%,rgba(255,107,157,.30),transparent 65%),
+  radial-gradient(ellipse 55% 45% at 84% 18%,rgba(56,189,248,.28),transparent 65%),
+  radial-gradient(ellipse 70% 55% at 50% 88%,rgba(255,170,60,.30),transparent 68%),
+  linear-gradient(165deg,#241239,#17102a 48%,#2b1d12);
+  background-size:130% 130%,130% 130%,130% 130%,100% 100%;
+  animation:menuglow 14s ease-in-out infinite alternate}
+@keyframes menuglow{from{background-position:0% 0%,100% 0%,50% 100%,0 0}to{background-position:35% 25%,65% 30%,50% 65%,0 0}}
+.menu-inner{margin:auto;max-height:none;overflow:visible;padding:22px 18px;border-radius:30px;
+  background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.22);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3);
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);width:min(840px,96vw)}
+#menuArt{animation:artbob 3.6s ease-in-out infinite}
+@keyframes artbob{50%{transform:translateY(-6px)}}
+.menu-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px}
+.menu-chips span{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#ffe9c4;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:750}
+.logo-main{background:linear-gradient(180deg,#fff 0%,#ffcf5c 42%,#ff8a3c 72%,#ff6b9d 100%);-webkit-background-clip:text;background-clip:text}
+.slot-card{background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.35);transition:transform .14s,box-shadow .14s}
+.slot-card:hover{transform:translateY(-3px);box-shadow:0 20px 42px rgba(0,0,0,.45)}
+.slot-card.active{border-color:rgba(255,207,92,.85);box-shadow:0 0 0 2px rgba(255,207,92,.4),0 18px 40px rgba(0,0,0,.45)}
+
+/* ---------- бутони: йерархия главен/вторичен/опасен ---------- */
+.btn{border-radius:16px;min-height:48px;transition:transform .09s,background .15s,box-shadow .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(135deg,#ff8a3c,#ffcf5c 60%,#ffe29a);box-shadow:0 10px 26px rgba(255,160,60,.38),inset 0 1px 0 rgba(255,255,255,.65)}
+.btn.danger{background:linear-gradient(135deg,rgba(220,38,38,.28),rgba(220,38,38,.14));border-color:rgba(248,113,113,.65);color:#fecaca}
+.btn.ghost{background:rgba(255,255,255,.05)}
+.btn.small{min-height:42px;border-radius:13px}
+.btn:disabled{opacity:.42;transform:none;filter:grayscale(.35)}
+
+/* ---------- панели: стъкло, фиксирана глава, преходи ---------- */
+#panelWrap{background:rgba(12,8,20,.58);backdrop-filter:blur(9px) saturate(1.25);-webkit-backdrop-filter:blur(9px) saturate(1.25);padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+#panel{display:flex;flex-direction:column;overflow:hidden;border-radius:26px;
+  background:linear-gradient(160deg,rgba(52,38,66,.96),rgba(28,20,34,.97) 55%,rgba(36,24,16,.97));
+  border:1px solid rgba(255,255,255,.24);box-shadow:var(--glass-shadow)}
+#panel.panel-enter{animation:panelin .26s cubic-bezier(.2,1.25,.35,1)}
+#panel.panel-swap{animation:panelswap .16s ease-out}
+@keyframes panelin{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes panelswap{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:none}}
+.panel-head{flex:none;align-items:center;gap:10px;padding:16px 18px 10px;border-bottom:1px solid rgba(255,255,255,.12)}
+.panel-head h2{flex:1;min-width:0;line-height:1.25}
+.panel-money{flex:none;background:linear-gradient(135deg,rgba(255,207,92,.28),rgba(255,138,60,.20));border:1px solid rgba(255,207,92,.55);color:#ffe9a8;font-weight:900;border-radius:999px;padding:7px 13px;font-variant-numeric:tabular-nums}
+.panel-close{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:var(--ink);font-size:18px;transition:transform .09s,background .15s}
+.panel-close:hover{background:rgba(220,38,38,.75)} .panel-close:active{transform:scale(.92)}
+.panel-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:14px 18px 20px;line-height:1.5}
+.tabs{gap:8px}
+.tab{border-radius:999px;padding:10px 16px;min-height:44px;transition:transform .09s,background .15s}
+.tab:hover{transform:translateY(-1px)} .tab:active{transform:scale(.95)}
+.tab.on{background:linear-gradient(135deg,#ff8a3c,#ffcf5c);box-shadow:0 7px 18px rgba(255,160,60,.35)}
+.item,.shop-row,.client,.craft-row,.trow,.lot,.animal,.mail,.news-row,.led-row,.pnl-row{
+  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.13);border-radius:16px}
+.item{transition:transform .12s,border-color .12s}
+.item:hover{transform:translateY(-2px);border-color:rgba(255,207,92,.45)}
+.item.ach{opacity:.82}.item.ach.got{opacity:1;border-color:rgba(52,211,153,.65);background:linear-gradient(155deg,rgba(52,211,153,.20),rgba(255,255,255,.05))}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;position:relative}
+.bar div{border-radius:99px;position:relative;transition:width .55s ease}
+.bar div::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);animation:barshine 1.8s ease-in-out infinite}
+@keyframes barshine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.hit{border-radius:999px;padding:2px 8px}
+.empty-state{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:26px 18px;border:1.5px dashed rgba(255,207,92,.45);border-radius:20px;background:rgba(255,207,92,.06)}
+.empty-state span{font-size:38px}.empty-state b{font-size:17px}.empty-state small{color:var(--muted);line-height:1.5;max-width:440px}
+.paint-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.paint-swatch{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.45);box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 2px 5px rgba(255,255,255,.55);transition:transform .1s}
+.paint-swatch:hover{transform:scale(1.14)} .paint-swatch:active{transform:scale(.94)}
+.paint-swatch.on{outline:3px solid var(--accent);outline-offset:2px;transform:scale(1.1)}
+
+/* ---------- телефон ---------- */
+#panel.phoneui{height:min(780px,94dvh);background:linear-gradient(165deg,#1b2432,#0d1219);border-radius:32px}
+.plabel{font-size:12.5px}
+.papp{transition:transform .1s,background .15s}.papp:hover{transform:translateY(-2px);background:rgba(255,255,255,.11)}
+.chat-row{min-height:56px;border-radius:16px}
+
+/* ---------- компютър: светъл и четим, стъклена обвивка ---------- */
+#panel.os .panel-body{background:linear-gradient(180deg,rgba(248,250,252,.985),rgba(238,244,251,.985));padding-bottom:86px}
+#panel.os .muted,#panel.os small{color:#475569}
+#panel.os .dicon .ddesc{color:#52637a}
+#panel.os .dicon{transition:transform .12s,box-shadow .12s}
+#panel.os .panel-money{display:none}
+@media(max-width:700px){
+  #panelWrap{padding:6px}
+  #panel.os{width:calc(100vw - 12px);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);border-radius:22px;border:1px solid rgba(255,255,255,.5)}
+  #panel{max-height:calc(100dvh - 12px)}
+  .panel-body{padding:12px 14px 18px}
+  .panel-money{font-size:13px;padding:6px 10px}
+}
+
+/* ---------- голям текст и намалени анимации ---------- */
+body.big-text .hud-left,body.big-text .toast,body.big-text #prompt{font-size:17px}
+body.big-text .plabel{font-size:14px}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+@media(prefers-reduced-motion:reduce){
+  #menu,#menuArt,.bar div::after{animation:none}
+  .btn,.item,.slot-card,.tab{transition:none}
+}
+@supports not (backdrop-filter:blur(1px)){
+  .hud-left,#panel:not(.os),.menu-inner{background:rgba(28,20,34,.96)}
+}
+/* v5.1 дребни корекции: клаксон на телефон при шофиране, телефон/затвор глава */
+body.driving #btnBag{display:none}
+body.touch.driving #btnHorn{position:absolute;left:-90px;bottom:82px;width:64px;height:64px;background:rgba(245,158,11,.55);border-color:rgba(253,230,138,.8)}
+#panel.phoneui .panel-money,#panel.jail .panel-money{display:none}
+.phone-back{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 20px rgba(0,0,0,.35)}

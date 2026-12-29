@@ -362,6 +362,12 @@ UI.settings = function (fromMenu) {
       document.body.classList.toggle('big-text', st.bigText);
       Save.save(); UI.settings(fromMenu);
     });
+    row('📈 FPS брояч', st.showFps ? 'Включен' : 'Изключен', () => { st.showFps = !st.showFps; Save.save(); UI.hud(); UI.settings(fromMenu); });
+    row('🌿 Намалени анимации', st.reduceMotion ? 'Включени' : 'Изключени', () => {
+      st.reduceMotion = !st.reduceMotion;
+      document.body.classList.toggle('reduce-motion', st.reduceMotion);
+      Save.save(); UI.settings(fromMenu);
+    });
     body.appendChild(el('h3', '', 'Tutorial'));
     body.appendChild(UI.btn('🎓 Започни tutorial отначало', 'small', () => {
       d.tutorial = { step: 0, done: false, started: true, rewarded: d.tutorial.rewarded || {} };
@@ -371,10 +377,10 @@ UI.settings = function (fromMenu) {
   });
 };
 UI.credits = function () {
-  UI.openPanel('credits', '🏆 ИГРАЧКОВИЯТ БОС 4 — v5.0', body => {
-    body.appendChild(el('div', 'with-spr', Sprites.img('cert', 'big') + '<div><b>Голям ъпгрейд v5.0</b><small>Академия с 4 направления × 3 нива, цех за играчки, хранене, бизнес център с P&L/KPI, доставчици и преговори, сезонност, Telegram клиенти, автосалон, договори за дърва, tutorial, дневни цели и ментор.</small></div>'));
+  UI.openPanel('credits', '🏆 ИГРАЧКОВИЯТ БОС 4 — v5.1', body => {
+    body.appendChild(el('div', 'with-spr', Sprites.img('cert', 'big') + '<div><b>v5.1 „Секси град“</b><small>Стъклен UI, аналогов километраж, шофиране със стрелки (кола, бус и кон с каруца), ръчна спирачка, 19 коли трафик със светофар и мигачи, пешеходци, градски събития, постижения, златни зъбни колела, седмични предизвикателства и боядисване в автосалона. Плюс всичко от v5.0: Академия 4×3, цех, хранене, P&L/KPI и Telegram клиенти.</small></div>'));
     body.appendChild(el('p', '', 'Игра, която учи на реален бизнес и труд: марж, паричен поток, ROAS/CAC, склад, качество, преговори и дисциплина — с хумор и без скука.'));
     body.appendChild(el('p', 'small muted', 'Всичко в играта е фикция и пародия. „Специалните стоки“, полицията и дилърът Чочо са измислени и не описват реални хора, стоки или дейности.'));
-    body.appendChild(el('p', 'small muted', 'Версия: v5.0 · Ванилия HTML/CSS/JS · Canvas спрайтове, без външни файлове · 3 профила + autosave · PWA (може да се инсталира на телефон).'));
+    body.appendChild(el('p', 'small muted', 'Версия: v5.1 · Ванилия HTML/CSS/JS · Canvas спрайтове, без външни файлове · 3 профила + autosave · PWA (може да се инсталира на телефон).'));
   });
 };

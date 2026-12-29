@@ -18,11 +18,11 @@
 
   section('старт и миграция');
   ok('играта се зарежда, меню състояние', Game.state === 'menu');
-  ok('сейф версия 5', Save.data.version === 5, Save.data.version);
+  ok('сейф версия 5.1', Save.data.version === 5.1, Save.data.version);
   // стар v4 сейф със сертификати и липсващи v5 полета
   const old = JSON.parse(JSON.stringify(Save.defaults()));
   delete old.academy; delete old.factory; delete old.needs; delete old.business;
-  delete old.tutorial; delete old.goals; delete old.street; delete old.vehiclesUp; delete old.stats;
+  delete old.tutorial; delete old.goals; delete old.street; delete old.vehiclesUp; delete old.stats; delete old.v51; delete old.vehiclePaint;
   old.version = 4; old.money = 1234; old.cert = { web: true, marketing: true, logistics: true };
   old.forest = { trees: {}, cartWood: 99, cartCap: 30, chopped: 5, sold: 40, earned: 720 };
   Save.applyRaw(JSON.stringify(old));
@@ -32,8 +32,13 @@
   ok('миграция: логистика → производство ниво 1', Academy.level('production') === 1);
   ok('миграция: сертификати записани', Save.data.academy.certs.includes('marketing-1'));
   ok('миграция: v5 полета създадени', !!(Save.data.factory && Save.data.needs && Save.data.business && Save.data.tutorial));
-  ok('миграция: каруца clamp до капацитет', Save.data.forest.cartWood <= Save.data.forest.cartCap);
+  ok('миграция v5.1: постижения/колекция празни, нищо не се губи', !!Save.data.v51 && Object.keys(Save.data.v51.achievements).length === 0 && Object.keys(Save.data.v51.collectibles).length === 0 && Save.data.money === 1234);
+  ok('миграция v5.1: боя по подразбиране', Save.data.vehiclePaint.car === '#d62828' && Save.data.vehiclePaint.van === '#f1f5f9');
   ok('бонуси от мигрирани нива', Academy.adMult() === 1.1 && Academy.siteMult() === 1.1 && Academy.defectMult() === 0.75);
+  const badPaint = JSON.parse(JSON.stringify(Save.defaults())); badPaint.vehiclePaint = { car: 'javascript:alert(1)', van: '#2563eb' }; badPaint.v51 = { achievements: 'x', collectibles: [], driveKm: -5 };
+  Save.applyRaw(JSON.stringify(badPaint));
+  ok('миграция v5.1: невалидна боя/данни се санитизират', Save.data.vehiclePaint.car === '#d62828' && Save.data.vehiclePaint.van === '#2563eb' && Save.data.v51.driveKm === 0 && typeof Save.data.v51.achievements === 'object');
+  ok('миграция: каруца clamp до капацитет', Save.data.forest.cartWood <= Save.data.forest.cartCap);
   // чиста игра за останалите тестове
   Save.applyRaw(JSON.stringify(Save.defaults()));
   Save.data.money = 20000; Game.day = 3; Game.state = 'play';
@@ -153,6 +158,137 @@
   ok('договорът е изпълнен и броен', Save.data.forest.contractsDone >= 1 && Save.data.forest.cartWood === 0);
   UI.woodTrader();
   ok('панел дърва с договори/ъпгрейди', true);
+
+  section('v5.1 шофиране със стрелки (кола + каруца)');
+  const driveFrames = (keys, frames) => {
+    Input.keys = {}; keys.forEach(k => Input.keys[k] = true);
+    for (let i = 0; i < frames; i++) Game.player.updateDriving(1 / 60);
+    Input.keys = {};
+  };
+  Game.map = MAPS.town; Game.mapId = 'town'; Game.traffic = [];
+  Game.player = new Player(75 * TILE, 42 * TILE); Game.player.dir = 0; Game.driving = 'car';
+  driveFrames(['ArrowUp'], 60);
+  ok('кола: ↑ газ ускорява', Game.player.speed > 80, Game.player.speed);
+  ok('кола: ↑ газ движи напред', Game.player.x > 75 * TILE + 40, Game.player.x);
+  const dirBefore = Game.player.dir;
+  driveFrames(['ArrowUp', 'ArrowLeft'], 30);
+  ok('кола: ← завива наляво', Game.player.dir < dirBefore - 0.15, Game.player.dir);
+  const dirBeforeR = Game.player.dir;
+  driveFrames(['ArrowUp', 'ArrowRight'], 60);
+  ok('кола: → завива надясно', Game.player.dir > dirBeforeR + 0.15, Game.player.dir);
+  const speedBeforeBrake = Game.player.speed;
+  driveFrames(['ArrowDown'], 45);
+  ok('кола: ↓ спирачка забавя', Game.player.speed < speedBeforeBrake - 60, Game.player.speed);
+  Game.player.speed = 0; driveFrames(['ArrowDown'], 40);
+  ok('кола: ↓ след спиране дава задна', Game.player.speed < -25, Game.player.speed);
+  Game.player.speed = 0; driveFrames(['KeyW'], 40);
+  ok('кола: WASD остава алтернатива (W газ)', Game.player.speed > 50, Game.player.speed);
+  Input.keys = { Space: true };
+  ok('Space = ръчна спирачка във входа', Input.driveInput().hand === 1);
+  const speedBeforeHand = Game.player.speed;
+  for (let i = 0; i < 30; i++) Game.player.updateDriving(1 / 60);
+  Input.keys = {};
+  ok('кола: Space ръчна спира силно', Game.player.speed < speedBeforeHand - 60 && Game.player.handbrake === true, Game.player.speed);
+  // кон с каруца — същото управление
+  Game.driving = 'horseCart'; Game.player = new Player(36 * TILE, 42 * TILE); Game.player.dir = -Math.PI / 2;
+  Game.map = MAPS.forest; Game.mapId = 'forest';
+  driveFrames(['ArrowUp'], 60);
+  ok('каруца: ↑ газ — конят тръгва', Game.player.speed > 35 && Game.player.y < 42 * TILE - 15, Game.player.speed);
+  const cartDir = Game.player.dir;
+  driveFrames(['ArrowUp', 'ArrowRight'], 40);
+  ok('каруца: → завива надясно', Game.player.dir > cartDir + 0.1, Game.player.dir);
+  const cartSpeed = Game.player.speed;
+  driveFrames(['ArrowDown'], 50);
+  ok('каруца: ↓ спирачка забавя коня', Game.player.speed < cartSpeed - 25, Game.player.speed);
+  Input.keys = { Space: true };
+  for (let i = 0; i < 40; i++) Game.player.updateDriving(1 / 60);
+  Input.keys = {};
+  ok('каруца: Space „Тпру!“ спира', Math.abs(Game.player.speed) < 12, Game.player.speed);
+  Game.driving = null; Game.map = MAPS.town; Game.mapId = 'town';
+
+  section('v5.1 километраж');
+  Game.player = new Player(75 * TILE, 42 * TILE); Game.driving = 'car'; Game.state = 'play';
+  Game.player.speed = 340; V51._dispKmh = 0;
+  for (let i = 0; i < 12; i++) { V51._speedoT = 0; V51.paintSpeedo(0.1); }
+  ok('километраж кола: 340 px/s ≈ 109 км/ч', Math.abs(V51._dispKmh - 108.8) < 2, V51._dispKmh);
+  ok('километраж кола: скала до 140', VEHICLE_SPEC.car.kmhMax === 140 && VEHICLE_SPEC.van.kmhMax === 120);
+  Game.driving = 'horseCart'; Game.player.speed = 155; V51._dispKmh = 0;
+  for (let i = 0; i < 12; i++) { V51._speedoT = 0; V51.paintSpeedo(0.1); }
+  ok('скоростомер каруца: ≈50 км/ч, скала 60', Math.abs(V51._dispKmh - 49.6) < 2 && VEHICLE_SPEC.horseCart.kmhMax === 60, V51._dispKmh);
+  Game.driving = null; V51.paintSpeedo(0.1);
+  ok('километражът се скрива извън превозно средство', document.getElementById('speedo').classList.contains('hidden'));
+
+  section('v5.1 трафик, светофар, пешеходци');
+  const uniqTypes = [...new Set(TRAFFIC_TYPES)];
+  ok('трафик модели ≥ 20 (кабрио/джип/ретро/EV/линейка/пожарна/скутер/автобус/лимузина)',
+    uniqTypes.length >= 20 && ['cabrio', 'jeep', 'retro', 'ev', 'ambulance', 'firetruck', 'scooter', 'bus', 'limousine'].every(t => uniqTypes.includes(t)), uniqTypes.join(','));
+  ok('трафик цветове ≥ 24', TRAFFIC_COLORS.length >= 24, TRAFFIC_COLORS.length);
+  Save.data.settings.quality = 'auto';
+  Game.map = MAPS.town; Game.traffic = []; Traffic.build(Game);
+  ok('трафик в града ≥ 18 коли', Game.traffic.length >= 18, Game.traffic.length);
+  ok('светофар: хоризонтално зелено, вертикално червено в началото', Traffic.lightFor('x', 1) === 'green' && Traffic.lightFor('y', 1) === 'red');
+  ok('светофар: после се обръща', Traffic.lightFor('x', 20) === 'red' && Traffic.lightFor('y', 20) === 'green');
+  for (let i = 0; i < 120; i++) Traffic.update(1 / 30);
+  ok('трафик update без NaN/отрицателна скорост', Game.traffic.every(c => isFinite(c.x) && isFinite(c.y) && c.speed >= 0));
+  Game.enterMap('town', 75 * TILE, 40 * TILE);
+  const walkers = Game.npcs.filter(n => n.kind === 'walker');
+  ok('пешеходци по тротоарите ≥ 4', walkers.length >= 4, walkers.length);
+  walkers.forEach(w => w.update(0.5));
+  ok('пешеходците се движат без грешка', walkers.every(w => isFinite(w.x) && isFinite(w.y)));
+
+  section('v5.1 постижения, колекция, събития, предизвикателство');
+  ok('постижения ≥ 15', ACHIEVEMENTS.length >= 15, ACHIEVEMENTS.length);
+  Save.data.v51.achievements = {}; Save.data.stats.earnTotal = 150;
+  const moneyAch = Save.data.money;
+  const unlocked = V51.checkAchievements(true);
+  ok('постижение се отключва с награда', unlocked.some(a => a.id === 'first_money') && Save.data.money > moneyAch && !!Save.data.v51.achievements.first_money);
+  ok('постижение не се дава два пъти', !V51.checkAchievements(true).some(a => a.id === 'first_money'));
+  ok('колекция: 12 златни зъбни колела на валидни карти', COLLECTIBLES.length === 12 && COLLECTIBLES.every(c => !!MAPS[c.map]));
+  ok('колекция: местата не са в стена', COLLECTIBLES.every(c => !isSolid(MAPS[c.map], c.x * TILE + 16, c.y * TILE + 16)),
+    COLLECTIBLES.filter(c => isSolid(MAPS[c.map], c.x * TILE + 16, c.y * TILE + 16)).map(c => c.id).join(','));
+  Save.data.v51.collectibles = {};
+  ok('колекция: взимане веднъж', V51.collectAt('gear_park') === true && V51.collectAt('gear_park') === false && V51.collectCount() === 1);
+  V51.ensureEvent('traffic');
+  const multTraffic = Site.trafficMult();
+  V51.ensureEvent('festival');
+  ok('градско събитие: празник вдига трафика към сайта', V51.eventId() === 'festival' && Site.trafficMult() > multTraffic * 1.1);
+  ok('време: валиден вид + иконка', ['sunny', 'cloudy', 'rain'].includes(V51.weatherKind()) && V51.weatherIcon().length > 0);
+  const ch = V51.ensureChallenge(); ch.claimed = false; ch.base = -100000;
+  ok('седмично предизвикателство се взима', V51.claimChallenge() === true && V51.claimChallenge() === false);
+  UI.achievements(); UI.openBag('boss');
+  ok('панел постижения + таб Бос', true);
+  ok('бои в автосалона: 10 цвята', PAINTS.length === 10 && PAINTS.every(([hex]) => /^#[0-9a-f]{6}$/i.test(hex)));
+  Save.data.owned.car = true; Save.data.vehiclePaint.car = '#2563eb'; UI.salon();
+  ok('автосалон с боядисване се отваря', true);
+  const deltaBefore = document.getElementById('moneyDelta').textContent;
+  Ledger.earn(37, 'misc');
+  ok('money delta индикатор се обновява', document.getElementById('moneyDelta').textContent.includes('37') || deltaBefore !== document.getElementById('moneyDelta').textContent);
+  Game.particles = []; Game.confetti(100, 100, 30);
+  ok('конфети частици (pool)', Game.particles.length > 0 && Game.particles.length <= Game.particleCap() + 80, Game.particles.length);
+  ok('FPS настройка по подразбиране изключена', Save.data.settings.showFps === false);
+
+
+  section('v5.1 рендер (Canvas код без грешки)');
+  Game.state = 'play'; Game.map = MAPS.town; Game.mapId = 'town';
+  Game.player = new Player(60 * TILE, 42 * TILE); Game.driving = 'car'; Game.player.speed = 180;
+  Game.traffic = []; Traffic.build(Game);
+  V51.ensureEvent('festival');
+  Game.clock = 12 * 60; Save.data.rain = false; Render.frame(0.016);
+  Game.clock = 22 * 60; Render.frame(0.016); // нощ: фарове, лампи, табели
+  Save.data.rain = true; Render.frame(0.016); // дъжд + чадъри
+  Save.data.rain = false; Game.clock = 19.5 * 60; Render.frame(0.016); // залез
+  ok('кадър ден/нощ/дъжд/залез без грешка', true);
+  const rctx = document.createElement('canvas').getContext('2d');
+  [...new Set(TRAFFIC_TYPES), 'car', 'van', 'horseCart'].forEach((t, i) => {
+    Render.vehicle(rctx, t, 100 + i * 4, 100, 0.4, t === 'car', null,
+      { speed: 150, steer: 0.5, gas: 1, braking: true, brake: true, blink: i % 2 ? 1 : -1, wheel: 2, wheelAngle: 2 });
+  });
+  ok('всички модели коли се рисуват (вкл. новите)', true);
+  const walker = new NPC('walker', 75 * TILE, 38.5 * TILE, 'Тест Пешеходец', null, [70, 38.5, 82, 38.5]);
+  Render.npc(rctx, walker);
+  ok('пешеходец се рисува', true);
+  Game.driving = null;
+
 
   section('стари панели и системи');
   UI.openBag('inv'); UI.shop(); UI.phone();

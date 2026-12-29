@@ -8,18 +8,39 @@ const UI = {
 
   isOpen(id) { return id ? this.open === id : this.open !== null; },
   closeAll(force) { if (this._lock && !force) return; this._lock = false; this.open = null; this._auctionPaint = null; const p = document.getElementById('panel'); p.innerHTML = ''; p.className = ''; document.getElementById('panelWrap').classList.add('hidden'); document.getElementById('toasts').classList.remove('over'); if (Game.state === 'ui') Game.state = document.getElementById('menu').classList.contains('hidden') ? 'play' : 'menu'; },
+  fmt(n) { const v = Math.round(n || 0); return (v < 0 ? '−' : '') + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); },
+  _moneyAcc: 0, _moneyTimer: null,
+  moneyDelta(v) {
+    if (!v || Game.state === 'menu') return;
+    this._moneyAcc += v;
+    const e = document.getElementById('moneyDelta'); if (!e) return;
+    e.textContent = (this._moneyAcc > 0 ? '+' : '') + this.fmt(this._moneyAcc) + ' лв';
+    e.className = 'show ' + (this._moneyAcc > 0 ? 'pos' : 'neg');
+    const m = document.getElementById('hudMoney'); if (m) { m.classList.remove('pop'); void (m.offsetWidth || 0); m.classList.add('pop'); }
+    const pm = document.querySelector ? document.querySelector('.panel-money') : null;
+    if (pm) pm.textContent = '💰 ' + this.fmt(Save.data.money) + ' лв';
+    clearTimeout(this._moneyTimer);
+    this._moneyTimer = setTimeout(() => { this._moneyAcc = 0; e.className = ''; }, 1500);
+  },
   openPanel(id, title, build, opts = {}) {
     this._lock = !!opts.lock;
     // всеки нов панел отменя авто-обновяването на „МоятСайт“ — иначе то презаписва другите ОС приложения
     if (id === 'os') this._sitePaint = null;
+    const wasOpen = this.open, wrap = document.getElementById('panelWrap');
+    const prevBody = document.querySelector ? document.querySelector('#panel .panel-body') : null;
+    const prevScroll = (wasOpen === id && prevBody) ? prevBody.scrollTop : 0;
     this.open = id; Game.state = 'ui'; if (Game.player) Game.player.channel = null;
-    document.getElementById('panelWrap').classList.remove('hidden');
+    wrap.classList.remove('hidden');
     document.getElementById('toasts').classList.add('over');
-    const panel = document.getElementById('panel'); panel.innerHTML = ''; panel.className = opts.cls || '';
+    const panel = document.getElementById('panel'); panel.innerHTML = '';
+    panel.className = (opts.cls || '') + (wasOpen === id ? ' panel-swap' : ' panel-enter');
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', String(title).replace(/<[^>]*>/g, ''));
     const h = el('div', 'panel-head', '<h2>' + title + '</h2>');
-    if (!opts.noClose) { const x = el('button', 'panel-close', '✕'); x.onclick = () => { SFX.play('click'); this.closeAll(); }; h.appendChild(x); }
+    if (!(opts.cls || '').includes('os')) h.appendChild(el('span', 'panel-money', '💰 ' + this.fmt(Save.data.money) + ' лв'));
+    if (!opts.noClose) { const x = el('button', 'panel-close', '✕'); x.setAttribute('aria-label', 'Затвори'); x.onclick = () => { SFX.play('click'); this.closeAll(); }; h.appendChild(x); }
     panel.appendChild(h);
     const body = el('div', 'panel-body'); panel.appendChild(body); build(body);
+    if (prevScroll) body.scrollTop = prevScroll;
     document.getElementById('prompt').classList.add('hidden');
   },
   toast(msg, ms = 2600, type) {
@@ -34,7 +55,7 @@ const UI = {
   _set(id, text) { const e = this._el(id); if (e && e._lastText !== text) { e._lastText = text; e.textContent = text; } return e; },
   hud() {
     const d = Save.data;
-    this._set('hudMoney', d.money + ' лв');
+    const moneyEl = this._el('hudMoney'); const moneyTxt = '💰 ' + this.fmt(d.money) + ' лв'; if (moneyEl && moneyEl._lastMoney !== moneyTxt) { moneyEl._lastMoney = moneyTxt; const delta = document.getElementById('moneyDelta'); moneyEl.textContent = moneyTxt; if (delta) moneyEl.appendChild(delta); }
     const carried = Economy.carriedToys(), capacity = Economy.capacity();
     const cap = this._set('hudCap', '🎒 ' + carried + '/' + capacity); if (cap) cap.classList.toggle('full', carried >= capacity);
     const q = Game.mapId === 'town' ? Quartal.at(Game.player ? Game.player.x : 0, Game.player ? Game.player.y : 0) : null;
@@ -44,8 +65,14 @@ const UI = {
     const heat = this._set('hudHeat', '🚨 полиция: ' + Math.round(d.police.heat) + '%');
     if (heat) { heat.classList.toggle('hidden', !(d.police.heat > 5)); heat.style.color = d.police.heat > 60 ? '#ff5252' : '#ffb347'; }
     const nd = d.needs || { hunger: 100, energy: 100 };
-    const needsEl = this._set('hudNeeds', '🍽 ' + Math.round(nd.hunger) + ' · ⚡ ' + Math.round(nd.energy) + (nd.hunger < 30 ? ' — яж!' : ''));
+    const needsEl = this._el('hudNeeds');
+    const needsHtml = '<span class="need-line">🍽 <b>' + Math.round(nd.hunger) + '</b><i class="mini-bar"><u style="width:' + clamp(nd.hunger, 0, 100) + '%"></u></i></span><span class="need-line">⚡ <b>' + Math.round(nd.energy) + '</b><i class="mini-bar energy"><u style="width:' + clamp(nd.energy, 0, 100) + '%"></u></i></span>' + (nd.hunger < 30 ? '<b class="eat-now">яж!</b>' : '');
+    if (needsEl && needsEl._lastHtml !== needsHtml) { needsEl._lastHtml = needsHtml; needsEl.innerHTML = needsHtml; }
     if (needsEl) needsEl.classList.toggle('low', nd.hunger < 30);
+    const evEl = this._el('hudEvent');
+    if (evEl && typeof V51 !== 'undefined') { const et = V51.eventText(); if (evEl._lastText !== et) { evEl._lastText = et; evEl.textContent = et; } evEl.classList.toggle('hidden', !et); }
+    const fpsEl = this._el('fpsHud');
+    if (fpsEl) fpsEl.classList.toggle('hidden', !(d.settings && d.settings.showFps));
     const goalEl = document.getElementById('hudGoal');
     if (goalEl && typeof V5 !== 'undefined') { const gt = V5.goalText(); if (goalEl._lastText !== gt) { goalEl._lastText = gt; goalEl.textContent = gt; } goalEl.classList.toggle('hidden', !gt); }
     const pb = this._set('btnPhone', d.msgs.unread ? '📱' + (d.msgs.unread > 9 ? '9+' : d.msgs.unread) : '📱');
@@ -58,17 +85,20 @@ const UI = {
     const cargoN = Economy.vanCargoCount(), customsN = Economy.customsCount(), shelfN = Economy.shelfCount();
     const cargo = this._set('hudCargo', '🚐 бус ' + cargoN + '/99 · 🏠 рафт ' + shelfN + '/200' + (customsN ? ' · 📦 митница ' + customsN : '') + (d.forest.cartWood ? ' · 🪵 каруца ' + d.forest.cartWood + '/' + Save.data.forest.cartCap + '' : ''));
     if (cargo) cargo.classList.toggle('hidden', !(d.owned.van || customsN || shelfN || d.forest.cartWood));
-    const kmh = Game.player ? Math.round(Math.abs(Game.player.speed || 0) * 0.32) : 0;
-    const drv = this._set('hudDrive', !Game.driving ? '' : Game.driving === 'car' ? '🚗 ' + kmh + ' км/ч · W газ · S спирачка · A/D волан · E излизане' : Game.driving === 'van' ? '🚐 ' + kmh + ' км/ч · товар ' + cargoN + '/99 · W газ · S спирачка · A/D волан' : '🐴 ' + kmh + ' км/ч · дърва ' + d.forest.cartWood + '/' + Save.data.forest.cartCap + ' · W газ · S спирачка · A/D волан');
+    const kmh = Game.player ? Math.round(Math.abs(Game.player.speed || 0) * KMH_FACTOR) : 0;
+    const drv = this._set('hudDrive', !Game.driving ? '' : Game.driving === 'car' ? '🚗 ↑ газ · ↓ спирачка · ←/→ волан · Space ръчна' : Game.driving === 'van' ? '🚐 товар ' + cargoN + '/99 · ↑ газ · ↓ спирачка · ←/→ волан' : '🐴 дърва ' + d.forest.cartWood + '/' + Save.data.forest.cartCap + ' · ↑ тръгвай · ↓ спирай · ←/→ завивай');
     if (drv) drv.classList.toggle('hidden', !Game.driving);
-    const dc = document.getElementById('driveControls');
+    const dc = this._el('driveControls');
     if (dc) dc.classList.toggle('hidden', !(Game.driving && this.touchMode));
-    const joy = document.getElementById('joyZone');
-    if (joy) joy.style.width = Game.driving ? '34%' : '50%';
+    if (document.body) document.body.classList.toggle('driving', !!Game.driving);
+    const joy = this._el('joyZone');
+    const joyW = Game.driving ? '34%' : '50%';
+    if (joy && joy._lastW !== joyW) { joy._lastW = joyW; joy.style.width = joyW; }
+    if (typeof V51 !== 'undefined') V51.paintSpeedo();
   },
-  clockText() { const c = Math.floor(Game.clock) % 1440; return 'Ден ' + Game.day + ' · ' + String(Math.floor(c / 60)).padStart(2, '0') + ':' + String(c % 60).padStart(2, '0'); },
-  prompt(text) { const p = document.getElementById('prompt'); if (!text) { p.classList.add('hidden'); return; } p.classList.remove('hidden'); p.innerHTML = '<kbd>E</kbd> ' + text; },
-  showTouch(show) { this.touchMode = !!show; document.getElementById('touch').classList.toggle('hidden', !show); this.hud(); },
+  clockText() { const c = Math.floor(Game.clock) % 1440; const w = typeof V51 !== 'undefined' ? V51.weatherIcon() + ' ' : ''; return w + 'Ден ' + Game.day + ' · ' + String(Math.floor(c / 60)).padStart(2, '0') + ':' + String(c % 60).padStart(2, '0'); },
+  prompt(text) { const p = this._el('prompt'); if (!p) return; if (!text) { if (p._lastPrompt !== null) { p._lastPrompt = null; p.classList.add('hidden'); } return; } if (p._lastPrompt === text) return; p._lastPrompt = text; p.classList.remove('hidden'); p.innerHTML = (this.touchMode ? '<kbd>👆 E</kbd> ' : '<kbd>E</kbd> ') + text; },
+  showTouch(show) { this.touchMode = !!show; document.getElementById('touch').classList.toggle('hidden', !show); if (document.body) document.body.classList.toggle('touch', !!show); this.hud(); },
   joyVisual(x, y, dx, dy) {
     const base = document.getElementById('joyBase'); if (x === null) { base.classList.add('hidden'); return; }
     base.classList.remove('hidden'); base.style.left = x + 'px'; base.style.top = y + 'px';
@@ -82,7 +112,7 @@ const UI = {
   openBag(tab) {
     this.openPanel('bag', 'Раницата', body => {
       const tabs = el('div', 'tabs'); body.appendChild(tabs); const content = el('div', 'tab-body'); body.appendChild(content);
-      const T = [['inv', 'Инвентар'], ['craft', 'Крафт'], ['cards', 'Карти'], ['machines', 'Машини'], ['missions', 'Мисии'], ['news', 'Новини']];
+      const T = [['inv', 'Инвентар'], ['craft', 'Крафт'], ['cards', 'Карти'], ['machines', 'Машини'], ['missions', 'Мисии'], ['boss', '🏆 Бос'], ['news', 'Новини']];
       const show = which => {
         tabs.innerHTML = ''; content.innerHTML = '';
         T.forEach(([id, label]) => { const b = el('button', 'tab' + (id === which ? ' on' : ''), label); b.onclick = () => { SFX.play('click'); show(id); }; tabs.appendChild(b); });
@@ -101,7 +131,7 @@ const UI = {
         if (typeof Food !== 'undefined' && Food.EDIBLE[id]) cell.appendChild(this.btn('🍽 Яж', 'primary small', () => { Food.eat(id); UI.openBag('inv'); }));
         grid.appendChild(cell); }
     }
-    if (!any) c.appendChild(el('p', 'muted', 'Празно е. Кошове, пясъчник, градина, ферма — светът е твой.'));
+    if (!any) c.appendChild(el('div', 'empty-state', '<span>🎒</span><b>Раницата е празна</b><small>Започни от градината, кофите или пясъчника — E до играчка я взима. После я продай на дете в парка.</small>'));
     c.appendChild(el('p', 'muted small', 'Играчки се продават на деца в парка или през сайта вкъщи. Фермерските продукти — на пазара в другия град.'));
   },
   tabCraft(c) {
@@ -135,7 +165,7 @@ const UI = {
     Quest.ensure();
     const list = Save.data.quests.list;
     c.appendChild(el('p', 'muted', 'Дневни мисии. Свежи — всеки след сън. Наградите се взимат с бутон.'));
-    if (!list.length) c.appendChild(el('p', 'muted', 'Днес няма мисии. Излизай навън, ще се появят.'));
+    if (!list.length) c.appendChild(el('div', 'empty-state', '<span>🎯</span><b>Няма мисии за днес</b><small>Поспи до утре или виж дневните бизнес цели в таб „🏆 Бос“.</small>'));
     list.forEach((q, i) => {
       const done = q.have >= q.need;
       const r = el('div', 'client'); r.appendChild(el('div', '', '<b>' + esc(q.label) + '</b><small>прогрес: ' + Math.min(q.have, q.need) + '/' + q.need + ' · награда: ' + q.reward + ' лв' + (q.rep ? ' + ' + q.rep + ' реп.' : '') + '</small>'));
@@ -143,8 +173,12 @@ const UI = {
       c.appendChild(r);
     });
   },
+  tabBoss(c) {
+    if (typeof V51 !== 'undefined') V51.paintHub(c);
+    else c.appendChild(el('div', 'empty-state', '<span>🏆</span><b>Постиженията се зареждат…</b><small>Опитай отново след секунда.</small>'));
+  },
   tabNews(c) {
-    const n = Save.data.news; if (!n.length) c.appendChild(el('p', 'muted', 'Още няма новини. Кражбата е първа стъпка към журналистика.'));
+    const n = Save.data.news; if (!n.length) c.appendChild(el('div', 'empty-state', '<span>📰</span><b>Още няма новини</b><small>Продай нещо, учи урок или намери златно зъбно колело — градът ще забележи.</small>'));
     const list = el('div', 'news'); c.appendChild(list); n.forEach(x => list.appendChild(el('div', 'news-row', '<small>' + x.t + '</small>' + esc(x.text))));
   },
 
@@ -609,7 +643,7 @@ const UI = {
         list.appendChild(row);
       });
       body.appendChild(this.btn('🪵 Продай всички дърва (' + total + ' × ' + Economy.WOOD_PRICE + ' лв = ' + total * Economy.WOOD_PRICE + ' лв)', 'primary', () => { Economy.sellWood(); UI.woodTrader(); }, !total));
-      body.appendChild(el('p', 'small muted', 'Как се играе: купи резачка + кон с каруца → докарай каруцата до дърветата (E за качване/слизане, W газ, S спирачка, A/D волан) → слез, E до дърво и стой неподвижно → трупите влизат в каруцата → върни се при бай Кольо и продай. Отрязаното дърво пораства отново след ~5 минути.'));
+      body.appendChild(el('p', 'small muted', 'Как се играе: купи резачка + кон с каруца → докарай каруцата до дърветата (E за качване/слизане, ↑ газ, ↓ спирачка, ←/→ волан) → слез, E до дърво и стой неподвижно → трупите влизат в каруцата → върни се при бай Кольо и продай. Отрязаното дърво пораства отново след ~5 минути.'));
     }, { cls: 'wide' });
   },
   agro() {

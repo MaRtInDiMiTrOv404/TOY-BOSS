@@ -422,7 +422,7 @@ UI.salon = function () {
         Ledger.spend(c.price, 'vehicles'); Save.data.owned[c.id] = true;
         Save.data.vehicles[c.id] = { map: 'town', x: 150 * TILE + 16, y: 63 * TILE + 16, dir: 0 };
         SFX.play('coin'); Save.save(); UI.hud();
-        UI.toast('🚗 ' + c.n + ' те чака пред автосалона. W газ · S спирачка · A/D волан.', 4200);
+        UI.toast('🚗 ' + c.n + ' те чака пред автосалона. ↑ газ · ↓ спирачка · ←/→ волан · Space ръчна.', 4200);
         UI.salon();
       }));
       else if (up < 2) {
@@ -437,7 +437,30 @@ UI.salon = function () {
       } else acts.appendChild(el('span', 'small muted', 'макс. ъпгрейд ✓'));
       row.appendChild(acts); list.appendChild(row);
     });
-    body.appendChild(el('p', 'small muted', 'По улиците вече има SUV, пикапи, комбита, микробуси и патрулки. Паркираните коли са декор — твоите се карат с E.'));
+    body.appendChild(el('h3', '', '🎨 Боядисване (10 цвята)'));
+    const promo = typeof V51 !== 'undefined' && V51.eventId() === 'promo';
+    const paintCost = promo ? 60 : 120;
+    body.appendChild(el('p', 'small muted', 'Пребоядисай колата или буса за ' + paintCost + ' лв' + (promo ? ' (промо ден — половин цена!)' : '') + '. Цветът се пази в сейфа.'));
+    SALON_CARS.forEach(c => {
+      if (!Save.data.owned[c.id]) return;
+      const row = el('div', 'shop-row');
+      row.appendChild(el('div', 'shop-name', '<b>' + c.n + '</b><small>сега: ' + ((typeof PAINTS !== 'undefined' && (PAINTS.find(x => x[0] === Save.data.vehiclePaint[c.id]) || [])[1]) || 'стандартен') + '</small>'));
+      const sw = el('div', 'paint-row');
+      (typeof PAINTS !== 'undefined' ? PAINTS : []).forEach(([hex, name]) => {
+        const b = el('button', 'paint-swatch' + (Save.data.vehiclePaint[c.id] === hex ? ' on' : ''), '');
+        b.style.background = hex; b.title = name + ' · ' + paintCost + ' лв'; b.setAttribute('aria-label', 'Боя ' + name);
+        b.onclick = () => {
+          if (Save.data.vehiclePaint[c.id] === hex) { UI.toast('Вече е в този цвят.'); return; }
+          if (Save.data.money < paintCost) { SFX.play('deny'); UI.toast('Нямаш ' + paintCost + ' лв за боядисване.'); return; }
+          Ledger.spend(paintCost, 'vehicles'); Save.data.vehiclePaint[c.id] = hex;
+          SFX.play('coin'); Save.save(); UI.hud();
+          UI.toast('🎨 ' + c.n + ' вече е ' + name.toLowerCase() + '!'); UI.salon();
+        };
+        sw.appendChild(b);
+      });
+      row.appendChild(sw); list.appendChild(row);
+    });
+    body.appendChild(el('p', 'small muted', 'По улиците вече има кабрио, джип, ретро, електрически коли, скутери, автобус, лимузина, линейка и пожарна (рядко). Паркираните коли са декор — твоите се карат с E, със стрелките: ↑ газ, ↓ спирачка, ←/→ волан.'));
   }, { cls: 'wide' });
 };
 

@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   ИГРАЧКОВИЯТ БОС v5.0 — 01_core.js
+   ИГРАЧКОВИЯТ БОС v5.1 — 01_core.js
    Утилити, звук + музика, запазване, вход (клавиатура + докосване)
    ===================================================================== */
 const TILE = 32;
@@ -62,6 +62,10 @@ const SFX = {
       case 'treefall': this.tone(180, 45, 0.55, 'sawtooth', 0.09); this.tone(90, 40, 0.35, 'square', 0.07, 0.28); break;
       case 'horse': this.tone(520, 760, 0.16, 'sawtooth', 0.045); this.tone(700, 430, 0.22, 'sawtooth', 0.04, 0.13); break;
       case 'brake': this.tone(900, 650, 0.16, 'sine', 0.035); break;
+      case 'hoof': this.tone(150, 90, 0.07, 'square', 0.05); this.tone(120, 75, 0.06, 'square', 0.04, 0.09); break;
+      case 'creak': this.tone(240, 180, 0.18, 'sawtooth', 0.025); break;
+      case 'achievement': [659, 784, 988, 1319].forEach((f, i) => this.tone(f, f, 0.28, 'triangle', 0.11, i * 0.09)); break;
+      case 'collect': this.tone(1046, 1568, 0.16, 'triangle', 0.1); this.tone(1568, 2093, 0.22, 'triangle', 0.09, 0.1); break;
       case 'levelup': [392, 523, 659, 784].forEach((f, i) => this.tone(f, f, 0.22, 'triangle', 0.1, i * 0.1)); break;
     }
   }
@@ -155,8 +159,8 @@ const Save = {
       loan: { amount: 0, takenDay: 0, repaid: 0 },
       petsDay: 0, rain: false, music: true, sfx: true,
       // ---- v5.0: академия, цех, храна, бизнес, tutorial (мигрират се за стари сейфове) ----
-      version: 5,
-      settings: { quality: 'auto', mentor: true, bigText: false },
+      version: 5.1,
+      settings: { quality: 'auto', mentor: true, bigText: false, showFps: false, reduceMotion: false },
       needs: { hunger: 100, energy: 100, meals: 0, warned30: false, warned15: false },
       academy: { tracks: { marketing: { level: 0, lessons: {}, best: {} }, shop: { level: 0, lessons: {}, best: {} }, production: { level: 0, lessons: {}, best: {} }, finance: { level: 0, lessons: {}, best: {} } }, certs: [] },
       factory: { owned: false, rented: false, rentDay: 0, machines: {}, queue: [], workers: 0, raw: { raw_plastic: 0, raw_fabric: 0, raw_electronics: 0, raw_packaging: 0, raw_paint: 0 }, produced: 0, defects: 0, soldMade: 0, lastTick: 0 },
@@ -166,7 +170,10 @@ const Save = {
       mentor: { lastDay: 0, idx: 0 },
       street: { rep: 0, done: 0, declined: 0 },
       vehiclesUp: { car: 0, van: 0 },
-      stats: { sales: 0, ads: 0, lessons: 0, meals: 0, produced: 0, woodSold: 0, stockBought: 0 },
+      vehiclePaint: { car: '#d62828', van: '#f1f5f9' },
+      // ---- v5.1: постижения, колекция, градски събития, седмично предизвикателство ----
+      v51: { achievements: {}, collectibles: {}, event: { id: null, day: 0, announcedDay: 0 }, challenge: { week: -1, id: null, base: 0, claimed: false }, driveKm: 0, topKmh: 0, honks: 0, eventsSeen: 0 },
+      stats: { sales: 0, ads: 0, lessons: 0, meals: 0, produced: 0, woodSold: 0, stockBought: 0, earnTotal: 0, spendTotal: 0 },
       lastSeen: 0,
       pos: { map: 'town', x: 75 * TILE, y: 40 * TILE },
       day: 1, clock: 9 * 60, playtime: 0, allowanceDay: 0, tavernDay: 0,
@@ -237,7 +244,7 @@ const Save = {
       this.data.logistics = Object.assign(this.defaults().logistics, d.logistics || {});
       this.data.ivanFarm = Object.assign(this.defaults().ivanFarm, d.ivanFarm || {});
       this.data.forest = Object.assign(this.defaults().forest, d.forest || {});
-      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
+      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats', 'v51', 'vehiclePaint']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
       for (const k of ['cn', 'wh', 'jobsDone', 'job', 'cardgame']) if (d[k] !== undefined) this.data[k] = d[k];
       if (Array.isArray(d.cards)) this.data.cards = d.cards;
       // предпазители за липсващи/повредени масиви от стари сейфове
@@ -290,7 +297,17 @@ const Save = {
       this.data.vehiclesUp.car = clamp(Math.round(this.data.vehiclesUp.car || 0), 0, 2);
       this.data.vehiclesUp.van = clamp(Math.round(this.data.vehiclesUp.van || 0), 0, 2);
       if (!['auto', 'high', 'low'].includes(this.data.settings.quality)) this.data.settings.quality = 'auto';
-      this.data.version = 5;
+      // v5.1 предпазители: стари сейфове получават празни постижения/колекция, нищо не се губи
+      if (!this.data.v51.achievements || typeof this.data.v51.achievements !== 'object' || Array.isArray(this.data.v51.achievements)) this.data.v51.achievements = {};
+      if (!this.data.v51.collectibles || typeof this.data.v51.collectibles !== 'object' || Array.isArray(this.data.v51.collectibles)) this.data.v51.collectibles = {};
+      if (!this.data.v51.event || typeof this.data.v51.event !== 'object') this.data.v51.event = D.v51.event;
+      if (!this.data.v51.challenge || typeof this.data.v51.challenge !== 'object') this.data.v51.challenge = D.v51.challenge;
+      for (const k of ['driveKm', 'topKmh', 'honks', 'eventsSeen']) this.data.v51[k] = Math.max(0, +this.data.v51[k] || 0);
+      const PAINTS = ['#d62828', '#2563eb', '#16a34a', '#f59e0b', '#ec4899', '#7c3aed', '#0f766e', '#111827', '#f8fafc', '#facc15'];
+      for (const k of ['car', 'van']) if (!PAINTS.includes(this.data.vehiclePaint[k])) this.data.vehiclePaint[k] = D.vehiclePaint[k];
+      this.data.settings.showFps = !!this.data.settings.showFps;
+      this.data.settings.reduceMotion = !!this.data.settings.reduceMotion;
+      this.data.version = 5.1;
       if (!this.data.site.ivan || typeof this.data.site.ivan !== 'object') this.data.site.ivan = { n: 0, sum: 0 };
       if (!this.data.inv || typeof this.data.inv !== 'object') this.data.inv = {};
       if (!this.data.wh || typeof this.data.wh !== 'object') this.data.wh = {};
@@ -337,7 +354,7 @@ const Save = {
 const IS_TOUCH = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
 const Input = {
   keys: {}, joy: { x: 0, y: 0, active: false }, action: false, bag: false, pause: false, horn: false,
-  driveTouch: { gas: false, brake: false, left: false, right: false },
+  driveTouch: { gas: false, brake: false, left: false, right: false, hand: false },
   joyPointer: null, joyOrigin: { x: 0, y: 0 }, touchMode: IS_TOUCH,
   init() {
     window.addEventListener('keydown', e => {
@@ -348,7 +365,7 @@ const Input = {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k)) e.preventDefault();
       if (e.repeat) return;
       this.keys[k] = true;
-      if (k === 'KeyE' || k === 'Space' || k === 'Enter') this.action = true;
+      if (k === 'KeyE' || k === 'Enter' || (k === 'Space' && !(typeof Game !== 'undefined' && Game.driving))) this.action = true; // Space в превозно средство = ръчна спирачка, не излизане
       if (k === 'KeyI' || k === 'Tab') { this.bag = true; e.preventDefault(); }
       if (k === 'Escape' || k === 'KeyP') this.pause = true;
       if (k === 'KeyH') this.horn = true;
@@ -356,7 +373,7 @@ const Input = {
       SFX.init();
     });
     window.addEventListener('keyup', e => { this.keys[e.code] = false; });
-    window.addEventListener('blur', () => { this.keys = {}; this.driveTouch = { gas: false, brake: false, left: false, right: false }; });
+    window.addEventListener('blur', () => { this.keys = {}; this.driveTouch = { gas: false, brake: false, left: false, right: false, hand: false }; });
     window.addEventListener('pointerdown', () => SFX.init());
     window.addEventListener('touchstart', () => { this.touchMode = true; UI.showTouch(true); }, { passive: true });
     const zone = document.getElementById('joyZone');
@@ -382,7 +399,7 @@ const Input = {
       const up = e => { if (e) e.preventDefault(); this.driveTouch[prop] = false; b.classList.remove('active'); };
       b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); b.addEventListener('contextmenu', e => e.preventDefault());
     };
-    bindDrive('btnGas', 'gas'); bindDrive('btnBrake', 'brake'); bindDrive('btnSteerLeft', 'left'); bindDrive('btnSteerRight', 'right');
+    bindDrive('btnGas', 'gas'); bindDrive('btnBrake', 'brake'); bindDrive('btnSteerLeft', 'left'); bindDrive('btnSteerRight', 'right'); bindDrive('btnHand', 'hand');
   },
   _axis: { x: 0, y: 0 },
   axis() { // преизползван обект — без алокация на всеки кадър
@@ -396,19 +413,20 @@ const Input = {
     this._axis.x = x; this._axis.y = y;
     return this._axis;
   },
-  _drive: { gas: 0, brake: 0, steer: 0 },
+  _drive: { gas: 0, brake: 0, steer: 0, hand: 0 },
   driveInput() {
-    let gas = 0, brake = 0, steer = 0;
+    let gas = 0, brake = 0, steer = 0, hand = 0;
     if (this.keys['ArrowUp'] || this.keys['KeyW'] || this.driveTouch.gas) gas = 1;
     if (this.keys['ArrowDown'] || this.keys['KeyS'] || this.driveTouch.brake) brake = 1;
     if (this.keys['ArrowLeft'] || this.keys['KeyA'] || this.driveTouch.left) steer -= 1;
     if (this.keys['ArrowRight'] || this.keys['KeyD'] || this.driveTouch.right) steer += 1;
+    if (this.keys['Space'] || this.driveTouch.hand) hand = 1;
     if (this.joy.active) {
       if (this.joy.y < -0.18) gas = Math.max(gas, Math.min(1, -this.joy.y));
       if (this.joy.y > 0.18) brake = Math.max(brake, Math.min(1, this.joy.y));
       if (Math.abs(this.joy.x) > 0.15) steer = clamp(this.joy.x, -1, 1);
     }
-    this._drive.gas = gas; this._drive.brake = brake; this._drive.steer = steer;
+    this._drive.gas = gas; this._drive.brake = brake; this._drive.steer = steer; this._drive.hand = hand;
     return this._drive;
   },
   take(prop) { const v = this[prop]; this[prop] = false; return v; }

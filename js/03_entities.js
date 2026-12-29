@@ -11,18 +11,22 @@ const ANIMAL_NAMES = ['Зорница', 'Пешо', 'Кира', 'Гошо', 'М�
 const YARD_TOYS = ['ball', 'car', 'dino', 'plush', 'blocks', 'duck', 'hoop', 'bucket', 'robot', 'puzzle'];
 const VEHICLE_SPEED = { car: 340, van: 285, horseCart: 155 };
 const VEHICLE_SPEC = {
-  car: { max: 340, accel: 270, brake: 430, reverse: 125, turn: 2.35, label: 'колата' },
-  van: { max: 285, accel: 195, brake: 350, reverse: 105, turn: 1.95, label: 'буса' },
-  horseCart: { max: 155, accel: 95, brake: 190, reverse: 55, turn: 1.55, label: 'каруцата' },
+  car: { max: 340, accel: 270, brake: 430, reverse: 125, turn: 2.35, label: 'колата', kmhMax: 140 },
+  van: { max: 285, accel: 195, brake: 350, reverse: 105, turn: 1.95, label: 'буса', kmhMax: 120 },
+  horseCart: { max: 155, accel: 95, brake: 190, reverse: 55, turn: 1.55, label: 'каруцата', kmhMax: 60 },
 };
-const TRAFFIC_COLORS = ['#3b82f6', '#22c55e', '#eab308', '#ec4899', '#f97316', '#e2e8f0', '#ef4444', '#8b5cf6', '#14b8a6', '#f8fafc', '#334155', '#0ea5e9', '#84cc16', '#f43f5e', '#a16207', '#475569', '#ffffff', '#111827'];
-const TRAFFIC_TYPES = ['car', 'car', 'hatch', 'hatch', 'taxi', 'sport', 'suv', 'suv', 'pickup', 'estate', 'van', 'minibus', 'truck', 'policecar'];
+const KMH_FACTOR = 0.32; // px/s -> км/ч за километража (кола ~109, бус ~91, каруца ~50)
+const TRAFFIC_COLORS = ['#3b82f6', '#22c55e', '#eab308', '#ec4899', '#f97316', '#e2e8f0', '#ef4444', '#8b5cf6', '#14b8a6', '#f8fafc', '#334155', '#0ea5e9', '#84cc16', '#f43f5e', '#a16207', '#475569', '#ffffff', '#111827', '#0f766e', '#b91c1c', '#1d4ed8', '#65a30d', '#c026d3', '#78716c'];
+// тегловен списък: обикновените са чести, линейка/пожарна — рядко
+const TRAFFIC_TYPES = ['car', 'car', 'car', 'hatch', 'hatch', 'taxi', 'sport', 'suv', 'suv', 'jeep', 'pickup', 'estate', 'cabrio', 'retro', 'ev', 'ev', 'scooter', 'scooter', 'van', 'minibus', 'bus', 'truck', 'limousine', 'policecar', 'ambulance', 'firetruck'];
+const WALKER_NAMES = ['Баба Пена', 'Дядо Кольо', 'Леля Мария', 'Чичо Гошо', 'Кака Вики', 'Бате Сашо', 'Леля Руска', 'Дядо Стойчо', 'Кака Ели', 'Чичо Мишо', 'Баба Донка', 'Бате Иво'];
+const WALKER_LINES = ['Хубав ден за разходка, а?', 'Чу ли? В града пак има събитие!', 'Играчките на Тошо са навсякъде вече.', 'Внимавай на кръстовището — светофарът работи!', 'Мирише на баница от бистрото…', 'Козите във фермата пак са избягали ли?', 'Днес трафикът е като в столицата!', 'Купих си мече от сайта — детето е щастливо!', 'Конят с каруцата мина преди малко. Красота!', 'Ако видиш златни зъбни колела из града — събирай ги!'];
 
 const Game = {
   state: 'menu', mapId: 'town', map: null, player: null, npcs: [], animals: [], toys: [], cooldowns: {},
   target: null, fade: 0, fadeDir: 0, pendingMap: null, day: 1, clock: 9 * 60, playtime: 0,
   particles: [], time: 0, driving: null, shake: 0, dreamT: 0,
-  traffic: [], birds: [], meetNpcs: {},
+  traffic: [], birds: [], meetNpcs: {}, particlesPool: [],
 
   newGame() {
     Save.reset(); this.day = 1; this.clock = 9 * 60; this.playtime = 0; this.driving = null;
@@ -88,7 +92,21 @@ const Game = {
     if (id === 'town') for (const a of Save.data.farm.animals) { const e = new Animal(a); e.src = a; this.animals.push(e); }
     // срещи от Месинджъра
     for (const m of Save.data.msgs.msgr) if (m.status === 'accepted' && m.expire > Save.data.playtime && m.map === id) this.spawnMeetingNpc(m);
-    if (id === 'town' || id === 'othertown') Traffic.build(this);
+    if (id === 'town' || id === 'othertown') {
+      // пешеходци по тротоарите — градът да е жив (по-малко при ниско качество/дъжд)
+      const lowQ = Save.data.settings && Save.data.settings.quality === 'low';
+      const nWalk = lowQ ? 4 : Save.data.rain ? 5 : 9;
+      for (let i = 0; i < nWalk; i++) {
+        const horiz = Math.random() < 0.62;
+        const area = id === 'town'
+          ? (horiz ? [rand(4, 50), choice([38.5, 45.5]), rand(66, 184), 0] : [choice([56.5, 63.5]), rand(4, 34), 0, rand(48, 80)])
+          : [rand(3, 48), choice([13.5, 20.5]), rand(3, 48), 0];
+        if (horiz || id !== 'town') { area[2] = Math.max(area[0] + 8, area[2]); area[3] = area[1]; }
+        else { area[2] = area[0]; area[3] = Math.max(area[1] + 8, area[3]); }
+        this.npcs.push(new NPC('walker', area[0] * TILE, area[1] * TILE, choice(WALKER_NAMES), null, area));
+      }
+      Traffic.build(this); Birds.build(this);
+    }
     if (this.player) { this.player.x = px; this.player.y = py; this.player.channel = null; }
   },
   goMap(id, px, py) { this.pendingMap = [id, px, py]; this.fadeDir = 1; },
@@ -125,7 +143,7 @@ function moveWithCollision(e, dx, dy, r) {
 }
 
 class Player {
-  constructor(x, y) { this.x = x; this.y = y; this.r = 10; this.dir = 0; this.moving = false; this.channel = null; this.bob = 0; this.bike = false; this.petCd = 0; this.speed = 0; this.steer = 0; this.gas = 0; this.braking = false; }
+  constructor(x, y) { this.x = x; this.y = y; this.r = 10; this.dir = 0; this.moving = false; this.channel = null; this.bob = 0; this.bike = false; this.petCd = 0; this.speed = 0; this.steer = 0; this.gas = 0; this.braking = false; this.handbrake = false; this.wheelAngle = 0; this._hoofDist = 0; this._specKey = ''; this._spec = null; }
   get speedMax() {
     if (Game.driving) { const up = (Save.data.vehiclesUp && Save.data.vehiclesUp[Game.driving]) || 0; return VEHICLE_SPEC[Game.driving].max * (1 + up * 0.12); }
     const h = Save.data.needs ? Save.data.needs.hunger : 100;
@@ -157,34 +175,51 @@ class Player {
     }
     this.edgeCheck();
   }
-  // Шофиране: газ / спирачка / волан, ускорение, инерция, завой според скоростта
+  // Шофиране: ↑/W газ · ↓/S спирачка/задна · ←/→ или A/D волан · Space ръчна · H клаксон.
+  // Същото важи за кола, бус И кон с каруца. Ускорение, инерция, завой според скоростта.
   updateDriving(dt) {
-    const baseSpec = VEHICLE_SPEC[Game.driving], upLvl = (Save.data.vehiclesUp && Save.data.vehiclesUp[Game.driving]) || 0, spec = Object.assign({}, baseSpec, { max: baseSpec.max * (1 + upLvl * 0.12), accel: baseSpec.accel * (1 + upLvl * 0.18), brake: baseSpec.brake * (1 + upLvl * 0.1) }), inp = Input.driveInput();
-    this.gas = inp.gas; this.braking = inp.brake > 0;
+    const upLvl = (Save.data.vehiclesUp && Save.data.vehiclesUp[Game.driving]) || 0;
+    const specKey = Game.driving + ':' + upLvl;
+    if (this._specKey !== specKey) { // кеширана спецификация — без Object.assign на всеки кадър
+      const b = VEHICLE_SPEC[Game.driving];
+      this._spec = { max: b.max * (1 + upLvl * 0.12), accel: b.accel * (1 + upLvl * 0.18), brake: b.brake * (1 + upLvl * 0.1), reverse: b.reverse, turn: b.turn, kmhMax: b.kmhMax };
+      this._specKey = specKey;
+    }
+    const spec = this._spec, inp = Input.driveInput();
+    this.gas = inp.gas; this.braking = inp.brake > 0 || inp.hand > 0; this.handbrake = inp.hand > 0;
     // воланът се връща плавно към центъра
-    const steerTarget = inp.steer;
-    this.steer += clamp(steerTarget - this.steer, -dt * 7, dt * 7);
-    if (inp.gas > 0) this.speed += spec.accel * inp.gas * dt;
-    if (inp.brake > 0) {
-      if (this.speed > 8) { this.speed -= spec.brake * inp.brake * dt; if (this.speed > 150 && Math.random() < 0.08) SFX.play('brake'); }
-      else this.speed -= spec.accel * 0.55 * inp.brake * dt; // задна скорост
+    this.steer += clamp(inp.steer - this.steer, -dt * 7, dt * 7);
+    if (inp.hand > 0) {
+      // ръчна спирачка (Space / бутон 🅿): силно спиране; при кола/бус позволява по-остър завой (дрифт)
+      const dec = (Game.driving === 'horseCart' ? 320 : 560) * dt;
+      this.speed -= Math.sign(this.speed) * Math.min(Math.abs(this.speed), dec);
+      if (Math.abs(this.speed) > 120 && Math.random() < 0.25) Game.puff(this.x - Math.cos(this.dir) * 18, this.y - Math.sin(this.dir) * 18, 'rgba(70,70,70,0.65)');
+    } else {
+      if (inp.gas > 0) this.speed += spec.accel * inp.gas * dt;
+      if (inp.brake > 0) {
+        if (this.speed > 8) { this.speed -= spec.brake * inp.brake * dt; if (this.speed > 150 && Math.random() < 0.08) SFX.play('brake'); }
+        else this.speed -= spec.accel * 0.55 * inp.brake * dt; // задна скорост
+      }
     }
     // съпротивление / инерция
     const drag = Game.driving === 'horseCart' ? 55 : 38;
-    if (!inp.gas && !inp.brake) this.speed -= Math.sign(this.speed) * Math.min(Math.abs(this.speed), drag * dt);
+    if (!inp.gas && !inp.brake && !inp.hand) this.speed -= Math.sign(this.speed) * Math.min(Math.abs(this.speed), drag * dt);
     this.speed -= this.speed * 0.12 * dt;
     this.speed = clamp(this.speed, -spec.reverse, spec.max);
     if (Math.abs(this.speed) < 2 && !inp.gas && !inp.brake) this.speed = 0;
-    // завиване: само в движение, по-силно на средна скорост, посоката се обръща на задна
+    // завиване: само в движение; на висока скорост по-плавно, с ръчна — по-остро; на задна посоката се обръща
     const speedRatio = clamp(Math.abs(this.speed) / spec.max, 0, 1);
-    const turnRate = spec.turn * (0.25 + speedRatio * 0.95) * Math.sign(this.speed || 1);
+    let turnRate = spec.turn * (0.3 + speedRatio * 0.85) * (1 - speedRatio * speedRatio * 0.28) * Math.sign(this.speed || 1);
+    if (inp.hand > 0 && Game.driving !== 'horseCart') turnRate *= 1.45;
     if (Math.abs(this.speed) > 4) this.dir += this.steer * turnRate * dt;
     this.moving = Math.abs(this.speed) > 4;
     const ox = this.x, oy = this.y;
     moveWithCollision(this, Math.cos(this.dir) * this.speed * dt, Math.sin(this.dir) * this.speed * dt, this.radius);
     const moved = Math.hypot(this.x - ox, this.y - oy), wanted = Math.abs(this.speed) * dt;
+    this.wheelAngle += (this.speed * dt) / 9; // колелата/спиците се въртят според реалната скорост
+    if (typeof V51 !== 'undefined') V51.driveTick(moved, Math.abs(this.speed) * KMH_FACTOR);
     if (wanted > 1 && moved < wanted * 0.35) { // удар в стена/дърво/сграда
-      if (Math.abs(this.speed) > 90) { Game.shake = Math.max(Game.shake, 4); SFX.play('hammer'); UI.toast(choice(['Бум! ' + (Game.driving === 'horseCart' ? 'Конят те гледа осъдително.' : 'Бронята помни.'), 'Стената спечели този рунд. Спирачката е S / ↓.']), 2200); }
+      if (Math.abs(this.speed) > 90) { Game.shake = Math.max(Game.shake, 4); SFX.play('hammer'); UI.toast(choice(['Бум! ' + (Game.driving === 'horseCart' ? 'Конят те гледа осъдително.' : 'Бронята помни.'), 'Стената спечели този рунд. Спирачката е ↓ / S, ръчната — Space.']), 2200); }
       this.speed *= 0.25;
     }
     // лек сблъсък с трафика — забавя, не чупи играта
@@ -198,7 +233,11 @@ class Player {
     this.bob += dt * (2 + speedRatio * 8);
     if (Game.driving !== 'horseCart' && inp.gas && Math.random() < 0.35) Game.puff(this.x - Math.cos(this.dir) * 24, this.y - Math.sin(this.dir) * 24, 'rgba(120,120,120,0.7)');
     if (Math.abs(this.steer) > 0.65 && speedRatio > 0.55 && Math.random() < 0.3) Game.puff(this.x - Math.cos(this.dir) * 16, this.y - Math.sin(this.dir) * 16, 'rgba(60,60,60,0.55)');
-    if (Game.driving === 'horseCart' && this.moving && Math.random() < 0.12) Game.puff(this.x - Math.cos(this.dir) * 30, this.y - Math.sin(this.dir) * 30, 'rgba(180,150,110,0.6)');
+    if (Game.driving === 'horseCart' && this.moving) {
+      if (Math.random() < 0.12) Game.puff(this.x - Math.cos(this.dir) * 30, this.y - Math.sin(this.dir) * 30, 'rgba(180,150,110,0.6)');
+      this._hoofDist += moved; // копита и скърцане според изминатото разстояние
+      if (this._hoofDist > 46) { this._hoofDist = 0; SFX.play('hoof'); if (Math.random() < 0.3) SFX.play('creak'); }
+    }
   }
   edgeCheck() {
     if (Game.pendingMap || Game.fadeDir !== 0 || Game.edgeLock > 0) return;
@@ -214,9 +253,10 @@ class NPC {
   constructor(kind, x, y, name, wp, area) {
     this.kind = kind; this.x = x; this.y = y; this.name = name; this.wp = wp; this.wpIndex = 0; this.area = area;
     this.dir = rand(Math.PI * 2); this.detection = 0; this.state = 'idle'; this.chaseTimer = 0; this.idle = rand(1, 4);
-    this.color = choice(SHIRTS); this.hair = choice(['#3b2a14', '#8b5a2b', '#1f1a14', '#d9a066']); this.bob = rand(6); this.want = null; this.mult = rand(0.8, 1.45); this.target = null; this.tier = randi(0, 2);
+    this.color = choice(SHIRTS); this.hair = choice(['#3b2a14', '#8b5a2b', '#1f1a14', '#d9a066', '#6b7280', '#111827']); this.skin = choice(['#ffd9b3', '#f1c9a5', '#e8b98a', '#c98d5a']); this.hat = Math.random() < 0.35 ? choice(['#dc2626', '#2563eb', '#f59e0b', '#0f766e', '#7c3aed']) : null; this.bag = Math.random() < 0.45; this.line = choice(WALKER_LINES); this.talkCd = 0; this.bob = rand(6); this.want = null; this.mult = rand(0.8, 1.45); this.target = null; this.tier = randi(0, 2);
     this.sirenT = 0; this.stopT = 0;
     if (kind === 'kid') this.want = Economy.newWant();
+    if (kind === 'walker') { this.state = 'walk'; this.target = { x: area[2] * TILE, y: area[3] * TILE }; this.speedWalk = rand(34, 58); }
     if (kind === 'pet') { this.petKind = x === 'cat' ? 'cat' : 'dog'; this.area = y; this.x = rand(y[0], y[2]) * TILE; this.y = rand(y[1], y[3]) * TILE; this.r = 8; }
   }
   update(dt) {
@@ -231,6 +271,23 @@ class NPC {
       return;
     }
     if (this.kind === 'pet') return this.updatePet(dt);
+    if (this.kind === 'walker') {
+      this.talkCd = Math.max(0, this.talkCd - dt);
+      const p = Game.player;
+      if (this.state === 'idle') { this.idle -= dt; if (this.idle <= 0) { const a = this.area; const flip = Math.random() < 0.5; this.target = { x: (flip ? a[0] : a[2]) * TILE + rand(-8, 8), y: (flip ? a[1] : a[3]) * TILE + rand(-8, 8) }; this.state = 'walk'; } }
+      else {
+        const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy);
+        if (d < 7) { this.state = 'idle'; this.idle = rand(1, 5); if (Math.random() < 0.4) this.line = choice(WALKER_LINES); }
+        else {
+          this.dir = Math.atan2(dy, dx);
+          let vx = dx / d * this.speedWalk, vy = dy / d * this.speedWalk;
+          // отстъпва, ако играчът (особено с кола) е наблизо
+          if (p && dist(p.x, p.y, this.x, this.y) < 1.6 * TILE) { const away = Math.atan2(this.y - p.y, this.x - p.x); vx += Math.cos(away) * 46; vy += Math.sin(away) * 46; if (Game.driving && Math.abs(p.speed || 0) > 120 && this.talkCd <= 0) { this.talkCd = 9; UI.toast('🚶 ' + this.name + ': „Ей, внимавай с тая кола!“', 2000); } }
+          moveWithCollision(this, vx * dt, vy * dt, 10);
+        }
+      }
+      return;
+    }
     if (this.kind === 'kid' || this.kind === 'buyer') {
       if (this.state === 'idle') { this.idle -= dt; if (this.idle <= 0) { const a = this.area; this.target = { x: rand(a[0], a[2]) * TILE, y: rand(a[1], a[3]) * TILE }; this.state = 'walk'; } }
       else { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 6) { this.state = 'idle'; this.idle = rand(1.5, 5); } else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 48 * dt, dy / d * 48 * dt, 10); } }
@@ -284,49 +341,95 @@ class Animal {
   }
 }
 
-// ---------- трафик по пътищата (хоризонтални + вертикални ленти) ----------
+// ---------- трафик по пътищата (хоризонтални + вертикални ленти, светофар, завои) ----------
 const Traffic = {
+  // светофар на кръстовището в града: 14 сек зелено + 2 сек жълто за всяка посока
+  lightFor(axis, t) {
+    const ph = (t === undefined ? Game.time : t) % 32;
+    const horizGreen = ph < 14, horizYellow = ph >= 14 && ph < 16;
+    if (axis === 'x') return horizGreen ? 'green' : horizYellow ? 'yellow' : 'red';
+    return ph >= 16 && ph < 30 ? 'green' : ph >= 30 ? 'yellow' : 'red';
+  },
   build(G) {
     const m = G.map; if (!m || !m.outdoor || m.id === 'forest') return;
-    const add = (axis, lane, dir, pos) => G.traffic.push({
-      axis, lane, dir, type: choice(TRAFFIC_TYPES), color: choice(TRAFFIC_COLORS),
-      x: axis === 'x' ? pos : lane, y: axis === 'x' ? lane : pos,
-      speed: rand(105, 185), cruise: rand(125, 205), honkT: rand(4, 20), brake: false,
-    });
+    const lowQ = Save.data.settings && Save.data.settings.quality === 'low';
+    const add = (axis, lane, dir, pos) => {
+      const type = choice(TRAFFIC_TYPES);
+      const fast = type === 'sport' || type === 'ambulance' || type === 'firetruck';
+      const slow = type === 'truck' || type === 'bus' || type === 'minibus' || type === 'scooter';
+      G.traffic.push({
+        axis, lane, dir, type,
+        color: type === 'ambulance' ? '#f8fafc' : type === 'firetruck' ? '#dc2626' : type === 'policecar' ? '#f8fafc' : type === 'taxi' ? '#facc15' : choice(TRAFFIC_COLORS),
+        x: axis === 'x' ? pos : lane, y: axis === 'x' ? lane : pos,
+        speed: rand(95, 175), cruise: fast ? rand(185, 235) : slow ? rand(95, 140) : rand(125, 205),
+        honkT: rand(4, 20), brake: false, blink: 0, turnPlan: 0, turnCd: rand(2, 8), wheel: rand(6), weave: rand(6.28),
+      });
+    };
     if (m.id === 'town') {
-      // главен булевард: 7 коли в двете посоки
-      for (let i = 0; i < 7; i++) add('x', (i % 2 ? 42 * TILE + 22 : 41 * TILE + 10), i % 2 ? -1 : 1, rand(0, m.w * TILE));
-      // вертикален булевард: 5 коли
-      for (let i = 0; i < 5; i++) add('y', (i % 2 ? 60 * TILE + 22 : 59 * TILE + 10), i % 2 ? -1 : 1, rand(0, m.h * TILE));
+      const nh = lowQ ? 7 : 11, nv = lowQ ? 5 : 8; // v5.1: 19 коли в града (12 при ниско качество)
+      for (let i = 0; i < nh; i++) add('x', (i % 2 ? 42 * TILE + 22 : 41 * TILE + 10), i % 2 ? -1 : 1, (i / nh) * m.w * TILE + rand(-3, 3) * TILE);
+      for (let i = 0; i < nv; i++) add('y', (i % 2 ? 60 * TILE + 22 : 59 * TILE + 10), i % 2 ? -1 : 1, (i / nv) * m.h * TILE + rand(-3, 3) * TILE);
     } else {
-      for (let i = 0; i < 5; i++) add('x', (i % 2 ? 17 * TILE + 20 : 16 * TILE + 8), i % 2 ? -1 : 1, rand(0, m.w * TILE));
+      const n = lowQ ? 5 : 8;
+      for (let i = 0; i < n; i++) add('x', (i % 2 ? 17 * TILE + 20 : 16 * TILE + 8), i % 2 ? -1 : 1, (i / n) * m.w * TILE + rand(-3, 3) * TILE);
     }
   },
   update(dt) {
     const G = Game, m = G.map; if (!m || !m.outdoor) return;
     const p = G.player;
+    const weatherMult = Save.data.rain ? 0.86 : (typeof V51 !== 'undefined' && V51.weatherKind() === 'cloudy' ? 0.96 : 1);
+    const eventMult = (typeof V51 !== 'undefined' && V51.eventId() === 'traffic') ? 0.72 : 1;
+    const ix = 60 * TILE, iy = 42 * TILE; // център на кръстовището в града
     for (const c of G.traffic) {
-      // забавяне, ако отпред има друга кола или играчът
-      let target = c.cruise; c.brake = false;
+      let target = c.cruise * weatherMult * eventMult; c.brake = false; c.blink = 0;
+      c.turnCd = Math.max(0, c.turnCd - dt);
+      // кола отпред в същата лента
       for (const o of G.traffic) {
         if (o === c || o.axis !== c.axis || o.dir !== c.dir || Math.abs(o.lane - c.lane) > 8) continue;
         const ahead = c.axis === 'x' ? (o.x - c.x) * c.dir : (o.y - c.y) * c.dir;
-        if (ahead > 0 && ahead < 86) { target = Math.min(target, Math.max(35, o.speed * 0.92)); c.brake = true; }
+        if (ahead > 0 && ahead < 92) { target = Math.min(target, Math.max(28, o.speed * 0.92)); c.brake = true; }
       }
+      // играч отпред — спира и бипи
       if (p) {
         const ahead = c.axis === 'x' ? (p.x - c.x) * c.dir : (p.y - c.y) * c.dir;
         const side = c.axis === 'x' ? Math.abs(p.y - c.y) : Math.abs(p.x - c.x);
-        if (ahead > 0 && ahead < 74 && side < 30) { target = Math.min(target, 42); c.brake = true; }
+        if (ahead > 0 && ahead < 82 && side < 32) { target = Math.min(target, ahead < 44 ? 0 : 42); c.brake = true; }
       }
-      c.speed += clamp(target - c.speed, -190 * dt, 85 * dt);
+      if (m.id === 'town') {
+        // светофар + план за завой с мигач
+        const distToIx = c.axis === 'x' ? (ix - c.x) * c.dir : (iy - c.y) * c.dir;
+        const inIxBand = c.axis === 'x' ? Math.abs(c.y - iy) < 2.2 * TILE : Math.abs(c.x - ix) < 2.2 * TILE;
+        if (inIxBand && distToIx > -30 && distToIx < 7 * TILE) {
+          if (!c.turnPlan && c.turnCd <= 0 && distToIx > 90 && Math.random() < 0.35) c.turnPlan = Math.random() < 0.5 ? -1 : 1;
+          if (c.turnPlan && distToIx > 0) c.blink = c.turnPlan;
+          const light = this.lightFor(c.axis);
+          const emergency = c.type === 'ambulance' || c.type === 'firetruck';
+          if (!emergency && distToIx > 52 && distToIx < 190) {
+            if (light === 'red') { target = Math.min(target, distToIx < 86 ? 0 : 55); c.brake = true; }
+            else if (light === 'yellow') { target = Math.min(target, 72); c.brake = true; }
+          }
+          // самият завой в центъра на кръстовището
+          if (c.turnPlan && Math.abs(distToIx) < 14 && c.speed > 30) {
+            const newDir = c.turnPlan;
+            if (c.axis === 'x') { c.axis = 'y'; c.dir = newDir; c.lane = newDir > 0 ? 59 * TILE + 10 : 60 * TILE + 22; c.x = c.lane; c.y = iy; }
+            else { c.axis = 'x'; c.dir = newDir; c.lane = newDir > 0 ? 41 * TILE + 10 : 42 * TILE + 22; c.y = c.lane; c.x = ix; }
+            c.turnPlan = 0; c.turnCd = rand(10, 22); c.speed = Math.min(c.speed, 95);
+          }
+        } else if (distToIx < -3 * TILE) c.turnPlan = 0;
+      }
+      c.speed += clamp(target - c.speed, -210 * dt, 85 * dt);
+      if (c.speed < 0) c.speed = 0;
+      c.wheel += c.speed * dt / 9;
       if (c.axis === 'x') {
         c.x += c.dir * c.speed * dt;
-        if (c.x > m.w * TILE + 4 * TILE) c.x = -3 * TILE;
-        if (c.x < -4 * TILE) c.x = m.w * TILE + 3 * TILE;
+        if (c.type === 'scooter') c.y = c.lane + Math.sin(G.time * 1.7 + c.weave) * 5; // скутерът лавира леко
+        if (c.x > m.w * TILE + 4 * TILE) { c.x = -3 * TILE; c.turnPlan = 0; }
+        if (c.x < -4 * TILE) { c.x = m.w * TILE + 3 * TILE; c.turnPlan = 0; }
       } else {
         c.y += c.dir * c.speed * dt;
-        if (c.y > m.h * TILE + 4 * TILE) c.y = -3 * TILE;
-        if (c.y < -4 * TILE) c.y = m.h * TILE + 3 * TILE;
+        if (c.type === 'scooter') c.x = c.lane + Math.sin(G.time * 1.7 + c.weave) * 5;
+        if (c.y > m.h * TILE + 4 * TILE) { c.y = -3 * TILE; c.turnPlan = 0; }
+        if (c.y < -4 * TILE) { c.y = m.h * TILE + 3 * TILE; c.turnPlan = 0; }
       }
       c.honkT -= dt;
       if (p && c.honkT <= 0 && dist(p.x, p.y, c.x, c.y) < 3.2 * TILE) {
@@ -372,12 +475,12 @@ function findTarget() {
       const d = dist(p.x, p.y, 139 * TILE + 16, 35 * TILE + 16);
       if (d < 3.2 * TILE) consider(d - 20, { type: 'tile', tx: 139, ty: 34, kind: 'customs', label: 'Митница — натовари стока в буса (' + Economy.vanCargoCount() + '/99)' });
     }
-    if (!best) best = { type: 'vehicle', v: Game.driving, label: Math.abs(p.speed || 0) > 45 ? 'Спри първо (S / спирачка), после E за излизане' : 'Излез от ' + VEHICLE_SPEC[Game.driving].label };
+    if (!best) best = { type: 'vehicle', v: Game.driving, label: Math.abs(p.speed || 0) > 45 ? 'Спри първо (↓ спирачка / Space ръчна), после E за излизане' : 'Излез от ' + VEHICLE_SPEC[Game.driving].label };
     return best;
   }
   for (const n of Game.npcs) {
     if (n.kind === 'teacher') continue; const d = dist(p.x, p.y, n.x, n.y); if (d < 1.8 * TILE) {
-      const L = { kid: 'Говори с ' + n.name, older: 'Говори с ' + n.name + ' (карти)', keeper: 'Говори с ' + n.name, auctioneer: 'Говори с ' + n.name, mom: 'Говори с мама', vendor: n.name, shady: 'Говори с ' + n.name + ' (тихо)', police: 'Говори с ' + n.name, dealer: 'Говори тихо с ' + n.name, buyer: 'Продай на ' + n.name, pet: n.name + ' 🐾', farmtrader: '🐐 Купи животно от бай Мишо (директно във фермата)', customs: '📦 Митница — вземи вноса с буса', woodtrader: '🪵 Дърварят бай Кольо — резачка, кон с каруца, продажба на дърва', ivan: 'Говори с Иван (отчет за поръчките)' };
+      const L = { kid: 'Говори с ' + n.name, older: 'Говори с ' + n.name + ' (карти)', keeper: 'Говори с ' + n.name, auctioneer: 'Говори с ' + n.name, mom: 'Говори с мама', vendor: n.name, shady: 'Говори с ' + n.name + ' (тихо)', police: 'Говори с ' + n.name, dealer: 'Говори тихо с ' + n.name, buyer: 'Продай на ' + n.name, pet: n.name + ' 🐾', farmtrader: '🐐 Купи животно от бай Мишо (директно във фермата)', customs: '📦 Митница — вземи вноса с буса', woodtrader: '🪵 Дърварят бай Кольо — резачка, кон с каруца, продажба на дърва', ivan: 'Говори с Иван (отчет за поръчките)', walker: 'Говори с ' + n.name };
       consider(d, { type: 'npc', npc: n, label: L[n.kind] || n.name });
     }
   }
@@ -425,6 +528,7 @@ function doInteract(t) {
     else if (n.kind === 'customs') UI.customs();
     else if (n.kind === 'woodtrader') UI.woodTrader();
     else if (n.kind === 'ivan') UI.ivanReport();
+    else if (n.kind === 'walker') { n.state = 'idle'; n.idle = Math.max(n.idle, 2.5); n.dir = Math.atan2(Game.player.y - n.y, Game.player.x - n.x); UI.toast('💬 ' + n.name + ': „' + n.line + '“', 3400); SFX.play('pop'); }
     return;
   }
   if (t.type === 'tile') {
@@ -476,5 +580,21 @@ function completeSteal(target) {
   UI.toast('Отнето: ' + Economy.itemName(item) + '  (' + choice(['не те видяха… засега', 'никой не гледа', 'мама не трябва да знае', '„Това не бях аз!“']) + ')');
   UI.hud();
 }
-Game.puff = function (x, y, color) { if (this.particles.length < 300) this.particles.push({ x, y, vx: rand(-30, 30), vy: rand(-40, -10), life: rand(0.3, 0.7), color }); };
+Game.particleCap = function () { const q = Save.data.settings && Save.data.settings.quality; const slow = typeof Render !== 'undefined' && Render._frameMs > 24; return q === 'low' || slow ? 130 : q === 'high' ? 340 : 240; };
+Game.puff = function (x, y, color) {
+  if (this.particles.length >= this.particleCap()) return;
+  const q = this.particlesPool.pop() || {}; // object pooling — без алокации в горещия път
+  q.x = x; q.y = y; q.vx = rand(-30, 30); q.vy = rand(-40, -10); q.life = rand(0.3, 0.7); q.color = color; q.g = 300; q.s = 2.5;
+  this.particles.push(q);
+};
+Game.confetti = function (x, y, n) {
+  const cols = ['#ffcf5c', '#ff6b6b', '#5cf2a8', '#7dd3fc', '#c084fc', '#fda4af'];
+  for (let i = 0; i < (n || 36); i++) {
+    if (this.particles.length >= this.particleCap() + 80) break;
+    const q = this.particlesPool.pop() || {};
+    q.x = x + rand(-16, 16); q.y = y - rand(0, 24); q.vx = rand(-95, 95); q.vy = rand(-190, -60);
+    q.life = rand(0.9, 1.7); q.color = choice(cols); q.g = 260; q.s = rand(2.4, 4.2);
+    this.particles.push(q);
+  }
+};
 Game.burst = function (x, y, color, n = 8) { for (let i = 0; i < n; i++) this.puff(x + rand(-6, 6), y + rand(-6, 6), color); };

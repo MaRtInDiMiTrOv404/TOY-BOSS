@@ -46,8 +46,8 @@ const Ledger = {
     const box = n >= 0 ? L.today.earn : L.today.spend;
     box[tag] = (box[tag] || 0) + Math.abs(Math.round(n));
   },
-  earn(n, tag) { if (!n) return 0; Save.data.money += Math.round(n); Ledger.add(n, tag || 'misc'); return Math.round(n); },
-  spend(n, tag) { if (!n) return 0; Save.data.money -= Math.round(n); Ledger.add(-n, tag || 'misc'); return Math.round(n); },
+  earn(n, tag) { if (!n) return 0; const v = Math.round(n); Save.data.money += v; if (Save.data.stats) Save.data.stats.earnTotal = (Save.data.stats.earnTotal || 0) + v; Ledger.add(v, tag || 'misc'); if (typeof UI !== 'undefined' && UI.moneyDelta) UI.moneyDelta(v); return v; },
+  spend(n, tag) { if (!n) return 0; const v = Math.round(n); Save.data.money -= v; if (Save.data.stats) Save.data.stats.spendTotal = (Save.data.stats.spendTotal || 0) + v; Ledger.add(-v, tag || 'misc'); if (typeof UI !== 'undefined' && UI.moneyDelta) UI.moneyDelta(-v); return v; },
   todaySum(kind) { const t = Save.data.ledger.today[kind]; let s = 0; for (const k in t) s += t[k]; return s; },
   invValue() {
     let v = 0; const L = Save.data.logistics || {};
@@ -168,7 +168,7 @@ const Economy = {
     SFX.play(p.petKind === 'dog' ? 'bark' : 'meow');
     if (d.petsDay !== d.day) {
       d.petsDay = d.day; const found = choice(['coin', 'cap', 'marker']);
-      if (found === 'coin') { d.money += randi(2, 8); UI.toast(p.name + ' изкопа няколко стотинки! Щастливият ден на любимеца.', 3000); }
+      if (found === 'coin') { Ledger.earn(randi(2, 8), 'misc'); UI.toast(p.name + ' изкопа няколко стотинки! Щастливият ден на любимеца.', 3000); }
       else { this.add(found, 1); UI.toast(p.name + ' изкопа: ' + Economy.itemName(found) + '. Носи го в устата с гордост.', 3000); }
       SFX.play('coin');
     }
@@ -188,7 +188,7 @@ const Economy = {
     const p = Game.player;
     const names = { car: 'колата', van: 'буса', horseCart: 'каруцата' };
     if (Game.driving) {
-      if (Math.abs(p.speed || 0) > 45) { SFX.play('deny'); UI.toast('Първо спри! Спирачка: S / ↓ или бутонът за спирачка на телефона.'); return; }
+      if (Math.abs(p.speed || 0) > 45) { SFX.play('deny'); UI.toast('Първо спри! Спирачка: ↓ / S, ръчна: Space (на телефона — педалите и 🅿).'); return; }
       Save.data.vehicles[Game.driving] = { map: Game.mapId, x: p.x, y: p.y, dir: p.dir };
       const t = Game.driving; Game.driving = null; p.speed = 0; p.steer = 0;
       const side = p.dir + Math.PI / 2;
@@ -199,7 +199,7 @@ const Economy = {
       const parked = Save.data.vehicles[v] || {};
       Game.driving = v; p.speed = 0; p.steer = 0; if (typeof parked.dir === 'number') p.dir = parked.dir;
       SFX.play(v === 'horseCart' ? 'horse' : 'engine');
-      UI.toast(v === 'car' ? '🚗 В колата си! W/↑ газ · S/↓ спирачка/задна · A/D или ←/→ волан. На телефона — педали и волан долу.' : v === 'van' ? '🚐 В буса си! Само стока, капацитет 99 (сега ' + this.vanCargoCount() + '/99). W газ · S спирачка · A/D волан.' : '🐴 На каруцата си! W газ (конят тръгва) · S спирачка · A/D волан. Дърва: ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + '.', 4600);
+      UI.toast(v === 'car' ? '🚗 В колата си! ↑ газ · ↓ спирачка/задна · ←/→ волан (WASD също) · Space ръчна · H клаксон. Километражът е долу вдясно.' : v === 'van' ? '🚐 В буса си! Само стока, капацитет 99 (сега ' + this.vanCargoCount() + '/99). ↑ газ · ↓ спирачка · ←/→ волан · Space ръчна · H клаксон.' : '🐴 На каруцата си! ↑ газ (конят тръгва) · ↓ спирачка · ←/→ завиване · Space „Тпру!“ (ръчна). Дърва: ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + '.', 5200);
     }
     Save.save(); UI.hud();
   },
