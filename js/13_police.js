@@ -247,31 +247,9 @@ UI.dealer = function (n) {
       list.appendChild(row);
     });
     body.appendChild(el('p', 'small muted', '⚠ Полицай наблизо + носене = топлина. Продажба пред очите им = chase. Складът е „безопасен“… засега.'));
-    body.appendChild(el('p', 'small muted', 'Клиенти за стоката: в Лозата и Стария квартал. Повече вечер.'));
+    body.appendChild(el('p', 'small muted', 'Клиентите идват САМО по Telegram (канал „Улицата“ на телефона/компютъра): съобщение с клиент, количество, цена и място. Приемаш или отказваш там — на улицата няма купувачи.'));
   });
 };
 UI.streetSale = function (n) {
-  const shady = [];
-  for (const id in Save.data.inv) if (ITEMS[id] && ITEMS[id].k === 'shady') shady.push(id);
-  UI.openPanel('streetsale', 'Улица: ' + n.name, body => {
-    if (!shady.length) { body.appendChild(el('p', 'big', '„Нямаш нищо интересно. Върви си, дете. Или се върни с нещо.“')); body.appendChild(UI.btn('Довиждане', 'primary', () => UI.closeAll())); return; }
-    body.appendChild(el('p', 'big', '„Шшш. Какво има в торбата? Показвай.“'));
-    const list = el('div', 'shop-list'); body.appendChild(list);
-    shady.forEach(id => {
-      const D = DRUGS.find(d => d.id === id); if (!D) return;
-      const offer = Math.max(5, Math.round(D.sell * rand(0.75, 1.3)));
-      const row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name', '<b>' + D.n + '</b><small>клиентът предлагa: ' + offer + ' лв · имаш: ' + Save.data.inv[id] + '</small>'));
-      row.appendChild(UI.btn('Продай 1 за ' + offer + ' лв', 'primary small', () => {
-        // продажба пред полицай = свидетел
-        const cop = Game.npcs.find(x => x.kind === 'police' && dist(x.x, x.y, Game.player.x, Game.player.y) < 7 * TILE);
-        Economy.add(id, -1); Ledger.earn(offer, 'street'); Save.data.crimes.sold++; Save.data.police.heat = clamp(Save.data.police.heat + 18, 0, 100);
-        Quest.progress('street1'); SFX.play('coin'); Save.save(); UI.hud();
-        UI.toast('+' + offer + ' лв. „Приятно споразумение.“ Топлина +18%.', 3000);
-        if (cop) { UI.closeAll(); UI.toast('💸 СВИДЕТЕЛ! ' + cop.name + ' видя сделката!', 3500); cop.detection = 100; }
-        UI.streetSale(n);
-      }));
-      list.appendChild(row);
-    });
-    body.appendChild(el('p', 'small muted', 'Продажбата вдига топлината при полицията. Ако полицай е до 7 полета и те вижда — chase веднага.'));
-  });
+  UI.toast('На улицата вече не се продава тази стока. Клиентите пишат само по Telegram → канал „Улицата“ (приеми/откажи там).', 4500);
 };

@@ -19,11 +19,14 @@ const BUILDINGS = {
     { x: 110, y: 52, w: 8, h: 6, roof: '#4a3b2a', wall: '#3d3227', sign: 'ХАНЧЕ „ЛОЗАТА“' },
     { x: 122, y: 26, w: 8, h: 8, roof: '#1d4ed8', wall: '#dbeafe', sign: 'РАЙОННО' },
     { x: 134, y: 26, w: 10, h: 9, roof: '#475569', wall: '#e2e8f0', sign: 'МИТНИЦА 📦' },
+    { x: 124, y: 6, w: 16, h: 11, roof: '#7c2d12', wall: '#fed7aa', sign: '🏭 ЦЕХ ЗА ИГРАЧКИ' },
+    { x: 83, y: 26, w: 10, h: 9, roof: '#b91c1c', wall: '#fef3c7', sign: '🥐 БИСТРО „ТОПЛА БАНИЦА“' },
+    { x: 146, y: 52, w: 16, h: 10, roof: '#0f766e', wall: '#ccfbf1', sign: '🚗 АВТОСАЛОН „ВРУМ“' },
   ],
   othertown: [{ x: 36, y: 4, w: 10, h: 7, roof: '#7a5c3a', wall: '#efe0c4', sign: 'КРЪЧМА „ПРИ КОЗАТА“' }, { x: 2, y: 3, w: 10, h: 7, roof: '#2b6cb0', wall: '#f0f5ff', sign: 'ВИЛА „ТОШО“' }],
   forest: [{ x: 43, y: 37, w: 8, h: 6, roof: '#7a4a2a', wall: '#f1e4c8', sign: 'ХИЖАТА НА ДЪРВАРЯ' }, { x: 28, y: 37, w: 6, h: 5, roof: '#8a5a33', wall: '#d9c7a8', sign: 'ОБОР 🐴' }],
 };
-const POIS = [{ x: 22, y: 19, l: 'Градина' }, { x: 75, y: 35, l: 'Магазин' }, { x: 103, y: 37, l: 'Търг' }, { x: 87, y: 67, l: 'Училище' }, { x: 91, y: 17, l: 'Бункер' }, { x: 16, y: 67, l: 'Парк' }, { x: 67, y: 60, l: 'Киоск' }, { x: 157, y: 24, l: 'Кошара' }, { x: 77, y: 19, l: 'Вкъщи' }, { x: 116, y: 60, l: 'Лозата' }, { x: 126, y: 30, l: 'Районно' }, { x: 139, y: 36, l: 'Митница' }, { x: 60, y: 80, l: 'Гора ↓' }];
+const POIS = [{ x: 22, y: 19, l: 'Градина' }, { x: 75, y: 35, l: 'Магазин' }, { x: 103, y: 37, l: 'Търг' }, { x: 87, y: 67, l: 'Училище' }, { x: 91, y: 17, l: 'Бункер' }, { x: 16, y: 67, l: 'Парк' }, { x: 67, y: 60, l: 'Киоск' }, { x: 157, y: 24, l: 'Кошара' }, { x: 77, y: 19, l: 'Вкъщи' }, { x: 116, y: 60, l: 'Лозата' }, { x: 126, y: 30, l: 'Районно' }, { x: 139, y: 36, l: 'Митница' }, { x: 60, y: 80, l: 'Гора ↓' }, { x: 132, y: 17, l: 'Цех' }, { x: 87, y: 35, l: 'Бистро' }, { x: 153, y: 62, l: 'Автосалон' }];
 const Render = {
   canvas: null, ctx: null, zoom: 1, dpr: 0, dprCap: 1, cam: { x: 0, y: 0 }, t: 0, snapCam: true,
   _ents: [], _frameMs: 16, _adaptT: 0, _miniT: 0, _vig: null, _glow: null, _winGlow: null,
@@ -38,13 +41,15 @@ const Render = {
   resize() {
     const cw = window.innerWidth, ch = window.innerHeight;
     // DPR таван: телефон 1.5, десктоп 2; адаптивно се сваля при бавен кадър (виж frame)
-    this.dprCap = Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.5 : 2);
+    const q = (typeof Save !== 'undefined' && Save.data.settings) ? Save.data.settings.quality : 'auto';
+    this.dprCap = q === 'low' ? 1 : q === 'high' ? Math.min(window.devicePixelRatio || 1, 2.5) : Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.5 : 2);
     if (!this.dpr || this.dpr > this.dprCap) this.dpr = this.dprCap;
     this.canvas.width = Math.round(cw * this.dpr); this.canvas.height = Math.round(ch * this.dpr);
     this.canvas.style.width = cw + 'px'; this.canvas.style.height = ch + 'px';
     this.zoom = clamp(Math.min(cw / 900, ch / 560), 0.85, 2.2);
     this._vig = null; // винетката се прерисува за новия размер
   },
+  applyQuality() { this.dpr = 0; this.resize(); },
   // адаптивна резолюция: ако кадърът е бавен, сваляме DPR (до 1), ако е бърз — връщаме
   adapt(dt) {
     this._frameMs = this._frameMs * 0.95 + Math.min(100, dt * 1000) * 0.05;
@@ -118,6 +123,10 @@ const Render = {
       ctx.globalAlpha = 1;
     }
     this.water(ctx, m, x0, x1, y0, y1);
+    if (m.id === 'town') { // паркирани коли (декор, без колизия — на паркинги/тротоари)
+      const parked = [[99,12,'car','#3b82f6',0],[103,12,'suv','#334155',0],[107,12,'hatch','#eab308',0],[72,37,'estate','#22c55e',0],[78,37,'car','#ec4899',0],[98,37,'pickup','#f97316',0],[118,37,'car','#e2e8f0',0],[148,63,'sport','#ef4444',0],[152,63,'suv','#8b5cf6',0],[156,63,'car','#14b8a6',0],[64,52,'hatch','#f8fafc',Math.PI/2],[64,57,'car','#0ea5e9',Math.PI/2],[136,37,'van','#f1f5f9',0],[168,47,'pickup','#84cc16',0]];
+      for (const [px,py,pt,pc,pd] of parked) { const wx=px*TILE+16, wy=py*TILE+16; if (wx>(x0-3)*TILE&&wx<(x1+3)*TILE&&wy>(y0-3)*TILE&&wy<(y1+3)*TILE) this.vehicle(ctx, pt, wx, wy, pd, false, pc, null); }
+    }
     for (const c of G.traffic) this.vehicle(ctx, c.type, c.x, c.y, c.axis === 'x' ? (c.dir > 0 ? 0 : Math.PI) : (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2), false, c.color, c);
     for (const b of G.birds) {
       const wing = Math.sin(this.t * 9 + b.t) * 3;
@@ -300,6 +309,7 @@ const Render = {
         if (right) { ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(x + TILE - 3, y, 3, TILE); }
         if (bottom) {
           if (m.grid[ty][tx] === 'H' && tx > b.x && tx < b.x + b.w - 1 && tx % 3 === 1) { ctx.fillStyle = '#6fa8dc'; rr(ctx, x + 7, y + 8, 18, 16, 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(x + 7, y + 8, 18, 3); ctx.strokeStyle = '#8a6a4a'; ctx.strokeRect(x + 7.5, y + 8.5, 17, 15); ctx.beginPath(); ctx.moveTo(x + 16, y + 8); ctx.lineTo(x + 16, y + 24); ctx.stroke(); }
+          if (/БИСТРО|ЦЕХ|АВТОСАЛОН|МАГАЗИН/.test(b.sign || '')) { for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#fff' : (b.sign.includes('БИСТРО') ? '#dc2626' : b.sign.includes('ЦЕХ') ? '#ea580c' : '#0f766e'); ctx.beginPath(); ctx.moveTo(x + i * 8, y); ctx.lineTo(x + i * 8 + 8, y); ctx.lineTo(x + i * 8 + 6, y + 7); ctx.lineTo(x + i * 8 + 2, y + 7); ctx.fill(); } ctx.fillStyle = 'rgba(125,211,252,0.55)'; ctx.fillRect(x + 3, y + 10, TILE - 6, 13); ctx.strokeStyle = 'rgba(60,40,20,0.4)'; ctx.strokeRect(x + 3.5, y + 10.5, TILE - 7, 12); }
           ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(x, y + TILE - 4, TILE, 4);
           ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(x, y + TILE, TILE, 7); // мека сянка под фасадата
           if (tx === Math.floor((b.x + b.x + b.w - 1) / 2) && b.sign) { ctx.font = 'bold 9px "Trebuchet MS", sans-serif'; const w = ctx.measureText(b.sign).width + 14; ctx.fillStyle = 'rgba(40,25,15,0.85)'; rr(ctx, x + 16 - w / 2, y - 15, w, 13, 3); ctx.fill(); ctx.fillStyle = '#ffe9b0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.sign, x + 16, y - 8); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }
@@ -527,10 +537,10 @@ const Render = {
       if (wood) { ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(x + 30, y - 18, 9, 0, 6.28); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(wood), x + 30, y - 14.5); ctx.textAlign = 'left'; }
       return;
     }
-    const isVan = type === 'van' || type === 'truck';
-    const L = type === 'truck' ? 58 : isVan ? 54 : type === 'sport' ? 46 : 44;
-    const W = isVan ? 27 : 24;
-    const body = colOverride || (type === 'van' ? '#f1f5f9' : type === 'taxi' ? '#facc15' : '#d62828');
+    const isVan = type === 'van' || type === 'truck' || type === 'minibus';
+    const L = type === 'truck' ? 58 : isVan ? 54 : type === 'sport' ? 46 : type === 'suv' || type === 'pickup' ? 48 : type === 'estate' ? 47 : 44;
+    const W = isVan ? 27 : type === 'suv' || type === 'pickup' ? 26 : 24;
+    const body = colOverride || (type === 'van' || type === 'minibus' ? '#f1f5f9' : type === 'taxi' ? '#facc15' : type === 'policecar' ? '#f8fafc' : '#d62828');
     // сянка
     ctx.fillStyle = 'rgba(0,0,0,0.30)'; rr(ctx, -L / 2 + 2, -W / 2 + 5, L, W, 8); ctx.fill();
     // гуми (предните завиват с волана)
@@ -558,7 +568,7 @@ const Render = {
       ctx.fillStyle = '#bfe3f5'; rr(ctx, L / 2 - 16, -W / 2 + 3, 12, W - 6, 3); ctx.fill();
       ctx.strokeStyle = 'rgba(15,40,80,0.35)'; ctx.beginPath(); ctx.moveTo(-8, -W / 2 + 2); ctx.lineTo(-8, W / 2 - 2); ctx.moveTo(L / 2 - 18, -W / 2 + 2); ctx.lineTo(L / 2 - 18, W / 2 - 2); ctx.stroke();
       ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ТОШО ЕКСПРЕС', -12, -3); ctx.textAlign = 'left';
-      ctx.fillStyle = '#8b929c'; ctx.fillRect(-15, 0, 5, 2);
+      ctx.fillStyle = '#8b929c'; ctx.fillRect(-15, 0, 5, 2); if (type === 'minibus') { ctx.fillStyle = '#bfe3f5'; for (let i = 0; i < 4; i++) ctx.fillRect(-L / 2 + 5 + i * 9, -W / 2 + 3, 7, 6); }
     } else {
       // стъкла / покрив / стълбове
       const cabinX = type === 'hatch' ? -13 : -11, cabinL = type === 'sport' ? 22 : 25;
@@ -568,6 +578,10 @@ const Render = {
       ctx.strokeStyle = 'rgba(0,0,0,0.25)'; rr(ctx, cabinX + 6, -W / 2 + 5, cabinL - 12, W - 10, 4); ctx.stroke();
       if (type === 'sport') { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-L / 2 + 1, -W / 2 + 2, 5, W - 4); ctx.fillStyle = '#fff'; ctx.fillRect(-L / 2 + 8, -2, L - 14, 4); }
       if (type === 'taxi') { ctx.fillStyle = '#111'; rr(ctx, -5, -6, 12, 12, 3); ctx.fill(); ctx.fillStyle = '#facc15'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('TAXI', 1, 2.5); ctx.textAlign = 'left'; }
+      if (type === 'suv') { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(cabinX + 2, -W / 2 + 1, cabinL - 2, 3); ctx.fillRect(cabinX + 2, W / 2 - 4, cabinL - 2, 3); }
+      if (type === 'estate') { ctx.fillStyle = '#9fd8f2'; rr(ctx, -L / 2 + 3, -W / 2 + 4, 9, W - 8, 3); ctx.fill(); }
+      if (type === 'pickup') { ctx.fillStyle = 'rgba(0,0,0,0.4)'; rr(ctx, -L / 2 + 3, -W / 2 + 3, 16, W - 6, 3); ctx.fill(); ctx.fillStyle = '#a86b3d'; ctx.fillRect(-L / 2 + 6, -5, 10, 4); ctx.fillRect(-L / 2 + 6, 2, 10, 4); }
+      if (type === 'policecar') { ctx.fillStyle = '#1d4ed8'; ctx.fillRect(-L / 2 + 4, -4, L - 8, 8); ctx.fillStyle = '#fff'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ПОЛИЦИЯ', 0, 2.5); ctx.textAlign = 'left'; const ph = Math.floor(this.t * 5) % 2; ctx.fillStyle = ph ? '#ff4040' : '#4f83ff'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 6.28); ctx.fill(); }
       // огледала
       ctx.fillStyle = body; ctx.strokeStyle = 'rgba(0,0,0,0.4)';
       rr(ctx, cabinX + cabinL - 3, -W / 2 - 4, 7, 4, 2); ctx.fill(); ctx.stroke();

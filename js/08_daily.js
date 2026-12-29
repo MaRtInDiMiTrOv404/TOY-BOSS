@@ -80,12 +80,13 @@ const Daily = {
     if (first) return;
     Save.news('Ден ' + Game.day + '.');
     this.managerDay(); // първо заплатата на Иван, после рекламите — да обработва веднага
+    if (typeof V5 !== 'undefined') V5.daily(); // v5: наем/ток/заплати цех, данък седмично, цели, ментор, офлайн производство
     this.simulateAds(); this.arrivals();
     Bourse.tick(); PTest.roll(); Quest.ensure(); this.refreshOlxShop();
     // банка: лихва 2%/ден + просрочие
     const loan = Save.data.loan;
     if (loan.amount > 0) {
-      loan.amount = Math.round(loan.amount * 1.02);
+      loan.amount = Math.round(loan.amount * (1 + (typeof Academy !== 'undefined' ? Academy.loanRate() : 0.02)));
       const held = Game.day - loan.takenDay;
       if (held === 3) TG.notify('Банка „Дядо Панда“', 'Дългът ти е ' + loan.amount + ' лв. „Плащаш ли скоро? Питам за приятел.“');
       if (held >= 5) { Crime.add(8, '🏋️ Лихварят от банка „Дядо Панда“ подаде сигнал — полицията те следи за дълга!'); }
@@ -170,7 +171,7 @@ const Daily = {
       let fit = 1; { let f = 0; for (const it of s.items) { const k = ITEMS[it.item] ? ITEMS[it.item].k : 'toy'; f += aud.fit[k] === undefined ? 1 : aud.fit[k]; } fit = f / s.items.length; }
       const cpm = aud.cpm * cre.cpm * rand(0.85, 1.15), imp = Math.round(cost / cpm * 1000);
       const ctr = 0.02 * cre.ctr * fb.ctr * rand(0.8, 1.2), clicks = Math.round(imp * ctr);
-      const cvr = 0.025 * (1 + lvl * 0.08) * fb.cvr * (Save.data.cert.marketing ? 1.3 : 1) * (cre.cvr || 1) * fit * rand(0.8, 1.2);
+      const cvr = 0.025 * (1 + lvl * 0.08) * fb.cvr * (typeof Academy !== 'undefined' ? Academy.adMult() : (Save.data.cert.marketing ? 1.3 : 1)) * (typeof V5 !== 'undefined' ? V5.season().mult : 1) * (cre.cvr || 1) * fit * rand(0.8, 1.2);
       // конверсии: биномно приближение без цикъл върху хиляди кликове
       const mean = clicks * cvr;
       let conv = Math.max(0, Math.round(mean + (Math.random() + Math.random() + Math.random() - 1.5) * Math.sqrt(Math.max(1, mean))));
@@ -201,8 +202,11 @@ const Daily = {
   },
   // ---------- доставки ----------
   order(entry) {
-    if (Save.data.money < entry.price) return false;
-    Ledger.spend(entry.price, 'imports');
+    const disc = (typeof V5 !== 'undefined') ? V5.supplierDiscount(entry.vendor || 'direct') : 0;
+    const price = Math.max(1, Math.round(entry.price * (1 - disc)));
+    if (Save.data.money < price) return false;
+    Ledger.spend(price, 'imports');
+    if (Save.data.stats) Save.data.stats.stockBought += entry.qty || 0;
     Save.data.cn.push({ id: entry.id, qty: entry.qty, day: Game.day + entry.days, random: !!entry.random, defect: entry.defect || 0, vendor: entry.vendor || 'direct', customs: entry.vendor === 'alibaba' ? Math.round(entry.price * 0.18) : 0 });
     Save.save(); return true;
   },
@@ -223,7 +227,7 @@ const Daily = {
       if (o.random) ids = [[choice(['cn_plush', 'cn_robot', 'cn_ball', 'cn_car']), randi(20, 80)], [choice(['stone', 'cap', 'marker']), randi(5, 30)]];
       const clean = [];
       for (const [id, q] of ids) {
-        let n = q; if (o.defect) { const bad = Math.round(q * o.defect * (Save.data.cert.logistics ? 0.5 : 1)); n -= bad; UI.toast('От ' + q + ' бр. ' + Economy.itemName(id) + ' — ' + bad + ' дефектни. Такива са глобалните вериги.'); }
+        let n = q; if (o.defect) { const bad = Math.round(q * o.defect * (typeof Academy !== 'undefined' ? Academy.defectMult() : (Save.data.cert.logistics ? 0.5 : 1))); n -= bad; UI.toast('От ' + q + ' бр. ' + Economy.itemName(id) + ' — ' + bad + ' дефектни. Такива са глобалните вериги.'); }
         if (n > 0) clean.push([id, n]);
       }
       SFX.play('hammer');

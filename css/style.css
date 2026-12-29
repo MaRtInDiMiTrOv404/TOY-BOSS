@@ -452,3 +452,56 @@ textarea.code{font-family:var(--mono);font-size:12px;white-space:pre;line-height
   #panel.os iframe.preview{height:280px}
 }
 @media(max-width:380px){#panel.os .desktop{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== v5.0: меню, loading, HUD нужди/цели, toast типове, академия/цех/бизнес ===== */
+#loading{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#4a2f14,#1c1108 75%);transition:opacity .4s}
+#loading.hidden{opacity:0;pointer-events:none}
+.load-card{display:flex;flex-direction:column;align-items:center;gap:14px;color:#ffe9c4;font-weight:800;letter-spacing:.04em}
+.load-logo{font-size:clamp(22px,5vw,38px);background:linear-gradient(180deg,#fff,#ffcf5c 55%,#ff9d3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.load-bar{width:min(300px,70vw);height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
+.load-bar div{height:100%;width:40%;border-radius:6px;background:linear-gradient(90deg,#ff9d3c,#ffcf5c);animation:loadslide 1s ease-in-out infinite alternate}
+@keyframes loadslide{from{transform:translateX(-30%)}to{transform:translateX(190%)}}
+#menu{background:radial-gradient(ellipse at 50% 22%,rgba(255,170,60,.28),rgba(20,12,6,.9) 72%)}
+.menu-inner{gap:14px;max-height:100dvh;overflow:auto;padding:18px 10px}
+.logo-badge{display:inline-block;background:linear-gradient(135deg,#ff9d3c,#ffcf5c);color:#1a1200;font-weight:900;font-size:12px;letter-spacing:.12em;padding:4px 12px;border-radius:999px;margin-bottom:8px;box-shadow:0 4px 16px rgba(255,170,60,.4)}
+.logo-tag{color:#ffd9a0;font-size:clamp(12px,2vw,15px);margin-top:8px;letter-spacing:.02em}
+#menuArt{width:min(720px,94vw);height:auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.45))}
+.menu-foot{text-align:center;max-width:92vw;line-height:1.5}
+#hudNeeds{cursor:pointer}
+#hudNeeds.low{color:#ff8a8a;border-color:rgba(255,107,107,.6);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{background:rgba(255,107,107,.25)}}
+#hudGoal{cursor:pointer;max-width:min(46vw,420px);white-space:normal;line-height:1.35;color:#ffe9c4}
+.toast{line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.toast.ok{border-color:rgba(92,242,168,.65);background:rgba(8,32,22,.96)}
+.toast.warn{border-color:rgba(255,179,71,.7);background:rgba(40,26,6,.96)}
+.toast.info{border-color:rgba(125,211,252,.55)}
+.with-spr{display:flex;gap:12px;align-items:center;min-width:0}
+.with-spr small{display:block;color:var(--muted);line-height:1.45}
+.spr.big{width:72px;height:72px;border-radius:14px}
+.item.raw{border-left:4px solid #f59e0b}.item.food{border-left:4px solid #22c55e}
+.item .btn{margin-top:6px}
+.auto-banner{border-radius:12px;padding:11px 14px;line-height:1.5;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.auto-banner.ok{background:rgba(92,242,168,.12);border-color:rgba(92,242,168,.4)}
+#panel.os .auto-banner.ok{color:#14532d}
+.pnl{display:flex;flex-direction:column;gap:4px}
+.pnl-row{display:flex;justify-content:space-between;gap:12px;background:rgba(255,255,255,.05);border-radius:9px;padding:7px 12px;font-size:14.5px}
+.pnl-row.total{font-weight:900;font-size:16px;border:1px solid rgba(255,207,92,.5)}
+.pos{color:#5cf2a8}.neg{color:#ff8a8a}
+#panel.os .pos{color:#15803d}#panel.os .neg{color:#dc2626}
+body.big-text .panel-body{font-size:17.5px}
+body.big-text .btn{font-size:18px}
+body.big-text .small{font-size:15px}
+@media(max-width:700px){
+  .menu-btns{width:min(340px,90vw)}
+  .btn{min-height:48px}
+  .btn.small{min-height:42px;padding:9px 14px}
+  #hudGoal{display:none}
+  .hud-left{font-size:13px;padding:8px 10px}
+  .money{font-size:19px}
+  #toasts{top:96px;width:94vw}
+  .toast{font-size:13.5px}
+  .shop-row,.client{flex-wrap:wrap}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+  #panel{max-height:94dvh}
+  .panel-body{font-size:15.5px;line-height:1.5}
+}

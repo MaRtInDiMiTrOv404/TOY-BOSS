@@ -30,13 +30,16 @@ const StreetMeet = {
     const own = Object.keys(d.inv).filter(id => ITEMS[id] && ITEMS[id].k === 'shady' && d.inv[id] > 0);
     const item = own.length ? choice(own) : choice(DRUGS).id;
     const D = DRUGS.find(x => x.id === item);
-    const price = Math.max(10, Math.round((D ? D.sell : 60) * rand(1.0, 1.3)));
-    const m = { id: Date.now() + Math.random(), type: 'street', name: choice(BUYER_NAMES) + (Math.random() < 0.3 ? ' „' + choice(['Рибата', 'Кольо-Тихия', 'Бай Чифта', 'Съняка', 'Големия'] ) + '“' : ''), item, place: choice(STREET_SPOTS), price, expire: d.playtime + rand(220, 340), status: 'new', map: 'town' };
+    const rep = (d.street && d.street.rep) || 0;
+    const qty = rep >= 12 ? randi(3, 5) : rep >= 5 ? randi(2, 3) : randi(1, 2);
+    const unit = Math.max(10, Math.round((D ? D.sell : 60) * rand(1.0, 1.3) * (1 + Math.min(rep, 20) * 0.01)));
+    const price = unit * qty;
+    const m = { id: Date.now() + Math.random(), type: 'street', name: choice(BUYER_NAMES) + (Math.random() < 0.3 ? ' „' + choice(['Рибата', 'Кольо-Тихия', 'Бай Чифта', 'Съняка', 'Големия'] ) + '“' : ''), item, qty, unit, place: choice(STREET_SPOTS), price, expire: d.playtime + rand(220, 340), status: 'new', map: 'town' };
     d.msgs.msgr.unshift(m); d.msgs.msgr = d.msgs.msgr.slice(0, 12);
     d.msgs.unread++;
-    TG.notify('Улицата', m.name + ': „Търся ' + Economy.itemName(item) + '. ' + m.place[2] + '. Имам ' + price + ' лв готови. Не се проточвай.“');
+    TG.notify('Улицата', m.name + ': „Търся ' + Economy.itemName(item) + ' ×' + qty + '. ' + m.place[2] + '. Имам ' + price + ' лв готови (' + unit + ' лв/бр). Не се проточвай.“');
     SFX.play('msg');
-    UI.toast('📱 Улицата: клиент иска ' + Economy.itemName(item) + '. Отвори Телеграм → Улицата → Приеми.', 4500);
+    UI.toast('📱 Улицата: клиент иска ' + Economy.itemName(item) + ' ×' + qty + ' за ' + price + ' лв. Отвори Телеграм → Улицата → Приеми/Откажи.', 4500);
     Save.news('Клиент по Телеграм за ' + Economy.itemName(item) + '.');
     Save.save(); UI.hud();
     return m;
@@ -118,12 +121,12 @@ const Phone = {
         for (const m of street) {
           const left = Math.max(0, Math.round(m.expire - Save.data.playtime));
           const r = el('div', 'chat-row' + (m.status === 'new' ? ' hot' : ''));
-          r.appendChild(el('div', 'chat-info', '<b>' + esc(m.name) + '</b><small>' + Economy.itemName(m.item) + ' · ~' + m.price + ' лв · ' + m.place[2] + (m.status === 'new' ? ' · ' + left + 'с' : m.status === 'accepted' ? ' · ОТИДИ! ' + left + 'с' : ' · ✔ сделка') + '</small>'));
-          if (m.status === 'new') r.appendChild(UI.btn('Приеми', 'primary small', () => { Phone.accept(m.id); app.openTgThread('Улицата'); }, false));
+          r.appendChild(el('div', 'chat-info', '<b>' + esc(m.name) + '</b><small>' + Economy.itemName(m.item) + ' ×' + (m.qty || 1) + ' · ' + m.price + ' лв · ' + m.place[2] + (m.status === 'new' ? ' · ' + left + 'с' : m.status === 'accepted' ? ' · ОТИДИ! ' + left + 'с' : ' · ✔ сделка') + '</small>'));
+          if (m.status === 'new') { r.appendChild(UI.btn('Приеми', 'primary small', () => { Phone.accept(m.id); app.openTgThread('Улицата'); }, false)); r.appendChild(UI.btn('Откажи', 'small', () => { m.status = 'expired'; if (Save.data.street) Save.data.street.declined++; Save.save(); app.openTgThread('Улицата'); }, false)); }
           else if (m.status === 'accepted') r.appendChild(UI.btn('Мястото 📍', 'small', () => { UI.toast('📍 ' + m.place[2] + ' — златният кръг на миникартата клатушка. ' + left + ' сек остават.', 4200); }));
           list.appendChild(r);
         }
-        list.appendChild(el('p', 'small muted', 'Продажба по среща е по-тиха: топлина +12% (уличната джобна е +18%). Но полицай наблизо пак те вижда.'));
+        list.appendChild(el('p', 'small muted', 'Клиентите идват САМО тук, по Telegram — на улицата няма купувачи за тази стока. Срещата е по-тиха: топлина +12%. Репутация в канала: ' + ((Save.data.street || {}).rep || 0) + ' (по-големи поръчки с времето). Полицай наблизо пак те вижда.'));
       } else {
         Save.data.msgs.tg.filter(m => m.from === from).forEach(m => list.appendChild(el('div', 'msg me-in', '<b>' + esc(from) + '</b><span>' + esc(m.text) + '</span><small>' + esc(m.t) + '</small>')));
       }
@@ -148,6 +151,11 @@ const Phone = {
   },
   accept(id) {
     const m = Save.data.msgs.msgr.find(x => x.id === id); if (!m || m.status !== 'new') return;
+    if (m.type === 'street' && Economy.count(m.item) < (m.qty || 1)) {
+      SFX.play('deny');
+      UI.toast('Нямаш достатъчно ' + Economy.itemName(m.item) + ': трябват ' + (m.qty || 1) + ', носиш ' + Economy.count(m.item) + '. Зареди от Чочо в Лозата и приеми после.', 4800);
+      return;
+    }
     m.status = 'accepted'; Quest.progress('meet1'); SFX.play('swoosh'); Save.save();
     UI.toast((m.type === 'street' ? '📱 ' : '💬 ') + 'Срещата е приета: ' + m.name + ' чака ' + m.place[2] + '. (златен кръг на миникартата)', 4500);
     if (Game.mapId === 'town') Game.spawnMeetingNpc(m);
@@ -159,8 +167,12 @@ const Phone = {
     Game.removeMeetingNpc(id);
     m.status = sold ? 'done' : 'expired';
     if (sold && m.type === 'street') {
-      // сделка по среща: по-тиха, но пак криминална
-      Save.data.crimes.sold++; Quest.progress('street1');
+      // сделка по среща: по-тиха, но пак криминална; количеството >1 се взима от раницата
+      const extra = Math.max(0, (m.qty || 1) - 1);
+      if (extra) Economy.add(m.item, -Math.min(extra, Economy.count(m.item)));
+      Save.data.crimes.sold += (m.qty || 1); Quest.progress('street1', m.qty || 1);
+      if (!Save.data.street) Save.data.street = { rep: 0, done: 0, declined: 0 };
+      Save.data.street.done++; Save.data.street.rep += 1 + Math.floor((m.qty || 1) / 2);
       Crime.add(12);
       TG.notify('Улицата', m.name + ': „Чисто. Ще пипна и други. Дръж канала топъл.“');
       const cop = Game.npcs.find(x => x.kind === 'police' && canSee(x, Game.player.x, Game.player.y, 7 * TILE));

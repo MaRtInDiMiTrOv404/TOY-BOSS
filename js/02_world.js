@@ -7,7 +7,7 @@
 // интериори: . под, r килим, I рафт играчки, J рафт материали, M работна маса, E сандък, Q щанд, Z подиум,
 // d изход, c компютър, t телевизор, e легло, k кухня
 // друг град: m пазар за животни, a агро-щанд, y сено
-const SOLID = 'FTWBNHKIJMEQZtekmayviusw';
+const SOLID = 'FTWBNHKIJMEQZtekmayviusw'; // k=кухня, Q=щанд (цех/бистро/автосалон ползват NPC + щанд)
 const MAPS = {};
 
 function rect(g, x, y, w, h, ch) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && g[j][i] !== undefined) g[j][i] = ch; }
@@ -39,6 +39,10 @@ function buildTown() {
   // Митница / логистичен двор — вносът без склад се взима оттук с буса
   rect(g, 134, 26, 10, 9, 'H'); g[34][139] = 'u';
   rect(g, 132, 35, 14, 3, 'S'); rect(g, 137, 38, 5, 2, 'S');
+  // Цех за играчки (индустриален район, север) + Бистро (център) + Автосалон (югоизток)
+  rect(g, 124, 6, 16, 11, 'H'); g[16][132] = 'D'; rect(g, 126, 17, 13, 2, 'S');
+  rect(g, 83, 26, 10, 9, 'H'); g[34][87] = 'D';
+  rect(g, 146, 52, 16, 10, 'H'); g[61][153] = 'D'; rect(g, 144, 62, 20, 3, 'S');
   // Квартал „Лозата“ — съмнителната част на града
   outline(g, 108, 50, 19, 15, 'F');
   g[50][114] = 'G'; g[50][115] = 'G'; g[50][116] = 'G'; g[64][114] = 'G'; g[64][115] = 'G'; g[64][116] = 'G';
@@ -140,7 +144,7 @@ function buildMaps() {
   MAPS.tavern = buildInterior(12, 8, 'tavern', 'Кръчма „При козата“ (безалкохолна)', g => { rect(g, 2, 2, 8, 1, 'Q'); g[7][6] = 'd'; });
   MAPS.warehouse = buildInterior(14, 9, 'warehouse', 'Складът', g => { rect(g, 2, 2, 10, 1, 'v'); rect(g, 2, 4, 10, 1, 'v'); g[8][7] = 'd'; });
   MAPS.warehouse.doors = { '7,8': ['town', 116, 35] };
-  MAPS.town.doors = { '22,18': ['kinder', 14, 13], '75,34': ['shop', 7, 7], '103,36': ['auction', 8, 8], '87,66': ['school', 11, 9], '91,16': ['hideout', 7, 7], '77,18': ['home', 8, 9], '116,34': ['warehouse', 7, 7] };
+  MAPS.town.doors = { '22,18': ['kinder', 14, 13], '75,34': ['shop', 7, 7], '103,36': ['auction', 8, 8], '87,66': ['school', 11, 9], '91,16': ['hideout', 7, 7], '77,18': ['home', 8, 9], '116,34': ['warehouse', 7, 7], '132,16': ['factory', 9, 9], '87,34': ['bistro', 7, 7], '153,61': ['salon', 8, 8] };
   MAPS.kinder.doors = { '22,15': ['town', 22, 19] };
   MAPS.shop.doors = { '7,8': ['town', 75, 35] };
   MAPS.auction.doors = { '8,9': ['town', 103, 37] };
@@ -153,6 +157,12 @@ function buildMaps() {
     rect(g, 2, 2, 2, 2, 'e'); g[2][8] = 'c'; g[4][8] = 'v'; g[4][9] = 'v'; g[2][13] = 't'; rect(g, 13, 8, 3, 1, 'k'); rect(g, 11, 3, 4, 3, 'W'); rect(g, 6, 6, 4, 3, 'r'); g[11][8] = 'd';
   });
   MAPS.villa.doors = { '8,11': ['othertown', 6, 10] };
+  MAPS.factory = buildInterior(18, 12, 'factory', 'Цех за играчки „Тошо Индустрия“', g => { rect(g, 2, 2, 14, 1, 'Q'); rect(g, 2, 5, 4, 2, 'M'); rect(g, 8, 5, 4, 2, 'v'); rect(g, 14, 5, 2, 2, 'E'); rect(g, 5, 8, 8, 2, 'r'); g[11][9] = 'd'; });
+  MAPS.factory.doors = { '9,11': ['town', 132, 17] };
+  MAPS.bistro = buildInterior(14, 10, 'bistro', 'Бистро „Топла баница“', g => { rect(g, 2, 2, 10, 1, 'Q'); rect(g, 3, 5, 3, 2, 'r'); rect(g, 9, 5, 3, 2, 'r'); g[9][7] = 'd'; });
+  MAPS.bistro.doors = { '7,9': ['town', 87, 35] };
+  MAPS.salon = buildInterior(16, 11, 'salon', 'Автосалон „Врум & Сие“', g => { rect(g, 2, 2, 12, 1, 'Q'); rect(g, 3, 5, 4, 3, 'P'); rect(g, 10, 5, 4, 3, 'P'); g[10][8] = 'd'; });
+  MAPS.salon.doors = { '8,10': ['town', 153, 62] };
 }
 
 const NPC_DEFS = {
@@ -167,7 +177,7 @@ const NPC_DEFS = {
     dealer: { x: 118, y: 60, name: 'Дилърът Чочо' },
     farmtrader: { x: 160, y: 39, name: 'Търговецът бай Мишо' },
     customs: { x: 136, y: 36, name: 'Митничарят Ганчо' },
-    buyers: [{ area: [109, 51, 125, 63], count: 2 }, { area: [60, 46, 100, 58], count: 1 }],
+    buyers: [], // v5: клиенти за „специална стока“ САМО по Telegram, не на улицата
     pets: [{ kind: 'dog', area: [12, 60, 40, 70], name: 'Рекс' }, { kind: 'cat', area: [62, 46, 96, 58], name: 'Мара' }, { kind: 'cat', area: [109, 51, 125, 63], name: 'Лозата-Муцката' }],
   },
   kinder: { teachers: [{ x: 4, y: 5, wp: [[4, 5], [22, 5], [22, 12], [4, 12]], name: 'Директорката Гергана' }], toySpots: [[5, 4], [9, 4], [13, 4], [18, 4], [22, 4], [7, 10], [12, 11], [17, 9], [20, 12], [15, 8]].map(([x, y]) => ({ x, y })) },
@@ -182,6 +192,9 @@ const NPC_DEFS = {
   },
   forest: { woodtrader: { x: 40, y: 42, name: 'Дърварят бай Кольо' }, pets: [{ kind: 'dog', area: [28, 34, 45, 45], name: 'Балкан' }] },
   villa: {},
+  factory: { keeper: { x: 9, y: 3, name: 'Майсторът бай Станчо (цеха)' } },
+  bistro: { keeper: { x: 7, y: 3, name: 'Готвачката леля Руска' } },
+  salon: { keeper: { x: 8, y: 3, name: 'Продавачът на коли Врумчо' } },
   tavern: { keeper: { x: 6, y: 1, name: 'Кръчмарят Кольо' } },
 };
 
@@ -209,6 +222,7 @@ function tileInfo(ch) {
     case 's': return { kind: 'homeshelf', label: 'Рафт у дома (бус ↔ рафт)' };
     case 'u': return { kind: 'customs', label: 'Митница — вземи стоката с буса' };
     case 'w': return { kind: 'woodpile', label: 'Склад за дърва' };
+    case 'k': return { kind: 'kitchen', label: 'Кухня — готви и яж (омлет, топло мляко)' };
   }
   return null;
 }

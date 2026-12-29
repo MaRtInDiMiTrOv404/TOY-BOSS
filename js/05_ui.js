@@ -22,8 +22,10 @@ const UI = {
     const body = el('div', 'panel-body'); panel.appendChild(body); build(body);
     document.getElementById('prompt').classList.add('hidden');
   },
-  toast(msg, ms = 2600) {
-    const box = document.getElementById('toasts'); const t = el('div', 'toast', msg); box.appendChild(t);
+  toast(msg, ms = 2600, type) {
+    const box = document.getElementById('toasts');
+    const kind = type || (/⚠|🚨|Нямаш|грешк|изтече|гладен|нисък баланс/i.test(msg) ? 'warn' : /\+\d+ лв|✓|Сертификат|изпълнен|готово/i.test(msg) ? 'ok' : /📱|Телеграм|Месинджър/.test(msg) ? 'msg' : 'info');
+    const t = el('div', 'toast ' + kind, msg); box.appendChild(t);
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 350); }, ms);
     while (box.children.length > 3) box.firstChild.remove();
   },
@@ -41,6 +43,11 @@ const UI = {
     this._set('hudRep', '★ Репутация ' + d.rep);
     const heat = this._set('hudHeat', '🚨 полиция: ' + Math.round(d.police.heat) + '%');
     if (heat) { heat.classList.toggle('hidden', !(d.police.heat > 5)); heat.style.color = d.police.heat > 60 ? '#ff5252' : '#ffb347'; }
+    const nd = d.needs || { hunger: 100, energy: 100 };
+    const needsEl = this._set('hudNeeds', '🍽 ' + Math.round(nd.hunger) + ' · ⚡ ' + Math.round(nd.energy) + (nd.hunger < 30 ? ' — яж!' : ''));
+    if (needsEl) needsEl.classList.toggle('low', nd.hunger < 30);
+    const goalEl = document.getElementById('hudGoal');
+    if (goalEl && typeof V5 !== 'undefined') { const gt = V5.goalText(); if (goalEl._lastText !== gt) { goalEl._lastText = gt; goalEl.textContent = gt; } goalEl.classList.toggle('hidden', !gt); }
     const pb = this._set('btnPhone', d.msgs.unread ? '📱' + (d.msgs.unread > 9 ? '9+' : d.msgs.unread) : '📱');
     if (pb) pb.classList.toggle('hidden', !d.owned.phone);
     const site = this._set('hudSite', '💻 поръчки: ' + d.site.orders.length + (Site.ivanActive() ? ' · Иван 🤖' : ''));
@@ -49,10 +56,10 @@ const UI = {
     const farm = this._set('hudFarm', '🐐 ' + n + ' · сено ' + d.farm.hay + (Site.ivanActive() && d.ivanFarm.n ? ' · Иван събра ' + d.ivanFarm.n : ''));
     if (farm) farm.classList.toggle('hidden', !n);
     const cargoN = Economy.vanCargoCount(), customsN = Economy.customsCount(), shelfN = Economy.shelfCount();
-    const cargo = this._set('hudCargo', '🚐 бус ' + cargoN + '/99 · 🏠 рафт ' + shelfN + '/200' + (customsN ? ' · 📦 митница ' + customsN : '') + (d.forest.cartWood ? ' · 🪵 каруца ' + d.forest.cartWood + '/30' : ''));
+    const cargo = this._set('hudCargo', '🚐 бус ' + cargoN + '/99 · 🏠 рафт ' + shelfN + '/200' + (customsN ? ' · 📦 митница ' + customsN : '') + (d.forest.cartWood ? ' · 🪵 каруца ' + d.forest.cartWood + '/' + Save.data.forest.cartCap + '' : ''));
     if (cargo) cargo.classList.toggle('hidden', !(d.owned.van || customsN || shelfN || d.forest.cartWood));
     const kmh = Game.player ? Math.round(Math.abs(Game.player.speed || 0) * 0.32) : 0;
-    const drv = this._set('hudDrive', !Game.driving ? '' : Game.driving === 'car' ? '🚗 ' + kmh + ' км/ч · W газ · S спирачка · A/D волан · E излизане' : Game.driving === 'van' ? '🚐 ' + kmh + ' км/ч · товар ' + cargoN + '/99 · W газ · S спирачка · A/D волан' : '🐴 ' + kmh + ' км/ч · дърва ' + d.forest.cartWood + '/30 · W газ · S спирачка · A/D волан');
+    const drv = this._set('hudDrive', !Game.driving ? '' : Game.driving === 'car' ? '🚗 ' + kmh + ' км/ч · W газ · S спирачка · A/D волан · E излизане' : Game.driving === 'van' ? '🚐 ' + kmh + ' км/ч · товар ' + cargoN + '/99 · W газ · S спирачка · A/D волан' : '🐴 ' + kmh + ' км/ч · дърва ' + d.forest.cartWood + '/' + Save.data.forest.cartCap + ' · W газ · S спирачка · A/D волан');
     if (drv) drv.classList.toggle('hidden', !Game.driving);
     const dc = document.getElementById('driveControls');
     if (dc) dc.classList.toggle('hidden', !(Game.driving && this.touchMode));
@@ -90,7 +97,9 @@ const UI = {
       const ids = Object.keys(d.inv).filter(id => ITEMS[id] && ITEMS[id].k === g && d.inv[id] > 0); if (!ids.length) continue; any = true;
       c.appendChild(el('h3', '', GROUPS[g] + (g === 'toy' ? ' <small>(носиш ' + Economy.carriedToys() + '/' + Economy.capacity() + ')</small>' : '')));
       const grid = el('div', 'grid'); c.appendChild(grid);
-      for (const id of ids) grid.appendChild(el('div', 'item ' + g, Sprites.img(id) + '<b>' + ITEMS[id].n + '</b><span>×' + d.inv[id] + '</span>' + (ITEMS[id].v ? '<em>~' + Math.round(ITEMS[id].v * Economy.saleMult()) + ' лв</em>' : '')));
+      for (const id of ids) { const cell = el('div', 'item ' + g, Sprites.img(id) + '<b>' + ITEMS[id].n + '</b><span>×' + d.inv[id] + '</span>' + (ITEMS[id].v ? '<em>~' + Math.round(ITEMS[id].v * Economy.saleMult()) + ' лв</em>' : ''));
+        if (typeof Food !== 'undefined' && Food.EDIBLE[id]) cell.appendChild(this.btn('🍽 Яж', 'primary small', () => { Food.eat(id); UI.openBag('inv'); }));
+        grid.appendChild(cell); }
     }
     if (!any) c.appendChild(el('p', 'muted', 'Празно е. Кошове, пясъчник, градина, ферма — светът е твой.'));
     c.appendChild(el('p', 'muted small', 'Играчки се продават на деца в парка или през сайта вкъщи. Фермерските продукти — на пазара в другия град.'));
@@ -120,7 +129,7 @@ const UI = {
   },
   tabMachines(c) {
     const o = Save.data.owned, list = el('div', 'grid'); c.appendChild(list);
-    [['press', 'Преса за играчки', '+30% цена на изработените'], ['toolcart', 'Тележка с инструменти', '+4 места'], ['bike', 'Колело', 'По-бързо'], ['cart', 'Количка', '+6 места'], ['phone', 'Телефон', 'Клиенти от всяко място'], ['computer', 'Компютър', 'Сайт и онлайн продажи'], ['car', 'Кола', 'Бързо пътуване'], ['van', 'Бус', 'стока ' + Economy.vanCargoCount() + '/99'], ['chainsaw', 'Резачка', 'дърва в гората'], ['horseCart', 'Кон с каруца', 'дърва ' + Save.data.forest.cartWood + '/30'], ['barn', 'Кошара', 'Ферма'], ['milker', 'Машина за доене', 'Автоматично мляко'], ['hayloft', 'Сеновал', 'Храната стига за 2× повече'], ['bigfence', 'Голяма ограда', '+20% продукция']].forEach(([k, n, d]) => list.appendChild(el('div', 'item machine', '<b>' + n + '</b><span>' + (o[k] ? 'има се ✓' : 'няма') + '</span><em>' + d + '</em>')));
+    [['press', 'Преса за играчки', '+30% цена на изработените'], ['toolcart', 'Тележка с инструменти', '+4 места'], ['bike', 'Колело', 'По-бързо'], ['cart', 'Количка', '+6 места'], ['phone', 'Телефон', 'Клиенти от всяко място'], ['computer', 'Компютър', 'Сайт и онлайн продажи'], ['car', 'Кола', 'Бързо пътуване'], ['van', 'Бус', 'стока ' + Economy.vanCargoCount() + '/99'], ['chainsaw', 'Резачка', 'дърва в гората'], ['horseCart', 'Кон с каруца', 'дърва ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + ''], ['barn', 'Кошара', 'Ферма'], ['milker', 'Машина за доене', 'Автоматично мляко'], ['hayloft', 'Сеновал', 'Храната стига за 2× повече'], ['bigfence', 'Голяма ограда', '+20% продукция']].forEach(([k, n, d]) => list.appendChild(el('div', 'item machine', Sprites.img(k) + '<b>' + n + '</b><span>' + (o[k] ? 'има се ✓' : 'няма') + '</span><em>' + d + '</em>')));
   },
   tabMissions(c) {
     Quest.ensure();
@@ -223,6 +232,17 @@ const UI = {
         }, owned));
         list.appendChild(row);
       });
+      // v5: храна и в магазина (за раницата)
+      if (typeof Food !== 'undefined') {
+        body.appendChild(el('h3', '', '🍽 Храна за из път'));
+        const fl = el('div', 'shop-list'); body.appendChild(fl);
+        ['banitsa', 'sandwich', 'juice', 'cake'].forEach(id => {
+          const e = Food.EDIBLE[id], row = el('div', 'shop-row');
+          row.appendChild(el('div', 'shop-name with-spr', Sprites.img(id) + '<div><b>' + ITEMS[id].n + '</b><small>глад +' + e.hunger + ' · енергия +' + e.energy + ' · яж от раницата 🎒</small></div>'));
+          row.appendChild(this.btn(e.price + ' лв', 'primary small', () => { if (Food.buy(id, false)) UI.shop(); }));
+          fl.appendChild(row);
+        });
+      }
     });
   },
 
@@ -309,7 +329,7 @@ const UI = {
           ['funnel', '⏬', 'Фуния', 'TOFU · MOFU · BOFU', 0], ['imports', '🚚', 'Внос', Economy.customsCount() ? '📦 ' + Economy.customsCount() + ' бр. на митницата' : 'Директ.кн · Али · митница', d.cn.length + Economy.customsCount()],
           ['ptest', '🧪', 'Тест продукти', 'намери хитовете', Object.keys(d.hits).length],
           ['olx', '🛒', 'ОЛХ.бг', 'обяви и пазар', d.olx.inbox.length], ['bourse', '📈', 'Борса', 'акции и новини', 0], ['biz', '🧾', 'Бизнес', 'приходи и банка', 0],
-          ['academy', '🎓', 'Академия', 'курсове и сертификати', 0], ['jobs', '💼', 'Работа', 'freelance сайтове', 0], ['editor', '⌨️', 'Редактор', 'HTML/CSS на сайта', 0],
+          ['academy', '🎓', 'Академия', '4 направления × 3 нива', (typeof Academy !== 'undefined' ? Academy.totalLevels() : 0)], ['factory', '🏭', 'Цех', (Save.data.factory && (Save.data.factory.owned || Save.data.factory.rented) ? 'производство и суровини' : 'купи/наеми цех'), (Save.data.factory ? Save.data.factory.queue.length : 0)], ['jobs', '💼', 'Работа', 'freelance сайтове', 0], ['editor', '⌨️', 'Редактор', 'HTML/CSS на сайта', 0],
           ['terminal', '⬛', 'Терминал', 'команди за напреднали', 0], ['mail', '✉️', 'Поща', 'писма и известия', d.mail.length], ['pasians', '🃏', 'Пасианс', 'скоро™', 0], ['off', '⏻', 'Изключване', 'безопасно спиране', 0],
         ];
         apps.forEach(([id, ico, label, desc, badge]) => {
@@ -327,6 +347,7 @@ const UI = {
       if (app === 'ads') { this.adsManager(); return; }
       if (app === 'funnel') { this.funnel(); return; }
       if (app === 'academy') { this.academy(); return; }
+      if (app === 'factory') { UI.factory(); return; }
       if (app === 'jobs') { this.jobs(); return; }
       if (app === 'editor') { this.editor(); return; }
       if (app === 'imports') { UI.imports(); return; }
@@ -575,7 +596,7 @@ const UI = {
     this.openPanel('woodtrader', '🪵 Дърварят бай Кольо — гората', body => {
       const F = Save.data.forest, inBag = Economy.count('wood'), total = F.cartWood + inBag;
       body.appendChild(el('p', 'big', '„' + choice(['Дърва! Режеш с резачка, товариш каруцата, аз плащам 18 лв на трупа. Просто като пън.', 'Конят е добър, каруцата — здрава, гората — пълна. Останалото е твое.']) + '“'));
-      body.appendChild(el('p', 'muted', 'Каруца: <b>' + F.cartWood + '/30 трупи</b> · в раницата: <b>' + inBag + '/5</b> · отрязани дървета: ' + F.chopped + ' · продадени трупи: ' + F.sold + ' (' + F.earned + ' лв)'));
+      body.appendChild(el('p', 'muted', 'Каруца: <b>' + F.cartWood + '/' + Save.data.forest.cartCap + ' трупи</b> · в раницата: <b>' + inBag + '/5</b> · отрязани дървета: ' + F.chopped + ' · продадени трупи: ' + F.sold + ' (' + F.earned + ' лв)'));
       const list = el('div', 'shop-list'); body.appendChild(list);
       const gear = [
         ['chainsaw', 'Резачка (моторен трион)', Economy.CHAINSAW_PRICE, 'E до дърво в гората → реже за ~3 сек, 3–5 трупи.'],

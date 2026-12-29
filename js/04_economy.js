@@ -32,15 +32,15 @@ const GROUPS = { res: 'Ресурси', toy: 'Откраднати играчк�
 
 // ---------- финансов дневник (бизнес симулатор) ----------
 const Ledger = {
-  TAGS: { site: 'Сайт (поръчки)', deals: 'Продажби на деца', street: 'Улица', olx: 'ОЛХ', bourse: 'Борса', cards: 'Карти', ads: 'Реклами', shop: 'Магазин', imports: 'Внос', salary: 'Заплата (Иван)', villa: 'Имение', bank: 'Банка', fine: 'Глоби/гаранции', cheat: 'Чийт', farm: 'Ферма/пазар', freelance: 'Freelance', misc: 'Друго', wood: 'Дърва/гора' },
+  TAGS: { site: 'Сайт (поръчки)', deals: 'Продажби на деца', street: 'Улица', olx: 'ОЛХ', bourse: 'Борса', cards: 'Карти', ads: 'Реклами', shop: 'Магазин', imports: 'Внос', salary: 'Заплата (Иван)', villa: 'Имение', bank: 'Банка', fine: 'Глоби/гаранции', cheat: 'Чийт', farm: 'Ферма/пазар', freelance: 'Freelance', misc: 'Друго', wood: 'Дърва/гора', factory: 'Цех (машини/наем)', raw: 'Суровини', wages: 'Заплати (цех)', rent: 'Наем', utilities: 'Ток/поддръжка', tax: 'Данъци/такси', food: 'Храна', courses: 'Курсове', returns: 'Връщания/рекламации', vehicles: 'Автомобили/ъпгрейди' },
   add(n, tag) {
     const d = Save.data;
     if (!d.ledger) d.ledger = { day: Game.day, today: { earn: {}, spend: {} }, hist: [] };
     const L = d.ledger;
     if (L.day !== Game.day) {
       const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
-      L.hist.push({ day: L.day, earn: sum(L.today.earn), spend: sum(L.today.spend) });
-      L.hist = L.hist.slice(-7);
+      L.hist.push({ day: L.day, earn: sum(L.today.earn), spend: sum(L.today.spend), earnBy: Object.assign({}, L.today.earn), spendBy: Object.assign({}, L.today.spend) });
+      L.hist = L.hist.slice(-14);
       L.day = Game.day; L.today = { earn: {}, spend: {} };
     }
     const box = n >= 0 ? L.today.earn : L.today.spend;
@@ -194,12 +194,12 @@ const Economy = {
       const side = p.dir + Math.PI / 2;
       for (const d of [38, -38, 52, -52]) { const nx = p.x + Math.cos(side) * d, ny = p.y + Math.sin(side) * d; if (!isSolid(Game.map, nx, ny)) { p.x = nx; p.y = ny; break; } }
       SFX.play(t === 'horseCart' ? 'horse' : 'horn');
-      UI.toast(t === 'car' ? 'Колата е паркирана. На две места, естествено.' : t === 'van' ? 'Бусът е паркиран. Товар: ' + this.vanCargoCount() + '/99 стока (без животни).' : 'Конят спира и пръхти доволно. Каруцата: ' + Save.data.forest.cartWood + '/30 дърва.');
+      UI.toast(t === 'car' ? 'Колата е паркирана. На две места, естествено.' : t === 'van' ? 'Бусът е паркиран. Товар: ' + this.vanCargoCount() + '/99 стока (без животни).' : 'Конят спира и пръхти доволно. Каруцата: ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + ' дърва.');
     } else {
       const parked = Save.data.vehicles[v] || {};
       Game.driving = v; p.speed = 0; p.steer = 0; if (typeof parked.dir === 'number') p.dir = parked.dir;
       SFX.play(v === 'horseCart' ? 'horse' : 'engine');
-      UI.toast(v === 'car' ? '🚗 В колата си! W/↑ газ · S/↓ спирачка/задна · A/D или ←/→ волан. На телефона — педали и волан долу.' : v === 'van' ? '🚐 В буса си! Само стока, капацитет 99 (сега ' + this.vanCargoCount() + '/99). W газ · S спирачка · A/D волан.' : '🐴 На каруцата си! W газ (конят тръгва) · S спирачка · A/D волан. Дърва: ' + Save.data.forest.cartWood + '/30.', 4600);
+      UI.toast(v === 'car' ? '🚗 В колата си! W/↑ газ · S/↓ спирачка/задна · A/D или ←/→ волан. На телефона — педали и волан долу.' : v === 'van' ? '🚐 В буса си! Само стока, капацитет 99 (сега ' + this.vanCargoCount() + '/99). W газ · S спирачка · A/D волан.' : '🐴 На каруцата си! W газ (конят тръгва) · S спирачка · A/D волан. Дърва: ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + '.', 4600);
     }
     Save.save(); UI.hud();
   },
@@ -327,6 +327,7 @@ const Economy = {
   },
   sleep() {
     Save.data.day++; Game.day++; Game.clock = 7 * 60;
+    if (Save.data.needs) { Save.data.needs.energy = 100; Save.data.needs.hunger = clamp(Save.data.needs.hunger - 18, 5, 100); Save.data.needs.warned30 = false; Save.data.needs.warned15 = false; }
     for (const a of Save.data.farm.animals) a.hunger = Math.max(0, a.hunger - 15);
     if (Game.mapId === 'villa') { Save.data.rep += 1; UI.toast('Спи в твое ИМЕНИЕ. Матракът е шведски, сънят е милиардерски. +1 репутация.', 4000); }
     else UI.toast('Спи… Сънува, че си гигантска котка, която продава карти. Събуждаш се. +1 ден.', 4000);
@@ -369,14 +370,14 @@ const Economy = {
   chopTree(tx, ty) {
     const m = Game.map; if (!m || m.id !== 'forest' || m.grid[ty][tx] !== 'T') return false;
     if (!Save.data.owned.chainsaw) { SFX.play('deny'); UI.toast('Трябва ти резачка (моторен трион) — 450 лв при дърваря бай Кольо на поляната или в магазина.'); return false; }
-    const logs = randi(3, 5), F = Save.data.forest;
+    const logs = randi(3, 5) + (Save.data.forest.sawLevel >= 2 ? 1 : 0), F = Save.data.forest;
     const cx = tx * TILE + 16, cy = ty * TILE + 16;
     const toCart = this.cartNear(cx, cy, 8) ? Math.min(logs, F.cartCap - F.cartWood) : 0;
     const carryRoom = Math.max(0, 5 - this.count('wood'));
     const toBag = Math.min(logs - toCart, carryRoom);
     if (!toCart && !toBag) {
       SFX.play('deny');
-      UI.toast(F.cartWood >= F.cartCap ? 'Каруцата е пълна (' + F.cartWood + '/30 дърва). Продай ги при бай Кольо.' : 'Няма къде да сложиш дървата: докарай коня с каруцата наблизо (носи 30) или освободи раницата (носиш до 5 трупи).', 4200);
+      UI.toast(F.cartWood >= F.cartCap ? 'Каруцата е пълна (' + F.cartWood + '/' + Save.data.forest.cartCap + ' дърва). Продай ги при бай Кольо.' : 'Няма къде да сложиш дървата: докарай коня с каруцата наблизо (носи 30) или освободи раницата (носиш до 5 трупи).', 4200);
       return false;
     }
     m.grid[ty][tx] = 'o'; // пън
@@ -385,18 +386,24 @@ const Economy = {
     Render.invalidate(m);
     Game.burst(cx, cy, '#8a5a33', 14); Game.burst(cx, cy - 10, '#3f9a3a', 10);
     SFX.play('treefall'); Game.shake = Math.max(Game.shake, 3);
-    UI.toast('🪵 Отрязано дърво: +' + (toCart + toBag) + ' трупи' + (toCart ? ' в каруцата (' + F.cartWood + '/30)' : '') + (toBag ? ' в раницата (' + this.count('wood') + '/5)' : '') + '. Продават се по ' + this.WOOD_PRICE + ' лв при бай Кольо.', 4200);
+    UI.toast('🪵 Отрязано дърво: +' + (toCart + toBag) + ' трупи' + (toCart ? ' в каруцата (' + F.cartWood + '/' + Save.data.forest.cartCap + ')' : '') + (toBag ? ' в раницата (' + this.count('wood') + '/5)' : '') + '. Продават се по ' + this.WOOD_PRICE + ' лв при бай Кольо.', 4200);
     Save.save(); UI.hud();
     return true;
   },
   sellWood() {
     const F = Save.data.forest, inBag = this.count('wood'), total = F.cartWood + inBag;
     if (!total) { SFX.play('deny'); UI.toast('Нямаш дърва за продаване. Режи в гората с резачка и товари каруцата.'); return 0; }
-    const sum = total * this.WOOD_PRICE;
+    let sum = total * this.WOOD_PRICE, contractNote = '';
+    const C = F.contract;
+    if (C && !C.done && Game.day <= C.deadline) {
+      const used = Math.min(total, Math.max(0, C.qty - (C.have || 0)));
+      if (used > 0) { sum += used * (C.price - this.WOOD_PRICE); C.have = (C.have || 0) + used; contractNote = ' Договор: ' + C.have + '/' + C.qty + ' трупи по ' + C.price + ' лв.'; if (C.have >= C.qty) { C.done = true; F.contractsDone = (F.contractsDone || 0) + 1; sum += C.bonus || 0; contractNote += ' Договорът е изпълнен! Бонус +' + (C.bonus || 0) + ' лв.'; } }
+    }
     F.cartWood = 0; if (inBag) this.add('wood', -inBag);
     F.sold += total; F.earned += sum;
+    if (Save.data.stats) Save.data.stats.woodSold += total;
     Ledger.earn(sum, 'wood'); SFX.play('coin');
-    UI.toast('🪵 Продадени ' + total + ' трупи × ' + this.WOOD_PRICE + ' лв = +' + sum + ' лв. Бай Кольо: „Добра работа, момче!“', 4200);
+    UI.toast('🪵 Продадени ' + total + ' трупи = +' + sum + ' лв.' + contractNote + ' Бай Кольо: „Добра работа, момче!“', 4600);
     Save.news('Продадени дърва: ' + total + ' трупи за ' + sum + ' лв.');
     Save.save(); UI.hud();
     return sum;

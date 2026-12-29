@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   ИГРАЧКОВИЯТ БОС v4 — 01_core.js
+   ИГРАЧКОВИЯТ БОС v5.0 — 01_core.js
    Утилити, звук + музика, запазване, вход (клавиатура + докосване)
    ===================================================================== */
 const TILE = 32;
@@ -141,7 +141,7 @@ const Save = {
       farm: { animals: [], hay: 0, van: [], nextEvent: 60, escaped: 0, collected: 0 },
       logistics: { shelf: {}, shelfCap: 200, vanCargo: {}, vanCap: 99, customs: [] },
       ivanFarm: { n: 0, sum: 0, items: {} },
-      forest: { trees: {}, cartWood: 0, cartCap: 30, chopped: 0, sold: 0, earned: 0 },
+      forest: { trees: {}, cartWood: 0, cartCap: 30, chopped: 0, sold: 0, earned: 0, sawLevel: 0, cartLevel: 0, contract: null, contractsDone: 0 },
       vehicles: { car: null, van: null, horseCart: null },
       police: { heat: 0, arrests: 0, honks: 0, jailed: 0 },
       crimes: { bought: 0, sold: 0, lieTold: 0 },
@@ -154,6 +154,20 @@ const Save = {
       ledger: { day: 1, today: { earn: {}, spend: {} }, hist: [] },
       loan: { amount: 0, takenDay: 0, repaid: 0 },
       petsDay: 0, rain: false, music: true, sfx: true,
+      // ---- v5.0: академия, цех, храна, бизнес, tutorial (мигрират се за стари сейфове) ----
+      version: 5,
+      settings: { quality: 'auto', mentor: true, bigText: false },
+      needs: { hunger: 100, energy: 100, meals: 0, warned30: false, warned15: false },
+      academy: { tracks: { marketing: { level: 0, lessons: {}, best: {} }, shop: { level: 0, lessons: {}, best: {} }, production: { level: 0, lessons: {}, best: {} }, finance: { level: 0, lessons: {}, best: {} } }, certs: [] },
+      factory: { owned: false, rented: false, rentDay: 0, machines: {}, queue: [], workers: 0, raw: { raw_plastic: 0, raw_fabric: 0, raw_electronics: 0, raw_packaging: 0, raw_paint: 0 }, produced: 0, defects: 0, soldMade: 0, lastTick: 0 },
+      business: { rating: 4.2, ratingN: 12, reviews: [], returns: 0, negotiated: {}, negotiateDay: {}, kpi: { cogs: 0, revenue: 0, orders: 0, adSpend: 0 }, lowCashWarnDay: 0, taxPaid: 0 },
+      tutorial: { step: 0, done: false, started: false, rewarded: {} },
+      goals: { day: 0, list: [] },
+      mentor: { lastDay: 0, idx: 0 },
+      street: { rep: 0, done: 0, declined: 0 },
+      vehiclesUp: { car: 0, van: 0 },
+      stats: { sales: 0, ads: 0, lessons: 0, meals: 0, produced: 0, woodSold: 0, stockBought: 0 },
+      lastSeen: 0,
       pos: { map: 'town', x: 75 * TILE, y: 40 * TILE },
       day: 1, clock: 9 * 60, playtime: 0, allowanceDay: 0, tavernDay: 0,
       news: [], mail: [{ from: 'Костенурка ОС', subj: 'Добре дошли!', body: 'Благодарим, че избрахте Костенурка ОС 95. За да изключите компютъра, натиснете Start. Сега с брочънер и задачник.' }]
@@ -223,7 +237,7 @@ const Save = {
       this.data.logistics = Object.assign(this.defaults().logistics, d.logistics || {});
       this.data.ivanFarm = Object.assign(this.defaults().ivanFarm, d.ivanFarm || {});
       this.data.forest = Object.assign(this.defaults().forest, d.forest || {});
-      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
+      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
       for (const k of ['cn', 'wh', 'jobsDone', 'job', 'cardgame']) if (d[k] !== undefined) this.data[k] = d[k];
       if (Array.isArray(d.cards)) this.data.cards = d.cards;
       // предпазители за липсващи/повредени масиви от стари сейфове
@@ -239,12 +253,49 @@ const Save = {
       if (!this.data.forest.trees || typeof this.data.forest.trees !== 'object' || Array.isArray(this.data.forest.trees)) this.data.forest.trees = {};
       this.data.logistics.shelfCap = Math.max(50, this.data.logistics.shelfCap || 200);
       this.data.logistics.vanCap = 99;
-      this.data.forest.cartCap = 30;
-      this.data.forest.cartWood = clamp(Math.round(this.data.forest.cartWood || 0), 0, 30);
+      this.data.forest.sawLevel = clamp(Math.round(this.data.forest.sawLevel || 0), 0, 2);
+      this.data.forest.cartLevel = clamp(Math.round(this.data.forest.cartLevel || 0), 0, 2);
+      this.data.forest.cartCap = [30, 45, 60][this.data.forest.cartLevel];
+      this.data.forest.cartWood = clamp(Math.round(this.data.forest.cartWood || 0), 0, this.data.forest.cartCap);
+      if (!this.data.forest.contract || typeof this.data.forest.contract !== 'object') this.data.forest.contract = null;
+      // v5.0 предпазители + миграция на старите 3 сертификата в новите направления
+      const D = this.defaults();
+      if (!this.data.academy.tracks || typeof this.data.academy.tracks !== 'object') this.data.academy.tracks = D.academy.tracks;
+      for (const tr in D.academy.tracks) {
+        const cur = this.data.academy.tracks[tr] || {};
+        this.data.academy.tracks[tr] = { level: clamp(Math.round(cur.level || 0), 0, 3), lessons: (cur.lessons && typeof cur.lessons === 'object') ? cur.lessons : {}, best: (cur.best && typeof cur.best === 'object') ? cur.best : {} };
+      }
+      if (!Array.isArray(this.data.academy.certs)) this.data.academy.certs = [];
+      const legacyCert = { marketing: 'marketing', web: 'shop', logistics: 'production' };
+      for (const old in legacyCert) if (this.data.cert && this.data.cert[old]) {
+        const tr = legacyCert[old];
+        if (this.data.academy.tracks[tr].level < 1) this.data.academy.tracks[tr].level = 1;
+        const cid = tr + '-1'; if (!this.data.academy.certs.includes(cid)) this.data.academy.certs.push(cid);
+      }
+      this.data.needs.hunger = clamp(isFinite(this.data.needs.hunger) ? this.data.needs.hunger : 100, 0, 100);
+      this.data.needs.energy = clamp(isFinite(this.data.needs.energy) ? this.data.needs.energy : 100, 0, 100);
+      if (!this.data.factory.machines || typeof this.data.factory.machines !== 'object') this.data.factory.machines = {};
+      if (!Array.isArray(this.data.factory.queue)) this.data.factory.queue = [];
+      this.data.factory.queue = this.data.factory.queue.filter(q => q && q.item && q.qty > 0).slice(0, 12);
+      if (!this.data.factory.raw || typeof this.data.factory.raw !== 'object') this.data.factory.raw = D.factory.raw;
+      for (const k in D.factory.raw) this.data.factory.raw[k] = Math.max(0, Math.floor(this.data.factory.raw[k] || 0));
+      this.data.factory.workers = clamp(Math.round(this.data.factory.workers || 0), 0, 6);
+      if (!Array.isArray(this.data.business.reviews)) this.data.business.reviews = [];
+      if (!this.data.business.kpi || typeof this.data.business.kpi !== 'object') this.data.business.kpi = D.business.kpi;
+      for (const k in D.business.kpi) this.data.business.kpi[k] = Math.max(0, +this.data.business.kpi[k] || 0);
+      this.data.business.rating = clamp(+this.data.business.rating || 4.2, 1, 5);
+      if (!Array.isArray(this.data.goals.list)) this.data.goals.list = [];
+      if (!this.data.tutorial.rewarded || typeof this.data.tutorial.rewarded !== 'object') this.data.tutorial.rewarded = {};
+      for (const k in D.stats) this.data.stats[k] = Math.max(0, Math.floor(this.data.stats[k] || 0));
+      this.data.vehiclesUp.car = clamp(Math.round(this.data.vehiclesUp.car || 0), 0, 2);
+      this.data.vehiclesUp.van = clamp(Math.round(this.data.vehiclesUp.van || 0), 0, 2);
+      if (!['auto', 'high', 'low'].includes(this.data.settings.quality)) this.data.settings.quality = 'auto';
+      this.data.version = 5;
       if (!this.data.site.ivan || typeof this.data.site.ivan !== 'object') this.data.site.ivan = { n: 0, sum: 0 };
       if (!this.data.inv || typeof this.data.inv !== 'object') this.data.inv = {};
       if (!this.data.wh || typeof this.data.wh !== 'object') this.data.wh = {};
       if (!this.data.pos || typeof this.data.pos.x !== 'number') this.data.pos = this.defaults().pos;
+      this.data.money = isFinite(this.data.money) ? Math.round(this.data.money) : 5;
       this.data.music = d.music !== false; this.data.sfx = d.sfx !== false;
       this._legacyCards = d.cards && !Array.isArray(d.cards) ? d.cards : null;
     } catch (e) { this.data = this.defaults(); }
