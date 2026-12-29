@@ -130,8 +130,8 @@ const V51 = {
       if (newly.length && !quiet) {
         SFX.play('achievement');
         if (Game.player) Game.confetti(Game.player.x, Game.player.y, newly.length > 3 ? 70 : 40);
-        if (newly.length > 3) UI.toast('🏆 <b>' + newly.length + ' постижения</b> отключени наведнъж (+' + rewardSum + ' лв)! Виж ги в раницата → „🏆 Бос“.', 6200);
-        else newly.forEach(a => UI.toast('🏆 Постижение: <b>' + a.icon + ' ' + a.n + '</b> (+' + a.reward + ' лв) — ' + a.desc, 5200));
+        if (newly.length > 1) UI.toast('🏆 <b>' + newly.length + ' постижения</b> отключени (+' + rewardSum + ' лв) — раница → „🏆 Бос“.', 4500, null, { priority: 2, group: 'ach' });
+        else UI.toast('🏆 Постижение: <b>' + newly[0].icon + ' ' + newly[0].n + '</b> (+' + newly[0].reward + ' лв)', 4200, null, { priority: 2, group: 'ach' });
       }
       if (newly.length) { Save.save(); UI.hud(); }
     } finally { this._checking = false; }

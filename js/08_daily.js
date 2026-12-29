@@ -62,7 +62,7 @@ const Quest = {
   progress(id, n = 1) {
     for (const q of Save.data.quests.list) if (q.id === id && !q.claimed && q.have < q.need) {
       q.have += n;
-      if (q.have >= q.need) { SFX.play('tg'); UI.toast('🎯 Мисия выполнена: „' + q.label + '“ — вземи наградата в раницата (Мисии)!', 4500); TG.notify('Задачник', 'Мисия готова: ' + q.label + '. Награда: ' + q.reward + ' лв.'); }
+      if (q.have >= q.need) { SFX.play('tg'); UI.toast('🎯 Мисия готова: „' + q.label + '“ — наградата е в раницата (Мисии).', 3800, null, { priority: 2, group: 'quest' }); TG.notify('Задачник', 'Мисия готова: ' + q.label + '. Награда: ' + q.reward + ' лв.', true); }
     }
   },
   claim(i) {
@@ -104,8 +104,8 @@ const Daily = {
     const ivan = d.site.ivan || { n: 0, sum: 0 };
     const farmY = d.ivanFarm || { n: 0, sum: 0, items: {} };
     if (d.money < 40) {
-      UI.toast('Помощникът Иван не е получил заплата (40 лв) и днес НЕ обработва поръчки и НЕ събира от животните. Спечели пари и утре пак е на линия.', 5000);
-      TG.notify('Помощникът Иван', 'Няма заплата — днес почивам. Поръчките и животните чакат теб. Вчера изпратих ' + ivan.n + ' поръчки за +' + ivan.sum + ' лв и събрах ' + farmY.n + ' продукта от животните (~' + farmY.sum + ' лв).');
+      UI.toast('⚠ Иван е без заплата (40 лв) — днес не обработва поръчки и животни.', 4200, null, { priority: 3, group: 'ivan' });
+      TG.notify('Помощникът Иван', 'Няма заплата — днес почивам. Поръчките и животните чакат теб. Вчера изпратих ' + ivan.n + ' поръчки за +' + ivan.sum + ' лв и събрах ' + farmY.n + ' продукта от животните (~' + farmY.sum + ' лв).', true);
       d.site.ivan = { n: 0, sum: 0 }; d.ivanFarm = { n: 0, sum: 0, items: {} };
       return;
     }
@@ -193,8 +193,8 @@ const Daily = {
     if (totalConv) {
       SFX.play('coin');
       const auto = Site.ivanActive();
-      TG.notify('ЛайкБук Ads', 'Кампаниите донесоха ' + totalConv + ' поръчки (разход ' + totalCost + ' лв). ' + (auto ? 'Иван ги опакова и изпраща автоматично — парите влизат в баланса, виж Бизнес центъра.' : 'Обработи ги в „МоятСайт“ (опаковане + Еконт) или наеми Иван за пълно авто.'));
-      UI.toast('📣 Рекламите: ' + totalConv + ' поръчки! ' + (auto ? 'Иван ги обработва — следи баланса 💰' : 'Обработи ги в „МоятСайт“.'), 4500);
+      TG.notify('ЛайкБук Ads', 'Кампаниите донесоха ' + totalConv + ' поръчки (разход ' + totalCost + ' лв). ' + (auto ? 'Иван ги опакова и изпраща автоматично — парите влизат в баланса, виж Бизнес центъра.' : 'Обработи ги в „МоятСайт“ (опаковане + Еконт) или наеми Иван за пълно авто.'), true);
+      UI.toast('📣 Рекламите: +' + totalConv + ' поръчки! ' + (auto ? 'Иван ги обработва 💰' : 'Обработи ги в „МоятСайт“.'), 4200, null, { priority: 2, group: 'orders' });
     } else if (totalCost) {
       TG.notify('ЛайкБук Ads', 'Днес кампаниите похарчиха ' + totalCost + ' лв без поръчки. Смени аудитория/креатив или провери цените.');
     }
@@ -233,13 +233,13 @@ const Daily = {
       SFX.play('hammer');
       if (Save.data.owned.warehouse) {
         for (const [id, n] of clean) Economy.store(id, n);
-        TG.notify('Внос', who + ': пратката е доставена директно в склада (' + clean.map(([id, n]) => Economy.itemName(id) + ' ×' + n).join(', ') + ').');
-        UI.toast('Доставка от ' + who + ': ' + clean.map(([id, n]) => Economy.itemName(id) + ' ×' + n).join(', ') + ' (в склада)');
+        TG.notify('Внос', who + ': пратката е доставена директно в склада (' + clean.map(([id, n]) => Economy.itemName(id) + ' ×' + n).join(', ') + ').', true);
+        UI.toast('📦 Доставка от ' + who + ' е в склада: ' + clean.map(([id, n]) => Economy.itemName(id) + ' ×' + n).join(', '), 3800, null, { priority: 2, group: 'delivery' });
       } else {
         for (const [id, n] of clean) Save.data.logistics.customs.push({ id, qty: n, who, day: Game.day });
         const totalQty = clean.reduce((a, x) => a + x[1], 0);
-        TG.notify('Митница', who + ': пратката чака на митницата (' + clean.map(([id, n]) => Economy.itemName(id) + ' ×' + n).join(', ') + '). Вземи я с буса (капацитет 99) и я разтовари на рафта у дома. Без бус стоката си чака тук — не се губи.');
-        UI.toast('📦 Вносът е на МИТНИЦАТА: ' + totalQty + ' бр. Докарай буса (99 бр.) до митницата до Районното, натовари и разтовари на рафта у дома.', 5600);
+        TG.notify('Митница', who + ': пратката чака на митницата (' + clean.map(([id, n]) => Economy.itemName(id) + ' ×' + n).join(', ') + '). Вземи я с буса (капацитет 99) и я разтовари на рафта у дома. Без бус стоката си чака тук — не се губи.', true);
+        UI.toast('📦 Вносът е на МИТНИЦАТА: ' + totalQty + ' бр. — вземи го с буса (99) до рафта у дома.', 4500, null, { priority: 2, group: 'delivery' });
       }
       Save.news('Доставка: ' + (o.random ? 'мистериозна кутия' : Economy.itemName(o.id)) + ' от ' + who + (Save.data.owned.warehouse ? ' (склад).' : ' (митница).'));
       UI.hud();

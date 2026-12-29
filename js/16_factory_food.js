@@ -346,8 +346,8 @@ const Food = {
     const working = Game.player && (Game.player.channel || Game.driving);
     n.hunger = clamp(n.hunger - dt * (working ? 0.16 : 0.085), 0, 100); // ~20 мин до празен корем
     n.energy = clamp(n.energy - dt * 0.045, 0, 100);
-    if (n.hunger < 30 && !n.warned30) { n.warned30 = true; SFX.play('deny'); UI.toast('🍽 Гладен си (' + Math.round(n.hunger) + '/100) — движиш се по-бавно. Бистрото е до магазина, кухнята — вкъщи, храна има и в раницата 🎒.', 5200); }
-    if (n.hunger < 15 && !n.warned15) { n.warned15 = true; SFX.play('alert'); UI.toast('⚠ Много гладен! Работата върви бавно. Яж нещо веднага — баница 5 лв в бистрото.', 5200); }
+    if (n.hunger < 30 && !n.warned30) { n.warned30 = true; SFX.play('deny'); UI.toast('🍽 Гладен си (' + Math.round(n.hunger) + '/100) — яж в бистрото, вкъщи или от раницата 🎒.', 4200, null, { priority: 3, group: 'hunger' }); }
+    if (n.hunger < 15 && !n.warned15) { n.warned15 = true; SFX.play('alert'); UI.toast('⚠ Много гладен! Баницата в бистрото е 5 лв — яж веднага.', 4200, null, { priority: 3, group: 'hunger' }); }
   },
 };
 UI.bistro = function () {

@@ -697,3 +697,145 @@ body.driving #btnBag{display:none}
 body.touch.driving #btnHorn{position:absolute;left:-90px;bottom:82px;width:64px;height:64px;background:rgba(245,158,11,.55);border-color:rgba(253,230,138,.8)}
 #panel.phoneui .panel-money,#panel.jail .panel-money{display:none}
 .phone-back{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 20px rgba(0,0,0,.35)}
+
+/* =====================================================================
+   v5.2 „Соло текстове, увод и tutorials“
+   Известието е едно, малко, горе в средата, полупрозрачно стъклено и
+   НЕ блокира кликове/тъч (pointer-events:none; само ✕ е кликаем).
+   На телефон стои под HUD-а — далеч от джойстика, педалите и
+   километража (които са долу).
+   ===================================================================== */
+#toasts{top:calc(118px + env(safe-area-inset-top));width:min(92vw,480px);pointer-events:none;z-index:65}
+#toasts.over{top:calc(12px + env(safe-area-inset-top));bottom:auto}
+.toast.solo{display:flex;align-items:center;gap:10px;max-width:100%;padding:9px 12px 9px 16px;border-radius:999px;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(24,16,34,.66);
+  border:1px solid rgba(255,255,255,.28);box-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.3);
+  backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);
+  font-size:14px;font-weight:700;line-height:1.35;text-align:left;pointer-events:none;
+  animation:toastin .3s cubic-bezier(.2,1.4,.4,1);transition:opacity .2s,transform .2s}
+.toast.solo.ok{border-color:rgba(92,242,168,.65)}
+.toast.solo.warn{border-color:rgba(255,179,71,.8)}
+.toast.solo.msg{border-color:rgba(125,211,252,.6)}
+.toast.solo.out{opacity:0;transform:translateY(-10px) scale(.97)}
+.toast-text{min-width:0;overflow-wrap:anywhere}
+.toast-x{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.12);color:var(--ink);font-size:13px;line-height:1;pointer-events:auto;cursor:pointer}
+.toast-x:active{transform:scale(.9)}
+#notifyBadge{position:absolute;left:50%;top:calc(168px + env(safe-area-inset-top));transform:translateX(-50%);z-index:64;
+  border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:850;color:#ffe9c4;cursor:pointer;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(24,16,34,.62);
+  border:1px solid rgba(255,207,92,.55);box-shadow:0 10px 26px rgba(0,0,0,.38);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+@media(max-width:900px){
+  #toasts{top:calc(86px + env(safe-area-inset-top));width:min(94vw,440px)}
+  #notifyBadge{top:calc(136px + env(safe-area-inset-top))}
+  .toast.solo{font-size:13.5px;padding:8px 10px 8px 14px}
+}
+
+/* ---------- tutorial карта: малка, вдясно под миникартата, не пречи ---------- */
+#tutCard{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(212px + env(safe-area-inset-top));z-index:30;
+  width:min(252px,62vw);padding:12px 14px;border-radius:20px;pointer-events:none;
+  background:linear-gradient(155deg,rgba(255,255,255,.15),rgba(255,255,255,.05)),rgba(24,16,34,.64);
+  border:1px solid rgba(92,242,168,.45);box-shadow:0 16px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.28);
+  backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);
+  animation:toastin .3s cubic-bezier(.2,1.4,.4,1)}
+#tutCard.tut-mini{width:auto;max-width:62vw;padding:8px 12px}
+#tutCard.tut-mini .tut-text,#tutCard.tut-mini .tut-btns{display:none}
+.tut-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:850;letter-spacing:.04em;color:#a7f3d0;text-transform:uppercase}
+.tut-head b{color:var(--gold)}
+.tut-title{display:block;font-size:16.5px;margin:5px 0 3px}
+.tut-text{font-size:13.5px;line-height:1.45;color:#f5ead2}
+.tut-arrow{margin-top:7px;font-size:13px;font-weight:850;color:#5cf2a8}
+.tut-arrow-ico{display:inline-block;transition:transform .25s}
+.tut-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin:10px 0 9px}
+.tut-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#34d399,#ffcf5c);transition:width .45s ease}
+.tut-btns{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+.tut-btn{flex:1;min-height:36px;border-radius:11px;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);
+  color:var(--ink);font-size:12.5px;font-weight:800;padding:6px 8px;cursor:pointer;white-space:nowrap}
+.tut-btn:active{transform:scale(.95)}
+#tutChip{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(212px + env(safe-area-inset-top));z-index:30;
+  border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:900;color:#d1fae5;cursor:pointer;
+  background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.05)),rgba(24,16,34,.64);
+  border:1px solid rgba(92,242,168,.55);box-shadow:0 12px 30px rgba(0,0,0,.4);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+@media(max-width:700px){
+  #tutCard,#tutChip{top:calc(168px + env(safe-area-inset-top))}
+  #tutCard{width:min(228px,58vw);padding:10px 12px}
+  .tut-text{font-size:13px}
+}
+
+/* ---------- увод: кинематографична карта в стила на менюто ---------- */
+#introOverlay{position:absolute;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse 60% 45% at 18% 12%,rgba(255,107,157,.30),transparent 65%),
+    radial-gradient(ellipse 55% 45% at 84% 18%,rgba(56,189,248,.28),transparent 65%),
+    radial-gradient(ellipse 70% 55% at 50% 92%,rgba(255,170,60,.32),transparent 68%),
+    linear-gradient(165deg,rgba(36,18,57,.96),rgba(23,16,42,.97) 48%,rgba(43,29,18,.97));
+  animation:introin .45s ease-out}
+@keyframes introin{from{opacity:0}to{opacity:1}}
+.intro-card{width:min(560px,94vw);max-height:94dvh;overflow:auto;text-align:center;padding:24px 26px 20px;border-radius:30px;
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.24);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3);
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  animation:pop .35s cubic-bezier(.2,1.3,.35,1)}
+.intro-logo{font-size:12.5px;font-weight:900;letter-spacing:.16em;color:#ffd9a0;text-transform:uppercase}
+.intro-art{position:relative;margin:16px auto 6px;width:150px;height:150px;animation:artbob 3.6s ease-in-out infinite}
+.intro-art .spr.intro-spr{width:150px;height:150px;border-radius:34px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.intro-emoji{position:absolute;right:-16px;bottom:-10px;font-size:44px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.intro-title{font-size:clamp(24px,5.4vw,34px);line-height:1.15;margin:10px 0 8px;
+  background:linear-gradient(180deg,#fff 0%,#ffcf5c 48%,#ff8a3c 78%,#ff6b9d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.intro-text{font-size:clamp(15.5px,2.6vw,17.5px);line-height:1.6;color:#f7ecd4;min-height:5.2em;cursor:pointer}
+.intro-dots{display:flex;gap:8px;justify-content:center;margin:16px 0 18px}
+.intro-dots i{width:10px;height:10px;border-radius:99px;background:rgba(255,255,255,.24);transition:all .3s}
+.intro-dots i.done{background:rgba(92,242,168,.75)}
+.intro-dots i.on{width:28px;background:linear-gradient(90deg,#ff8a3c,#ffcf5c)}
+.intro-btns{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.intro-btns .btn.primary{flex:1;max-width:260px;margin-left:auto}
+@media(max-width:700px){
+  .intro-card{padding:20px 18px 16px}
+  .intro-art{width:118px;height:118px}
+  .intro-art .spr.intro-spr{width:118px;height:118px;border-radius:28px}
+  .intro-text{min-height:6.4em}
+}
+
+/* ---------- глави „Как се играе“ ---------- */
+.tut-search{width:100%}
+.tut-chapters{display:flex;flex-direction:column;gap:8px}
+.tut-chapter{display:flex;align-items:center;gap:13px;text-align:left;width:100%;padding:13px 15px;border-radius:17px;cursor:pointer;
+  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.14);color:var(--ink);transition:transform .12s,border-color .12s}
+.tut-chapter:hover{transform:translateY(-2px);border-color:rgba(255,207,92,.5)}
+.tut-chapter:active{transform:scale(.985)}
+.tut-chapter-ico{flex:none;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:24px;
+  border-radius:14px;background:rgba(255,207,92,.16);border:1px solid rgba(255,207,92,.35)}
+.tut-chapter-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tut-chapter-txt b{font-size:16px}
+.tut-chapter-txt small{color:var(--muted);line-height:1.4}
+.tut-chapter-go{flex:none;font-size:24px;color:var(--gold);font-weight:900}
+.tut-step{display:flex;gap:13px;padding:12px 14px;border-radius:16px;
+  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.13)}
+.tut-step-ico{flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:21px;
+  border-radius:13px;background:rgba(92,242,168,.13);border:1px solid rgba(92,242,168,.35)}
+.tut-step b{display:block;font-size:15.5px;margin-bottom:2px}
+.tut-step small{color:#e8dcc2;line-height:1.5;font-size:14px}
+body.big-text .toast.solo{font-size:16px}
+body.big-text .tut-text,body.big-text .intro-text{font-size:17.5px}
+@media(prefers-reduced-motion:reduce){#introOverlay,.intro-art,#tutCard,.toast.solo{animation:none}}
+/* v5.2 мобилна геометрия: соло текстът и tutorial картата не закриват
+   HUD-а, миникартата, джойстика, педалите и километража */
+#tutCard,#tutChip{top:calc(238px + env(safe-area-inset-top))}
+@media(max-width:900px){
+  #toasts{top:calc(146px + env(safe-area-inset-top));width:min(56vw,440px)}
+  #notifyBadge{top:calc(198px + env(safe-area-inset-top))}
+}
+@media(max-width:700px){
+  #toasts{left:calc(10px + env(safe-area-inset-left));transform:none;top:calc(180px + env(safe-area-inset-top));width:47vw}
+  #toasts.over{left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));width:min(92vw,480px)}
+  #notifyBadge{left:calc(10px + env(safe-area-inset-left));transform:none;top:calc(252px + env(safe-area-inset-top))}
+  #tutCard,#tutChip{top:calc(180px + env(safe-area-inset-top))}
+  #tutCard{width:46vw}
+  .tut-title{font-size:15px}
+  .tut-btn{font-size:11.5px;padding:6px 4px}
+}

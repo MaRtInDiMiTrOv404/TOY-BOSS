@@ -52,7 +52,7 @@ const Game = {
     if (!MAPS[id]) id = 'town';
     this.syncAnimals(); this.mapId = id; this.map = MAPS[id]; this.edgeLock = 1; // секунда без преходи след пристигане
     if (typeof Render !== 'undefined') Render.snapCam = true; // камерата скача веднага — иначе „лети“ през картата
-    if (id === 'othertown' && !this._hintOther) { this._hintOther = true; UI.toast('Другият град. Обратно към твоя град: тръгни по пътя наляво (знакът ←).', 4000); }
+    if (id === 'othertown' && typeof V52 !== 'undefined') V52.hint('map_othertown', '🏙 Другият град: пазар, агро-щанд и вилата. Обратно — по пътя наляво.');
     if (id === 'forest') {
       // отрязаните дървета са пънове, докато не пораснат отново
       for (const key in Save.data.forest.trees) {
@@ -60,7 +60,7 @@ const Game = {
         if (Save.data.playtime >= Save.data.forest.trees[key]) { if (MAPS.forest.grid[ty] && MAPS.forest.grid[ty][tx] === 'o') MAPS.forest.grid[ty][tx] = 'T'; delete Save.data.forest.trees[key]; }
         else if (MAPS.forest.grid[ty] && MAPS.forest.grid[ty][tx] === 'T') MAPS.forest.grid[ty][tx] = 'o';
       }
-      if (!this._hintForest) { this._hintForest = true; UI.toast('🌲 Гората! На поляната на север са дърварят бай Кольо и оборът. Резачка 450 лв, кон с каруца 850 лв, трупа се продава за 18 лв. Обратно към града — на юг по пътя.', 5600); }
+      if (typeof V52 !== 'undefined') V52.hint('map_forest', '🌲 Гората: бай Кольо е на поляната. Резачка + каруца → трупи по 18 лв.');
     }
     if (id === 'home') {
       const want = Save.data.owned.computer ? 'c' : '.';

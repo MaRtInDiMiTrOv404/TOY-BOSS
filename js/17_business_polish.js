@@ -357,6 +357,11 @@ UI.settings = function (fromMenu) {
       Save.save(); UI.settings(fromMenu);
     });
     row('🧑‍🏫 Менторски съвети', st.mentor ? 'Включени' : 'Изключени', () => { st.mentor = !st.mentor; Save.save(); UI.settings(fromMenu); });
+    row('🔔 Известия (соло, едно по едно)', { all: 'Включени', less: 'По-малко', off: 'Само важни' }[st.notify || 'all'], () => {
+      st.notify = st.notify === 'all' || !st.notify ? 'less' : st.notify === 'less' ? 'off' : 'all';
+      Save.save(); UI.settings(fromMenu);
+      UI.toast(st.notify === 'all' ? '🔔 Известия: включени (едно по едно).' : st.notify === 'less' ? '🔔 Известия: по-малко (без дребните).' : '🔔 Известия: само важни.', 2400, null, { priority: 1, group: 'settings' });
+    });
     row('🔠 По-голям текст', st.bigText ? 'Включен' : 'Изключен', () => {
       st.bigText = !st.bigText;
       document.body.classList.toggle('big-text', st.bigText);
@@ -368,19 +373,22 @@ UI.settings = function (fromMenu) {
       document.body.classList.toggle('reduce-motion', st.reduceMotion);
       Save.save(); UI.settings(fromMenu);
     });
-    body.appendChild(el('h3', '', 'Tutorial'));
+    body.appendChild(el('h3', '', 'Увод и tutorial'));
+    body.appendChild(UI.btn('🎬 Гледай увода', 'small', () => { UI.closeAll(); UI.intro(); }));
+    body.appendChild(UI.btn('🎓 Tutorials / Как се играе', 'small', () => UI.tutorials()));
     body.appendChild(UI.btn('🎓 Започни tutorial отначало', 'small', () => {
       d.tutorial = { step: 0, done: false, started: true, rewarded: d.tutorial.rewarded || {} };
-      Save.save(); UI.toast('Tutorial-ът е рестартиран. Целта е горе в HUD-а.', 3600); UI.closeAll();
+      if (typeof V52 !== 'undefined') V52.startTut(true);
+      Save.save(); UI.toast('🎓 Tutorial-ът е рестартиран — картата е вдясно.', 2800, null, { priority: 2, group: 'tutorial' }); UI.closeAll();
     }));
     body.appendChild(el('p', 'small muted', 'Запазването е автоматично (3 профила + autosave). Настройките се пазят в профила.'));
   });
 };
 UI.credits = function () {
-  UI.openPanel('credits', '🏆 ИГРАЧКОВИЯТ БОС 4 — v5.1', body => {
-    body.appendChild(el('div', 'with-spr', Sprites.img('cert', 'big') + '<div><b>v5.1 „Секси град“</b><small>Стъклен UI, аналогов километраж, шофиране със стрелки (кола, бус и кон с каруца), ръчна спирачка, 19 коли трафик със светофар и мигачи, пешеходци, градски събития, постижения, златни зъбни колела, седмични предизвикателства и боядисване в автосалона. Плюс всичко от v5.0: Академия 4×3, цех, хранене, P&L/KPI и Telegram клиенти.</small></div>'));
+  UI.openPanel('credits', '🏆 ИГРАЧКОВИЯТ БОС 4 — v5.2', body => {
+    body.appendChild(el('div', 'with-spr', Sprites.img('cert', 'big') + '<div><b>v5.2 „Соло текстове, увод и tutorials“</b><small>Известията излизат едно по едно и не пречат на играта (опашка с приоритет, обединяване, настройка вкл/по-малко/само важни), кинематографичен увод за нова игра и интерактивен tutorial + глави „Как се играе“. Плюс всичко от v5.1/v5.0: стъклен UI, километраж, шофиране със стрелки, жив трафик, Академия, цех, хранене и P&L/KPI.</small></div>'));
     body.appendChild(el('p', '', 'Игра, която учи на реален бизнес и труд: марж, паричен поток, ROAS/CAC, склад, качество, преговори и дисциплина — с хумор и без скука.'));
     body.appendChild(el('p', 'small muted', 'Всичко в играта е фикция и пародия. „Специалните стоки“, полицията и дилърът Чочо са измислени и не описват реални хора, стоки или дейности.'));
-    body.appendChild(el('p', 'small muted', 'Версия: v5.1 · Ванилия HTML/CSS/JS · Canvas спрайтове, без външни файлове · 3 профила + autosave · PWA (може да се инсталира на телефон).'));
+    body.appendChild(el('p', 'small muted', 'Версия: v5.2 · Ванилия HTML/CSS/JS · Canvas спрайтове, без външни файлове · 3 профила + autosave · PWA (може да се инсталира на телефон).'));
   });
 };

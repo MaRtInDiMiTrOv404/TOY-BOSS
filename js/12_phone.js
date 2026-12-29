@@ -37,9 +37,9 @@ const StreetMeet = {
     const m = { id: Date.now() + Math.random(), type: 'street', name: choice(BUYER_NAMES) + (Math.random() < 0.3 ? ' „' + choice(['Рибата', 'Кольо-Тихия', 'Бай Чифта', 'Съняка', 'Големия'] ) + '“' : ''), item, qty, unit, place: choice(STREET_SPOTS), price, expire: d.playtime + rand(220, 340), status: 'new', map: 'town' };
     d.msgs.msgr.unshift(m); d.msgs.msgr = d.msgs.msgr.slice(0, 12);
     d.msgs.unread++;
-    TG.notify('Улицата', m.name + ': „Търся ' + Economy.itemName(item) + ' ×' + qty + '. ' + m.place[2] + '. Имам ' + price + ' лв готови (' + unit + ' лв/бр). Не се проточвай.“');
+    TG.notify('Улицата', m.name + ': „Търся ' + Economy.itemName(item) + ' ×' + qty + '. ' + m.place[2] + '. Имам ' + price + ' лв готови (' + unit + ' лв/бр). Не се проточвай.“', false,
+      { toast: '📱 Улицата: клиент иска ' + Economy.itemName(item) + ' ×' + qty + ' за ' + price + ' лв — Telegram → Приеми/Откажи', priority: 2, group: 'street' });
     SFX.play('msg');
-    UI.toast('📱 Улицата: клиент иска ' + Economy.itemName(item) + ' ×' + qty + ' за ' + price + ' лв. Отвори Телеграм → Улицата → Приеми/Откажи.', 4500);
     Save.news('Клиент по Телеграм за ' + Economy.itemName(item) + '.');
     Save.save(); UI.hud();
     return m;
@@ -48,11 +48,22 @@ const StreetMeet = {
 
 // Телеграм — централни известия
 const TG = {
-  notify(from, text, quiet) {
+  notify(from, text, quiet, opts) {
     const d = Save.data;
     d.msgs.tg.unshift({ from, text, t: 'Ден ' + d.day + ' · ' + Save.clockStr() });
     d.msgs.tg = d.msgs.tg.slice(0, 40);
-    if (d.owned.phone && !quiet) { SFX.play('tg'); UI.toast('📱 Телеграм — ' + from + ': ' + text, 4000); }
+    // v5.2: пълният текст остава тук в историята; на екрана излиза само
+    // едно кратко соло съобщение през опашката (Notify в 19_v52.js)
+    if (d.owned.phone && !quiet) {
+      SFX.play('tg');
+      const o = opts || {};
+      const first = String(text).split(/(?<=[.!?])\s/)[0];
+      const short = o.toast || ('📱 ' + from + ': ' + (first.length > 95 ? first.slice(0, 92) + '…' : first));
+      UI.toast(short, 3600, null, {
+        priority: o.priority !== undefined ? o.priority : (['Улицата', 'Митница', 'Банка „Дядо Панда“'].includes(from) ? 2 : 1),
+        group: o.group || ('tg:' + from),
+      });
+    }
     UI.hud();
   }
 };
@@ -178,7 +189,7 @@ const Phone = {
       const cop = Game.npcs.find(x => x.kind === 'police' && canSee(x, Game.player.x, Game.player.y, 7 * TILE));
       if (cop) { UI.toast('💸 СВИДЕТЕЛ! ' + cop.name + ' подуши сделката!', 3500); cop.detection = 100; }
     }
-    if (sold) TG.notify(m.type === 'street' ? 'Улицата' : 'Месинджър', 'Среща с ' + m.name + ' — успешна сделка ✔');
+    if (sold) TG.notify(m.type === 'street' ? 'Улицата' : 'Месинджър', 'Среща с ' + m.name + ' — успешна сделка ✔', m.type === 'street'); // за улицата вече има реплика — без втори текст
     Save.save(); UI.hud();
   },
   // всеки кадър: нови клиенти (играчки по Месинджър, стока по Телеграм), изтичане на срещи

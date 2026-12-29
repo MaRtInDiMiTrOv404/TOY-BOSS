@@ -815,6 +815,8 @@ const Render = {
       if (dist(Game.player.x, Game.player.y, col.x * TILE, col.y * TILE) > 12 * TILE) continue; // подсказка само наблизо
       c.fillStyle = '#facc15'; c.beginPath(); c.arc(col.x * sx, col.y * sy, 2.4 + Math.sin(this.t * 5) * 0.7, 0, 6.28); c.fill();
     }
+    // v5.2: tutorial цел — пулсиращ пръстен на миникартата
+    if (typeof V52 !== 'undefined') { const tg = V52.target(); if (tg && tg.map === m.id) { const r3 = 4 + Math.sin(this.t * 5) * 1.4; c.strokeStyle = '#5cf2a8'; c.lineWidth = 2; c.beginPath(); c.arc(tg.x * sx, tg.y * sy, r3, 0, 6.28); c.stroke(); c.fillStyle = '#5cf2a8'; c.beginPath(); c.arc(tg.x * sx, tg.y * sy, 1.8, 0, 6.28); c.fill(); } }
     c.fillStyle = '#ff4d4d'; c.beginPath(); c.arc(Game.player.x / TILE * sx, Game.player.y / TILE * sy, 3, 0, 6.28); c.fill();
     c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(Game.player.x / TILE * sx, Game.player.y / TILE * sy);
     c.lineTo(Game.player.x / TILE * sx + Math.cos(Game.player.dir) * 6, Game.player.y / TILE * sy + Math.sin(Game.player.dir) * 6); c.stroke();

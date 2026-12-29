@@ -18,11 +18,12 @@
 
   section('старт и миграция');
   ok('играта се зарежда, меню състояние', Game.state === 'menu');
-  ok('сейф версия 5.1', Save.data.version === 5.1, Save.data.version);
+  ok('сейф версия 5.2', Save.data.version === 5.2, Save.data.version);
   // стар v4 сейф със сертификати и липсващи v5 полета
   const old = JSON.parse(JSON.stringify(Save.defaults()));
   delete old.academy; delete old.factory; delete old.needs; delete old.business;
-  delete old.tutorial; delete old.goals; delete old.street; delete old.vehiclesUp; delete old.stats; delete old.v51; delete old.vehiclePaint;
+  delete old.tutorial; delete old.goals; delete old.street; delete old.vehiclesUp; delete old.stats; delete old.v51; delete old.vehiclePaint; delete old.v52;
+  old.settings = { quality: 'auto', mentor: true }; old.tutorial = { step: 2, done: false, started: true, rewarded: { money: true, stock: true } };
   old.version = 4; old.money = 1234; old.cert = { web: true, marketing: true, logistics: true };
   old.forest = { trees: {}, cartWood: 99, cartCap: 30, chopped: 5, sold: 40, earned: 720 };
   Save.applyRaw(JSON.stringify(old));
@@ -34,6 +35,8 @@
   ok('миграция: v5 полета създадени', !!(Save.data.factory && Save.data.needs && Save.data.business && Save.data.tutorial));
   ok('миграция v5.1: постижения/колекция празни, нищо не се губи', !!Save.data.v51 && Object.keys(Save.data.v51.achievements).length === 0 && Object.keys(Save.data.v51.collectibles).length === 0 && Save.data.money === 1234);
   ok('миграция v5.1: боя по подразбиране', Save.data.vehiclePaint.car === '#d62828' && Save.data.vehiclePaint.van === '#f1f5f9');
+  ok('миграция v5.2: стар сейф не вижда увод при продължаване', Save.data.v52.introSeen === true && Save.data.settings.notify === 'all');
+  ok('миграция v5.2: стар tutorial се пренася (стъпка храна, награди пазени)', Save.data.v52.tut.step === 4 && Save.data.v52.tut.rewarded.money === true && Save.data.v52.tut.started === true);
   ok('бонуси от мигрирани нива', Academy.adMult() === 1.1 && Academy.siteMult() === 1.1 && Academy.defectMult() === 0.75);
   const badPaint = JSON.parse(JSON.stringify(Save.defaults())); badPaint.vehiclePaint = { car: 'javascript:alert(1)', van: '#2563eb' }; badPaint.v51 = { achievements: 'x', collectibles: [], driveKm: -5 };
   Save.applyRaw(JSON.stringify(badPaint));
@@ -127,8 +130,9 @@
 
   section('цели, ментор, tutorial');
   Save.data.tutorial = { step: 0, done: false, started: true, rewarded: {} };
+  Save.data.v52.tut = { step: 3, done: false, started: true, later: false, rewarded: {} }; // стъпка „първа продажба“
   Save.data.deals = 1; V5.tutorialCheck();
-  ok('tutorial стъпка се отчита с награда', Save.data.tutorial.step >= 1);
+  ok('tutorial стъпка се отчита с награда', Save.data.v52.tut.step >= 4);
   const goals = V5.ensureGoals();
   ok('3 дневни цели', goals.length === 3 && V5.goalText().length > 3);
   V5.mentorTip(true);
@@ -289,6 +293,102 @@
   ok('пешеходец се рисува', true);
   Game.driving = null;
 
+
+
+  section('v5.2 соло известия (опашка, приоритет, обединяване)');
+  Save.data.settings.notify = 'all';
+  Notify.clear();
+  UI.toast('Първо съобщение'); UI.toast('Второ съобщение'); UI.toast('Трето съобщение');
+  ok('соло: само едно видимо съобщение', document.getElementById('toasts').children.length === 1 && Notify.state().visible === 1 && Notify.state().queued === 2, JSON.stringify(Notify.state()));
+  ok('соло: баджът показва чакащите', !document.getElementById('notifyBadge').classList.contains('hidden') && document.getElementById('notifyBadge').textContent.includes('2'));
+  Notify.dismiss();
+  ok('соло: затваряне показва следващото', Notify.state().current.includes('Второ') && document.getElementById('toasts').children.length === 1);
+  Notify.clear();
+  UI.toast('Купено: топка!'); UI.toast('Обикновена новина от града');
+  UI.toast('Нямаш достатъчно пари.');
+  ok('приоритет: важното измества дребното', Notify.state().current.includes('Нямаш') && Notify.state().queued === 1, JSON.stringify(Notify.state()));
+  Notify.dismiss();
+  ok('приоритет: после идва обикновеното', Notify.state().current.includes('Обикновена'));
+  Notify.clear();
+  UI.toast('📦 Нова поръчка от сайта'); UI.toast('📦 Нова поръчка от сайта'); UI.toast('📦 Нова поръчка от сайта');
+  ok('обединяване: +3 поръчки вместо 3 текста', Notify.state().current.includes('+3 поръчки') && Notify.state().queued === 0, Notify.state().current);
+  Notify.clear();
+  UI.toast('🏆 Постижение: тест', 3000, null, { priority: 2, group: 'ach-test' });
+  for (let i = 0; i < 10; i++) UI.toast('Новина номер ' + i, 3000, null, { priority: 1, group: 'g' + i });
+  ok('препълване: опашката е ограничена, дребните се пропускат', Notify.state().queued <= Notify.MAXQ && Notify.state().suppressed > 0, JSON.stringify(Notify.state()));
+  Notify.clear();
+  UI.toast('Дълъг текст. ' + 'Много подробности за събитието в града и бизнеса. '.repeat(12));
+  ok('дългият текст се съкращава за соло съобщението', Notify.state().current.length <= 155, Notify.state().current.length);
+  Save.data.settings.notify = 'less'; Notify.clear();
+  ok('настройка „по-малко“: дребните не излизат', UI.toast('Купено: мече!') === 'dropped' && Notify.state().visible === 0);
+  ok('настройка „по-малко“: важните излизат', UI.toast('🎯 Цел изпълнена: тест') === 'shown');
+  Save.data.settings.notify = 'off'; Notify.clear();
+  ok('настройка „само важни“: обикновените не излизат', UI.toast('Обикновена новина') === 'dropped');
+  ok('настройка „само важни“: предупрежденията излизат', UI.toast('⚠ Много гладен!') === 'shown');
+  Save.data.settings.notify = 'all'; Notify.clear();
+  Save.data.owned.phone = true;
+  const tgLong = 'Дневен отчет с много подробности. ' + 'Още детайли за поръчки, животни и баланс. '.repeat(6);
+  TG.notify('Помощникът Иван', tgLong);
+  ok('Telegram: пълният текст е в историята, соло текстът е кратък',
+    Save.data.msgs.tg[0].text === tgLong && Notify.state().current.length < 120, Notify.state().current);
+  Notify.clear();
+
+  section('v5.2 увод и tutorial');
+  document.getElementById('menu').classList.add('hidden');
+  Game.state = 'play';
+  Save.data.v52 = { introSeen: false, tut: { step: 0, done: false, started: false, later: false, rewarded: {} }, seen: {}, chapters: {} };
+  ok('увод: 6 сцени за историята на Тошо', INTRO_SCENES.length === 6 && INTRO_SCENES.every(x => x.title && x.text.length > 40));
+  UI.closeAll(true); Game.state = 'play';
+  V52.showIntro({ fresh: true });
+  ok('увод: показва се при нова игра и спира известията', V52.introOpen() && !document.getElementById('introOverlay').classList.contains('hidden') && Notify.state().hold === true);
+  V52.introNext(); // довършва изписването
+  V52.introNext(); // следваща сцена
+  ok('увод: Напред минава към следваща сцена', V52._intro && V52._intro.i === 1);
+  V52.introSkip();
+  ok('увод: Пропусни затваря, флагът се пази, tutorial картата влиза',
+    !V52.introOpen() && Save.data.v52.introSeen === true && V52.tutActive() &&
+    !document.getElementById('tutCard').classList.contains('hidden') && Game.state === 'play');
+  V52.onStart(false, 'Тест');
+  ok('увод: при продължаване НЕ се показва отново', !V52.introOpen());
+  Notify.clear();
+  ok('tutorial: 9 интерактивни стъпки с награди и цели', TUT_STEPS.length === 9 && TUT_STEPS.every(x => x.reward > 0 && x.check));
+  UI.open = null; V52._acted = false;
+  V52.startTut(true);
+  const moneyTut = Save.data.money;
+  V52._movePx = 200; V52.tutCheck();
+  ok('tutorial: движение се отмята с награда', V52.tut().step === 1 && Save.data.money === moneyTut + TUT_STEPS[0].reward);
+  V52.skipStep();
+  ok('tutorial: пропускане на стъпка без награда', V52.tut().step === 2 && Save.data.money === moneyTut + TUT_STEPS[0].reward);
+  V52.later();
+  ok('tutorial: „По-късно“ свива картата до чип', document.getElementById('tutCard').classList.contains('hidden') && !document.getElementById('tutChip').classList.contains('hidden'));
+  V52.resume();
+  ok('tutorial: продължаване от чипа', !document.getElementById('tutCard').classList.contains('hidden'));
+  V52.tut().step = 4;
+  ok('tutorial: цел на картата (бистро) за стрелка/миникарта', V52.target() && V52.target().map === 'town' && V52.target().x === 87);
+  Save.data.inv = { ball: 1, car: 1, duck: 1 }; Save.data.deals = 1;
+  Save.data.stats.meals = 1; Save.data.owned.phone = true;
+  Save.data.site.created = true; Save.data.site.items = [{ item: 'ball', price: 9 }];
+  Save.data.stats.lessons = 1; UI.open = 'pause';
+  const moneyTut2 = Save.data.money;
+  V52.tutCheck();
+  const gainedTut = Save.data.money - moneyTut2;
+  ok('tutorial: каскадата завършва с едно обобщение и награди веднъж',
+    V52.tut().done === true && gainedTut > 0 && Notify.state().visible + Notify.state().queued <= 2, gainedTut);
+  V52.tutCheck();
+  ok('tutorial: наградите не се дават два пъти', Save.data.money === moneyTut2 + gainedTut);
+  UI.open = null; Notify.clear();
+  delete Save.data.v52.seen.test_hint;
+  ok('контекстна подсказка: само веднъж', V52.hint('test_hint', '💡 Тестова подсказка') === true && V52.hint('test_hint', '💡 Пак') === false);
+  Notify.clear();
+  ok('глави: 11 теми по поръчката', TUT_CHAPTERS.length === 11 &&
+    ['basics', 'driving', 'horse', 'online', 'import', 'farm', 'factory', 'academy', 'business', 'police', 'saves'].every(id => TUT_CHAPTERS.some(c => c.id === id)));
+  ok('глави: всяка има стъпки и съвет', TUT_CHAPTERS.every(c => c.steps.length >= 3 && c.tip.length > 20));
+  UI.tutorials();
+  ok('глави: менюто се отваря', UI.open === 'tutorials');
+  TUT_CHAPTERS.forEach(c => UI.tutorials(c.id));
+  ok('глави: всяка глава се отваря', UI.open === 'tutorials' && TUT_CHAPTERS.every(c => Save.data.v52.chapters[c.id]));
+  UI.closeAll(); Notify.clear();
+  Save.data.settings.notify = 'all';
 
   section('стари панели и системи');
   UI.openBag('inv'); UI.shop(); UI.phone();
