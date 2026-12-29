@@ -74,13 +74,13 @@ const OLX = {
     const o = Save.data.olx;
     if (Save.data.money < listing.p) { SFX.play('deny'); UI.toast('Нямаш ' + listing.p + ' лв.'); return false; }
     Ledger.spend(listing.p, 'olx'); o.bought++;
-    if (listing.t === 'item') { Economy.store(listing.id, listing.q); UI.toast('Купено: ' + listing.n + ' → ' + (Save.data.owned.warehouse ? 'складът' : 'раницата') + '. Препродай по-скъпо!', 3800); }
+    if (listing.t === 'item') { const out = Economy.store(listing.id, listing.q); UI.toast('Купено: ' + listing.n + ' → ' + Economy.storeLabel(out) + '. Препродай по-скъпо!', 3800); }
     else if (listing.t === 'machine') { Save.data.owned[listing.id] = true; UI.toast('Купено: ' + listing.n + '!'); }
     else if (listing.t === 'bike') { Save.data.owned.bike = true; UI.toast('Купено колело. Спирачката… дръж се здраво.'); }
     else if (listing.t === 'card') { const c = Cards.roll(listing.r === 'S'); c.r = listing.r; c.name = choice(CARD_SETS[c.set][listing.r]); Save.data.cards.push(c); Cards.checkSets(); UI.toast('Купена карта: „' + c.name + '“ (' + RARITY[c.r].n + ')!'); }
     else if (listing.t === 'animal') {
       if (!Save.data.owned.barn) { Ledger.earn(listing.p, 'olx'); o.bought--; SFX.play('deny'); UI.toast('Нямаш къде да го държиш — първо кошара.'); return false; }
-      const a = { id: Date.now() + Math.random(), type: listing.id, name: choice(ANIMAL_NAMES), hunger: 90, happy: 55, prodT: 0, ready: false, inVan: false };
+      const a = { id: Date.now() + Math.random(), type: listing.id, name: choice(ANIMAL_NAMES), hunger: 90, happy: 55, prodT: 0, ready: false };
       if (Game.mapId === 'town') { a.x = rand(150, 176) * TILE; a.y = rand(15, 34) * TILE; Save.data.farm.animals.push(a); const e = new Animal(a); e.src = a; Game.animals.push(e); }
       else { Save.data.farm.animals.push(a); }
       UI.toast(listing.n.split(' ')[0] + ' „' + a.name + '“ вече пасе в кошарата!');
@@ -209,7 +209,7 @@ UI.biz = function () {
     }
     // активи
     body.appendChild(el('h3', '', 'Активи'));
-    body.appendChild(el('p', 'small', '💼 Пари: ' + Save.data.money + ' лв · 📦 Стока (раница+склад): ' + Ledger.invValue() + ' лв · 📈 Акции: ' + Bourse.portfolio() + ' лв · 🃏 Колекция: ' + (Ledger.netWorth() - Save.data.money - Ledger.invValue() - Bourse.portfolio() - Math.round(Save.data.farm.animals.reduce((a, an) => a + (Economy.ANIMALS[an.type] ? Economy.ANIMALS[an.type].price * 0.7 : 0), 0))) + ' лв'));
+    body.appendChild(el('p', 'small', '💼 Пари: ' + Save.data.money + ' лв · 📦 Стока (раница+рафт+склад+бус+митница): ' + Ledger.invValue() + ' лв · 📈 Акции: ' + Bourse.portfolio() + ' лв · 🃏 Колекция: ' + (Ledger.netWorth() - Save.data.money - Ledger.invValue() - Bourse.portfolio() - Math.round(Save.data.farm.animals.reduce((a, an) => a + (Economy.ANIMALS[an.type] ? Economy.ANIMALS[an.type].price * 0.7 : 0), 0))) + ' лв'));
     // банка
     body.appendChild(el('h3', '', '🏦 Банка „Дядо Панда“'));
     const loan = Save.data.loan;
@@ -363,7 +363,7 @@ UI.imports = function (tab) {
       tabs.innerHTML = ''; content.innerHTML = '';
       T.forEach(([id, label]) => { const b = el('button', 'tab' + (id === which ? ' on' : ''), label); b.onclick = () => { SFX.play('click'); show(id); }; tabs.appendChild(b); });
       const listDef = which === 'direct' ? SUPPLIER : which === 'aliex' ? ALIEXPRESS : ALIBABA;
-      const note = which === 'direct' ? 'Класическият доставчик. Средни quantities, средни цени.' : which === 'aliex' ? 'Дребни партиди, бързи доставки (1–2 дни). Идеално за тест на продукти.' : 'ЕДРО: много бройки на евтино, но 5–7 дни и митница понякога (30%: допълнителна такса ~18%). Дефекти по-чести.';
+      const note = (which === 'direct' ? 'Класическият доставчик. Средни quantities, средни цени.' : which === 'aliex' ? 'Дребни партиди, бързи доставки (1–2 дни). Идеално за тест на продукти.' : 'ЕДРО: много бройки на евтино, но 5–7 дни и митница понякога (30%: допълнителна такса ~18%). Дефекти по-чести.') + (Save.data.owned.warehouse ? ' Имаш склад — доставката отива директно там.' : ' БЕЗ СКЛАД: доставката чака на МИТНИЦАТА — взимаш я с буса (99 бр.) и я слагаш на рафта у дома (200 бр.).');
       content.appendChild(el('p', 'muted', note));
       const list = el('div', 'shop-list'); content.appendChild(list);
       listDef.forEach(e => {
@@ -371,6 +371,10 @@ UI.imports = function (tab) {
         row.appendChild(UI.btn(e.price + ' лв', 'primary', () => { if (Daily.order(e)) { SFX.play('coin'); TG.notify('Внос', 'Поръчано от ' + (which === 'aliex' ? 'Али Експрес' : which === 'alibaba' ? 'Али Баба' : 'Директ.кн') + ': ' + e.n + '. Пристига на ден ' + (Game.day + e.days) + '.'); UI.imports(which); UI.hud(); } else UI.toast('Нямаш ' + e.price + ' лв.'); }));
         list.appendChild(row);
       });
+      if (Save.data.logistics.customs.length) {
+        content.appendChild(el('div', 'auto-banner warn', '📦 <b>На митницата чакат ' + Economy.customsCount() + ' бр.</b> (' + Save.data.logistics.customs.map(o => Economy.itemName(o.id) + ' ×' + o.qty).join(', ') + '). Докарай буса до митницата до Районното, натовари до 99 и разтовари на рафта у дома.'));
+        content.appendChild(UI.btn('📦 Към митницата / товара на буса (' + Economy.vanCargoCount() + '/99)', 'primary', () => UI.customs()));
+      }
       if (Save.data.cn.length) {
         content.appendChild(el('h3', '', 'Чакащи доставки'));
         Save.data.cn.forEach(o => content.appendChild(el('p', 'small', '· ' + (o.random ? 'Мистериозна кутия' : Economy.itemName(o.id) + ' ×' + o.qty) + ' — ден ' + o.day + (o.vendor === 'aliex' ? ' (Али Експрес)' : o.vendor === 'alibaba' ? ' (Али Баба)' : ''))));

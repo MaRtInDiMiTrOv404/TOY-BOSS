@@ -277,13 +277,15 @@ Object.assign(UI, {
   // ---------- склад ----------
   warehouse() {
     this.openPanel('wh', 'Складът', body => {
-      body.appendChild(el('p', 'muted', 'Складът пази нещата ти. Откраднати или купени — тук никой не ги отнема. Прехвърляй между раницата и склада.'));
+      body.appendChild(el('p', 'muted', 'Складът пази нещата ти. Откраднати или купени — тук никой не ги отнема. Прехвърляй между раницата, рафта у дома, буса (99) и склада. Новият внос идва директно тук.'));
       const grid = el('div', 'wh-grid'); body.appendChild(grid);
       const paint = () => {
         grid.innerHTML = '';
         const col = (title, src, move) => { const c = el('div', 'wh-col'); c.appendChild(el('h3', '', title)); let any = false; for (const id in src) if (src[id] > 0) { any = true; const r = el('div', 'client'); r.appendChild(el('div', 'with-spr', Sprites.img(id, 'small') + '<div><b>' + Economy.itemName(id) + '</b> ×' + src[id] + '</div>')); r.appendChild(this.btn('Прехвърли', 'small', () => { move(id); Save.save(); paint(); UI.hud(); })); c.appendChild(r); } if (!any) c.appendChild(el('p', 'small muted', 'празно')); grid.appendChild(c); };
-        col('В раницата', Save.data.inv, id => { const n = Save.data.inv[id]; Save.data.wh[id] = (Save.data.wh[id] || 0) + n; delete Save.data.inv[id]; });
-        col('В склада', Save.data.wh, id => { const n = Save.data.wh[id]; Economy.add(id, n); delete Save.data.wh[id]; });
+        col('В раницата → склад', Save.data.inv, id => { const n = Save.data.inv[id]; Save.data.wh[id] = (Save.data.wh[id] || 0) + n; delete Save.data.inv[id]; });
+        col('На рафта у дома → склад', Save.data.logistics.shelf, id => { Economy.transfer('shelf', 'wh', id, 9999); });
+        col('В буса (' + Economy.vanCargoCount() + '/99) → склад', Save.data.logistics.vanCargo, id => { Economy.transfer('van', 'wh', id, 9999); });
+        col('В склада → раница', Save.data.wh, id => { const n = Save.data.wh[id]; Economy.add(id, n); delete Save.data.wh[id]; });
       };
       paint();
     }, { cls: 'wide' });
@@ -292,7 +294,7 @@ Object.assign(UI, {
   dairy() {
     this.openPanel('dairy', 'Мандра „Зорница“ — затворен цикъл', body => {
       if (!Save.data.owned.dairy) { body.appendChild(el('p', 'big', 'Мандрата се купува от Агро-щанда (3000 лв). С нею млякото става сирене, вълната — пуловер, трюфелите — масло.')); return; }
-      body.appendChild(el('p', 'muted', 'Продуктите от животните се преработват в по-скъпи. Суровините се взимат от раницата или склада.'));
+      body.appendChild(el('p', 'muted', 'Продуктите от животните се преработват в по-скъпи. Суровините се взимат от раницата, рафта у дома или склада. Иван събира продукцията сам на рафта/в склада.'));
       const list = el('div', 'shop-list'); body.appendChild(list);
       PROCESS.forEach(p => { const need = Object.keys(p.need).map(k => Economy.itemName(k) + ' ' + Economy.total(k) + '/' + p.need[k]).join(', '), row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name with-spr', Sprites.img(p.out) + '<div><b>' + p.n + '</b><small>~' + p.v + ' лв · нужно: ' + need + '</small></div>')); row.appendChild(this.btn('Направи', 'primary', () => { if (Daily.process(p)) { UI.toast('Готово: ' + p.n + '. ' + choice(['Мирише на село.', 'Баба ти би се гордяла.', 'Кравата одобрява.'])); UI.dairy(); UI.hud(); } else UI.toast('Липсват суровини.'); }, !Daily.canProcess(p))); list.appendChild(row); });
       body.appendChild(this.btn('Обяви продуктите в сайта', '', () => { for (const p of PROCESS) if (Economy.total(p.out) && !Save.data.site.items.some(x => x.item === p.out)) Save.data.site.items.push({ item: p.out, price: p.v }); Save.save(); UI.toast('Обявено в сайта.'); }));

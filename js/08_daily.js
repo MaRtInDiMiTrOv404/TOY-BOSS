@@ -100,28 +100,28 @@ const Daily = {
   managerDay() {
     const d = Save.data;
     if (!d.owned.manager) return;
-    // отчет за вчерашната автоматична работа (поръчките вече се изпращат през целия ден)
     const ivan = d.site.ivan || { n: 0, sum: 0 };
+    const farmY = d.ivanFarm || { n: 0, sum: 0, items: {} };
     if (d.money < 40) {
-      UI.toast('Помощникът Иван не е получил заплата (40 лв) и днес НЕ обработва поръчки. Спечели пари и утре пак е на линия.', 5000);
-      TG.notify('Помощникът Иван', 'Няма заплата — днес почивам. Поръчките чакат теб. Вчера изпратих ' + ivan.n + ' за +' + ivan.sum + ' лв.');
-      d.site.ivan = { n: 0, sum: 0 };
+      UI.toast('Помощникът Иван не е получил заплата (40 лв) и днес НЕ обработва поръчки и НЕ събира от животните. Спечели пари и утре пак е на линия.', 5000);
+      TG.notify('Помощникът Иван', 'Няма заплата — днес почивам. Поръчките и животните чакат теб. Вчера изпратих ' + ivan.n + ' поръчки за +' + ivan.sum + ' лв и събрах ' + farmY.n + ' продукта от животните (~' + farmY.sum + ' лв).');
+      d.site.ivan = { n: 0, sum: 0 }; d.ivanFarm = { n: 0, sum: 0, items: {} };
       return;
     }
     Ledger.spend(40, 'salary');
-    d.managerPaidDay = Game.day; // Иван е активен целия ден: опакова + изпраща + парите влизат
-    let hay = 0, prod = 0;
-    // хранене
+    d.managerPaidDay = Game.day;
+    d.site.ivan = { n: 0, sum: 0 }; d.ivanFarm = { n: 0, sum: 0, items: {} };
+    let hay = 0;
     const need = Math.ceil(Economy.animalsInPasture().length / (d.owned.hayloft ? 4 : 2));
     if (need && d.farm.hay >= need) { d.farm.hay -= need; for (const a of Economy.liveAnimals()) a.hunger = Math.min(100, a.hunger + 40); hay = 1; }
-    // събиране на готови продукти
-    for (const a of d.farm.animals) {
-      const T = Economy.ANIMALS[a.type];
-      if (a.ready) { a.ready = false; Economy.store(T.prod, 1); prod++; }
-    }
-    d.farm.collected += prod;
-    TG.notify('Помощникът Иван', 'Дневен отчет: заплата 40 лв.' + (hay ? ' Хранене ✓.' : '') + (prod ? ' Събрани продукти: ' + prod + '.' : '') + (ivan.n ? ' Вчера изпратих ' + ivan.n + ' поръчки за +' + ivan.sum + ' лв (вече са в баланса).' : '') + (prod + ivan.n === 0 ? ' Спокойна смяна. Разгледах каталога с манджи.' : '') + ' Днес пак обработвам поръчките автоматично.');
-    d.site.ivan = { n: 0, sum: 0 };
+    const morning = Economy.ivanCollectReady(999); // сутрешно събиране на всичко готово
+    const farmItems = Object.keys(farmY.items || {}).map(id => Economy.itemName(id) + ' ×' + farmY.items[id]).join(', ');
+    TG.notify('Помощникът Иван', 'Дневен отчет: заплата 40 лв.' + (hay ? ' Животните са нахранени ✓.' : '') +
+      (farmY.n ? ' Вчера събрах от животните: ' + farmItems + ' (~' + farmY.sum + ' лв, складирани ' + (d.owned.warehouse ? 'в склада' : 'на рафта у дома') + ').' : '') +
+      (morning ? ' Сутринта събрах още ' + morning + ' готови продукта.' : '') +
+      (ivan.n ? ' Вчера изпратих ' + ivan.n + ' поръчки за +' + ivan.sum + ' лв (вече са в баланса).' : '') +
+      (!farmY.n && !ivan.n && !morning ? ' Спокойна смяна. Разгледах каталога с манджи.' : '') +
+      ' Днес пак събирам от животните и обработвам поръчките автоматично.');
   },
   // ---------- ОЛХ пазар ----------
   refreshOlxShop() {
@@ -221,14 +221,24 @@ const Daily = {
       }
       let ids = [[o.id, o.qty]];
       if (o.random) ids = [[choice(['cn_plush', 'cn_robot', 'cn_ball', 'cn_car']), randi(20, 80)], [choice(['stone', 'cap', 'marker']), randi(5, 30)]];
+      const clean = [];
       for (const [id, q] of ids) {
         let n = q; if (o.defect) { const bad = Math.round(q * o.defect * (Save.data.cert.logistics ? 0.5 : 1)); n -= bad; UI.toast('От ' + q + ' бр. ' + Economy.itemName(id) + ' — ' + bad + ' дефектни. Такива са глобалните вериги.'); }
-        Economy.store(id, n);
+        if (n > 0) clean.push([id, n]);
       }
       SFX.play('hammer');
-      TG.notify('Внос', who + ': пратката е доставена ' + (Save.data.owned.warehouse ? 'в склада' : 'в раницата') + '.');
-      UI.toast('Доставка от ' + who + ': ' + (o.random ? 'мистериозната кутия' : Economy.itemName(o.id) + ' ×' + o.qty) + (Save.data.owned.warehouse ? ' (в склада)' : ' (в раницата)'));
-      Save.news('Доставка: ' + (o.random ? 'мистериозна кутия' : Economy.itemName(o.id)) + ' от ' + who + '.');
+      if (Save.data.owned.warehouse) {
+        for (const [id, n] of clean) Economy.store(id, n);
+        TG.notify('Внос', who + ': пратката е доставена директно в склада (' + clean.map(([id, n]) => Economy.itemName(id) + ' ×' + n).join(', ') + ').');
+        UI.toast('Доставка от ' + who + ': ' + clean.map(([id, n]) => Economy.itemName(id) + ' ×' + n).join(', ') + ' (в склада)');
+      } else {
+        for (const [id, n] of clean) Save.data.logistics.customs.push({ id, qty: n, who, day: Game.day });
+        const totalQty = clean.reduce((a, x) => a + x[1], 0);
+        TG.notify('Митница', who + ': пратката чака на митницата (' + clean.map(([id, n]) => Economy.itemName(id) + ' ×' + n).join(', ') + '). Вземи я с буса (капацитет 99) и я разтовари на рафта у дома. Без бус стоката си чака тук — не се губи.');
+        UI.toast('📦 Вносът е на МИТНИЦАТА: ' + totalQty + ' бр. Докарай буса (99 бр.) до митницата до Районното, натовари и разтовари на рафта у дома.', 5600);
+      }
+      Save.news('Доставка: ' + (o.random ? 'мистериозна кутия' : Economy.itemName(o.id)) + ' от ' + who + (Save.data.owned.warehouse ? ' (склад).' : ' (митница).'));
+      UI.hud();
     }
   },
   // ---------- мандра ----------

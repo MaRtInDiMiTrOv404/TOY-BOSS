@@ -15,12 +15,13 @@
   $('btnBag').onclick = () => { if (Game.state === 'play') UI.openBag('inv'); };
   $('btnHorn').onclick = () => Input.horn = true;
   $('hudSite').onclick = () => UI.toast(Save.data.site.orders.length ? 'Имаш ' + Save.data.site.orders.length + ' поръчки. Отвори компютъра вкъщи, за да ги изпратиш.' : '');
+  $('hudCargo').onclick = () => UI.vanCargo();
   $('hudFarm').onclick = () => { if (Game.mapId === 'town' && Save.data.owned.barn) UI.farm(); else UI.toast('Фермата е в източния край на града.'); };
 
   function persist() {
     if (!Game.player) return;
     Game.syncAnimals();
-    if (Game.driving) Save.data.vehicles[Game.driving] = { map: Game.mapId, x: Game.player.x, y: Game.player.y };
+    if (Game.driving) Save.data.vehicles[Game.driving] = { map: Game.mapId, x: Game.player.x, y: Game.player.y, dir: Game.player.dir };
     Save.data.pos = { map: Game.mapId, x: Game.player.x, y: Game.player.y };
     Save.data.day = Game.day; Save.data.clock = Game.clock; Save.data.playtime = Game.playtime;
     Save.save();
@@ -113,6 +114,7 @@
       const ul = el('div', 'how');
       [
         ['Движение', 'WASD / стрелки или джойстик. E — действие. I / Tab — раница. H — клаксон (в превозно средство). M — музика вкл/изкл.'],
+        ['Шофиране 🚗', 'В кола/бус/каруца: W или ↑ = ГАЗ, S или ↓ = СПИРАЧКА (после задна), A/D или ←/→ = ВОЛАН. Има ускорение и инерция — завива се в движение. На телефона долу се появяват педали (газ/спирачка) и волан ◀ ▶. Спри напълно, после E за излизане. По пътищата има повече трафик — внимавай на кръстовището.'],
         ['Кражба', 'В градината има играчки. Застани до тях и натисни E. Учителките имат полезрение (жълтият конус). Хванат ли те — играчките отиват при тях.'],
         ['Квартали', 'Градът се дели на 8 квартала — виж името горе в средата. „Лозата“ е съмнителният (полицията почти не ходи), Центърът — най-надзиран.'],
         ['Телефон 📱', 'Купи го от магазина. В Телеграм идват известия от всички системи, а каналът „Улицата“ ти праща клиенти за „стока“ — Приеми и стигни до златния кръг на миникартата навреме. В Месинджър децата пишат какво искат и КЪДЕ да се срещнете.'],
@@ -122,8 +124,10 @@
         ['Борса', 'Купи акции на 4 компании. Цените се движат всеки ден и има новини. Комисионна 1 лв. Продавай, когато е зелено.'],
         ['Полиция 🚨', 'Носиш ли „специална стока“ — полицай с конус те следи. Спиране при съмнение: излъжи (рисково), изпразни стоката или плати глоба. Хванат ли те — ЗАТВОР: парична гаранция ИЛИ работа (сортирай играчки). Топлината спада с времето. Складът е „безопасен“.'],
         ['Лозата и дилърът', 'В квартал „Лозата“ (до Районното) е дилърът Чочо — купува се стока; клиенти идват по Телеграм („Улицата“) с точка на картата, или ги продаваш на 💸 хора на улицата. Нощем е −20%; продажба пред полицай = chase.'],
-        ['Ферма', 'Кошара от Агро-щанда (другия град), животни от пазара — бусът ги товар ДОРИ ДА Е ПАРКИРАН наблизо. Сваляне: докарай буса до кошарата и натисни E на вратата ѝ (или бутона в панела на фермата). Бай Мишо при оградата продава животни директно във фермата — по-скъпо (×1.6), но без път. Храни в коритото, гал ги, гладните бягат. Мандра преработва продуктите.'],
-        ['Автоматизация', 'Помощникът Иван (1500 лв + 40 лв/ден) обработва поръчките от сайта АВТОМАТИЧНО ДОКРАЙ — опакова (от раница или склад), изпраща с Еконт и парите влизат сами в баланса; при голяма опашка работи на партиди. Също храни и събира от фермата. Бот „Пакетиране 3000“ (800 лв) само опакова. Рекламите носят поръчки — с Иван всяка продажба става пари без ръчна работа.'],
+        ['Бус, митница и рафт 🚐', 'Бусът вози САМО СТОКА, капацитет 99 бройки — животни не се карат в него. Без склад вносът пристига на МИТНИЦАТА (до Районното): докарай буса до рампата, натовари с E и разтовари на РАФТА У ДОМА (200 бр., E на рафта вкъщи). Иван и сайтът взимат стока от рафта. Със склад вносът отива директно в склада.'],
+        ['Ферма', 'Кошара от Агро-щанда (другия град). Животни от пазара се доставят директно в кошарата с трактор; бай Мишо при оградата продава директно във фермата — по-скъпо (×1.6), но без път. Храни в коритото, гал ги, гладните бягат. Мандра преработва продуктите.'],
+        ['Гора 🪵', 'На юг по булеварда (знаците ↓) е ГОРАТА. При дърваря бай Кольо на поляната: резачка 450 лв и кон с каруца 850 лв. Докарай каруцата до дърветата, слез и натисни E до дърво — реже за ~3 сек, трупите (3–5) влизат в каруцата (30 бр.). Продавай при бай Кольо по 18 лв/трупа. Дърветата порастват отново.'],
+        ['Автоматизация', 'Помощникът Иван (1500 лв + 40 лв/ден) обработва поръчките от сайта АВТОМАТИЧНО ДОКРАЙ — опакова (от раница или склад), изпраща с Еконт и парите влизат сами в баланса; при голяма опашка работи на партиди. Също храни животните и СЪБИРА САМ продукцията им (мляко/яйца/вълна) на рафта у дома или в склада, с дневен отчет. Бот „Пакетиране 3000“ (800 лв) само опакова. Рекламите носят поръчки — с Иван всяка продажба става пари без ръчна работа.'],
         ['Сейфове 💾', '3 профила (слота) в главното меню — всеки със свое име, пари и ден. Запазването е автоматично. Смяна/изтриване/преименуване: менюто или Пауза → Сейфове.'],
         ['Мисии', 'Всеки ден 3 задачи в раницата (таб „Мисии“) с награди. Следи прогреса на живо.'],
         ['Бизнес 🧾', 'Бизнес центърът (компютър/телефон) показва днешните приходи и разходи по канал, последните 7 дни, активите и нетната стойност. Титлата (Уличен търговец → ИМПЕРИЯ „ТОШО“) дава +2% цена на всичко за всяко ниво.'],
@@ -147,13 +151,14 @@
       Crime.decay(dt);
       for (const a of Game.animals) a.update(dt);
       Traffic.update(dt); Birds.update(dt);
-      Site.tick(dt); Daily.tick();
+      Site.tick(dt); Daily.tick(); Economy.ivanTick(dt);
       Phone.update(dt); OLX.update(dt);
       if (Game.state === 'play') {
         Game.player.update(dt);
         for (const n of Game.npcs) n.update(dt);
         for (const t of Game.toys) if (t.taken && Game.time > t.respawn) t.taken = false;
         if (Game.mapId === 'town') Economy.farmEvent(dt);
+        if (Game.mapId === 'forest' && Math.floor(Game.time) !== loop._forestSec) { loop._forestSec = Math.floor(Game.time); let grew = false; for (const key in Save.data.forest.trees) if (Save.data.playtime >= Save.data.forest.trees[key]) { const [tx, ty] = key.split(',').map(Number); if (Game.map.grid[ty] && Game.map.grid[ty][tx] === 'o') { Game.map.grid[ty][tx] = 'T'; grew = true; } delete Save.data.forest.trees[key]; } if (grew) Render.invalidate(Game.map); }
         Game.target = findTarget();
         UI.prompt(Game.target ? Game.target.label : null);
         if (Input.take('action')) doInteract(Game.target);
@@ -180,7 +185,7 @@
     if (UI.isOpen('os') && UI._sitePaint) { uiT2 += dt; if (uiT2 > 1) { uiT2 = 0; UI._sitePaint(); } }
     if (Game.fadeDir !== 0) {
       Game.fade += Game.fadeDir * dt * 3;
-      if (Game.fade >= 1 && Game.fadeDir > 0) { Game.fade = 1; Game.fadeDir = -1; if (Game.pendingMap) { Game.syncAnimals(); const p = Game.pendingMap; Game.pendingMap = null; Game.enterMap(p[0], p[1], p[2]); if (Game.driving) Save.data.vehicles[Game.driving] = { map: Game.mapId, x: Game.player.x, y: Game.player.y }; Rain.set(!!Save.data.rain && Game.map.outdoor); UI.hud(); } }
+      if (Game.fade >= 1 && Game.fadeDir > 0) { Game.fade = 1; Game.fadeDir = -1; if (Game.pendingMap) { Game.syncAnimals(); const p = Game.pendingMap; Game.pendingMap = null; Game.enterMap(p[0], p[1], p[2]); if (Game.driving) Save.data.vehicles[Game.driving] = { map: Game.mapId, x: Game.player.x, y: Game.player.y, dir: Game.player.dir }; Rain.set(!!Save.data.rain && Game.map.outdoor); UI.hud(); } }
       if (Game.fade <= 0) { Game.fade = 0; Game.fadeDir = 0; }
     }
     Render.frame(dt);

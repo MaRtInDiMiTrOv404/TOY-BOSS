@@ -7,7 +7,7 @@
 // интериори: . под, r килим, I рафт играчки, J рафт материали, M работна маса, E сандък, Q щанд, Z подиум,
 // d изход, c компютър, t телевизор, e легло, k кухня
 // друг град: m пазар за животни, a агро-щанд, y сено
-const SOLID = 'FTWBNHKIJMEQZtekmayvi';
+const SOLID = 'FTWBNHKIJMEQZtekmayviusw';
 const MAPS = {};
 
 function rect(g, x, y, w, h, ch) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && g[j][i] !== undefined) g[j][i] = ch; }
@@ -36,6 +36,9 @@ function buildTown() {
   rect(g, 66, 58, 2, 2, 'K');
   // Районно управление (полицията)
   rect(g, 122, 26, 8, 8, 'H');
+  // Митница / логистичен двор — вносът без склад се взима оттук с буса
+  rect(g, 134, 26, 10, 9, 'H'); g[34][139] = 'u';
+  rect(g, 132, 35, 14, 3, 'S'); rect(g, 137, 38, 5, 2, 'S');
   // Квартал „Лозата“ — съмнителната част на града
   outline(g, 108, 50, 19, 15, 'F');
   g[50][114] = 'G'; g[50][115] = 'G'; g[50][116] = 'G'; g[64][114] = 'G'; g[64][115] = 'G'; g[64][116] = 'G';
@@ -58,6 +61,7 @@ function buildTown() {
   // улични лампи
   for (let x = 12; x < W; x += 16) { g[37][x] = 'L'; g[46][x + 8] = 'L'; }
   g[39][198] = 'i'; g[44][198] = 'i'; // знаци „→ Другият град“
+  g[80][55] = 'i'; g[80][64] = 'i'; // знаци към гората (на юг по булеварда)
   for (let y = 12; y < H; y += 16) { g[y][55] = 'L'; g[y][64] = 'L'; }
   // дървета и цветя
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -92,18 +96,46 @@ function buildOtherTown() {
   return { id: 'othertown', name: 'Другият град', w: W, h: H, grid: g, outdoor: true };
 }
 
+function buildForest() {
+  const W = 72, H = 48, g = blank(W, H, 'G');
+  // горски път от юг (към града) до поляна на север + странична пътека
+  rect(g, 34, 0, 4, H, 'g'); rect(g, 10, 22, 52, 3, 'g');
+  rect(g, 29, 36, 15, 8, 'g'); // поляна при дърваря / обора
+  rect(g, 8, 8, 7, 5, 'W'); // горско езерце
+  rect(g, 43, 37, 8, 6, 'H'); g[42][46] = 'D'; // хижа на дърваря (декор)
+  rect(g, 28, 37, 6, 5, 'H'); // обор за коня
+  rect(g, 38, 43, 4, 1, 'w'); // склад за дърва / дървен материал
+  g[44][32] = 'i'; g[44][40] = 'i';
+  [[33, 35], [39, 35], [33, 10], [39, 18]].forEach(([x, y]) => g[y][x] = 'L');
+  [[31, 34], [41, 34], [14, 21], [58, 21], [36, 6]].forEach(([x, y]) => g[y][x] = 'B');
+  outline(g, 0, 0, W, H, 'T');
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    if (g[y][x] !== 'G') continue;
+    let n = Math.imul(x + 4000, 374761393) ^ Math.imul(y + 77, 668265263);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    const h = ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+    const nearPath = (x >= 31 && x <= 40) || (y >= 20 && y <= 27) || (x >= 27 && x <= 45 && y >= 34);
+    if (h > (nearPath ? 0.86 : 0.58)) g[y][x] = 'T';
+    else if (h > 0.50 && h < 0.58) g[y][x] = 'C';
+  }
+  // пътят към града излиза от южния ръб
+  for (let y = H - 3; y < H; y++) rect(g, 34, y, 4, 1, 'g');
+  return { id: 'forest', name: 'Гората', w: W, h: H, grid: g, outdoor: true, forest: true };
+}
+
 function buildInterior(w, h, id, n, fn) { const g = blank(w, h, '.'); outline(g, 0, 0, w, h, 'H'); fn(g); return { id, name: n, w, h, grid: g, outdoor: false }; }
 
 function buildMaps() {
   MAPS.town = buildTown();
   MAPS.othertown = buildOtherTown();
+  MAPS.forest = buildForest();
   MAPS.kinder = buildInterior(28, 16, 'kinder', 'Детска градина „Слънце“', g => { rect(g, 3, 2, 10, 1, 'I'); rect(g, 16, 2, 9, 1, 'I'); rect(g, 24, 5, 1, 4, 'J'); rect(g, 9, 7, 9, 5, 'r'); g[15][22] = 'd'; });
   MAPS.school = buildInterior(22, 12, 'school', 'Училище „Св. Св. Кирил и Методий“', g => { rect(g, 3, 2, 6, 1, 'I'); rect(g, 13, 2, 6, 1, 'I'); g[11][11] = 'd'; rect(g, 6, 6, 10, 3, 'r'); });
   MAPS.shop = buildInterior(14, 9, 'shop', 'Магазин „Колела и прохладни напитки“', g => { rect(g, 3, 3, 8, 1, 'Q'); g[8][7] = 'd'; });
   MAPS.auction = buildInterior(16, 10, 'auction', 'Търговска къща „Чукът“', g => { g[3][8] = 'Z'; [3, 5, 7, 9, 11].forEach(x => { g[5][x] = 'B'; g[7][x] = 'B'; }); g[9][8] = 'd'; });
   MAPS.hideout = buildInterior(14, 9, 'hideout', 'Бункерът зад гаража', g => { rect(g, 3, 2, 4, 1, 'M'); g[2][10] = 'E'; rect(g, 5, 4, 5, 3, 'r'); g[8][7] = 'd'; });
   MAPS.home = buildInterior(16, 11, 'home', 'Вкъщи', g => {
-    rect(g, 2, 2, 2, 2, 'e'); g[2][7] = 't'; g[2][11] = Save.data.owned.computer ? 'c' : '.'; rect(g, 12, 7, 3, 1, 'k'); rect(g, 6, 5, 4, 3, 'r'); g[10][8] = 'd';
+    rect(g, 2, 2, 2, 2, 'e'); g[2][7] = 't'; g[2][11] = Save.data.owned.computer ? 'c' : '.'; rect(g, 13, 2, 2, 1, 's'); rect(g, 12, 7, 3, 1, 'k'); rect(g, 6, 5, 4, 3, 'r'); g[10][8] = 'd';
   });
   MAPS.tavern = buildInterior(12, 8, 'tavern', 'Кръчма „При козата“ (безалкохолна)', g => { rect(g, 2, 2, 8, 1, 'Q'); g[7][6] = 'd'; });
   MAPS.warehouse = buildInterior(14, 9, 'warehouse', 'Складът', g => { rect(g, 2, 2, 10, 1, 'v'); rect(g, 2, 4, 10, 1, 'v'); g[8][7] = 'd'; });
@@ -134,6 +166,7 @@ const NPC_DEFS = {
     ],
     dealer: { x: 118, y: 60, name: 'Дилърът Чочо' },
     farmtrader: { x: 160, y: 39, name: 'Търговецът бай Мишо' },
+    customs: { x: 136, y: 36, name: 'Митничарят Ганчо' },
     buyers: [{ area: [109, 51, 125, 63], count: 2 }, { area: [60, 46, 100, 58], count: 1 }],
     pets: [{ kind: 'dog', area: [12, 60, 40, 70], name: 'Рекс' }, { kind: 'cat', area: [62, 46, 96, 58], name: 'Мара' }, { kind: 'cat', area: [109, 51, 125, 63], name: 'Лозата-Муцката' }],
   },
@@ -147,6 +180,7 @@ const NPC_DEFS = {
     police: [{ x: 10, y: 13, wp: [[4, 13], [50, 13], [50, 20], [4, 20]], name: 'Офицер Пешо' }],
     pets: [{ kind: 'dog', area: [20, 21, 40, 30], name: 'Барон' }],
   },
+  forest: { woodtrader: { x: 40, y: 42, name: 'Дърварят бай Кольо' }, pets: [{ kind: 'dog', area: [28, 34, 45, 45], name: 'Балкан' }] },
   villa: {},
   tavern: { keeper: { x: 6, y: 1, name: 'Кръчмарят Кольо' } },
 };
@@ -172,6 +206,9 @@ function tileInfo(ch) {
     case 'y': return { kind: 'hayseller', label: 'Сено на едро' };
     case 't': return { kind: 'tv', label: 'Телевизор' };
     case 'v': return { kind: 'warehouse', label: 'Рафт в склада' };
+    case 's': return { kind: 'homeshelf', label: 'Рафт у дома (бус ↔ рафт)' };
+    case 'u': return { kind: 'customs', label: 'Митница — вземи стоката с буса' };
+    case 'w': return { kind: 'woodpile', label: 'Склад за дърва' };
   }
   return null;
 }

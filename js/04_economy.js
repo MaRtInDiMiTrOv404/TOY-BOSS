@@ -18,6 +18,7 @@ const ITEMS = {
   duckfamily: { n: 'Патено семейство', k: 'craft', v: 22, recipe: { duck: 2, marker: 1, cap: 2 } },
   egg: { n: 'Яйце (все още топло)', k: 'farm', v: 6 }, milk: { n: 'Козе мляко', k: 'farm', v: 14 }, wool: { n: 'Вълна', k: 'farm', v: 30 },
   truffle: { n: 'Трюфел', k: 'farm', v: 80 }, alpacawool: { n: 'Алпакова вълна', k: 'farm', v: 70 }, cowmilk: { n: 'Краве мляко', k: 'farm', v: 40 },
+  wood: { n: 'Дърва за огрев (трупа)', k: 'res', v: 18 },
   chickenbox: { n: 'Кокошка в кашон', k: 'special', v: 0 }, goldbar: { n: 'Златна барета', k: 'special', v: 110 },
   press: { n: 'Преса за играчки', k: 'machine' }, toolcart: { n: 'Тележка с инструменти', k: 'machine' },
   // от Китай
@@ -27,11 +28,11 @@ const ITEMS = {
   // „специална стока“ — фикционална, от дилъра в Лозата. Полицията я обръща внимание!
   leaf_bag: { n: '„Билкова смес“ (уж за чай)', k: 'shady', v: 0 }, cyber_candy: { n: 'Кибер бонбони „Турбо“', k: 'shady', v: 0 }, mystery_powder: { n: 'Бяла пудра за поници', k: 'shady', v: 0 }, goat_tonic: { n: 'Козьи капки „МегаМу“', k: 'shady', v: 0 },
 };
-const GROUPS = { res: 'Ресурси', toy: 'Откраднати играчки', craft: 'Изработени играчки', farm: 'Фермерски продукти', special: 'Специални', machine: 'Машини', shady: '„Специална стока“ (рискова)' };
+const GROUPS = { res: 'Ресурси', toy: 'Откраднати играчки', craft: 'Изработени играчки', farm: 'Фермерски продукти', forest: 'Гора', special: 'Специални', machine: 'Машини', shady: '„Специална стока“ (рискова)' };
 
 // ---------- финансов дневник (бизнес симулатор) ----------
 const Ledger = {
-  TAGS: { site: 'Сайт (поръчки)', deals: 'Продажби на деца', street: 'Улица', olx: 'ОЛХ', bourse: 'Борса', cards: 'Карти', ads: 'Реклами', shop: 'Магазин', imports: 'Внос', salary: 'Заплата (Иван)', villa: 'Имение', bank: 'Банка', fine: 'Глоби/гаранции', cheat: 'Чийт', farm: 'Ферма/пазар', freelance: 'Freelance', misc: 'Друго' },
+  TAGS: { site: 'Сайт (поръчки)', deals: 'Продажби на деца', street: 'Улица', olx: 'ОЛХ', bourse: 'Борса', cards: 'Карти', ads: 'Реклами', shop: 'Магазин', imports: 'Внос', salary: 'Заплата (Иван)', villa: 'Имение', bank: 'Банка', fine: 'Глоби/гаранции', cheat: 'Чийт', farm: 'Ферма/пазар', freelance: 'Freelance', misc: 'Друго', wood: 'Дърва/гора' },
   add(n, tag) {
     const d = Save.data;
     if (!d.ledger) d.ledger = { day: Game.day, today: { earn: {}, spend: {} }, hist: [] };
@@ -48,7 +49,13 @@ const Ledger = {
   earn(n, tag) { if (!n) return 0; Save.data.money += Math.round(n); Ledger.add(n, tag || 'misc'); return Math.round(n); },
   spend(n, tag) { if (!n) return 0; Save.data.money -= Math.round(n); Ledger.add(-n, tag || 'misc'); return Math.round(n); },
   todaySum(kind) { const t = Save.data.ledger.today[kind]; let s = 0; for (const k in t) s += t[k]; return s; },
-  invValue() { let v = 0; for (const id in Save.data.inv) if (ITEMS[id]) v += (ITEMS[id].v || 0) * Save.data.inv[id]; for (const id in Save.data.wh) if (ITEMS[id]) v += (ITEMS[id].v || 0) * Save.data.wh[id]; return Math.round(v); },
+  invValue() {
+    let v = 0; const L = Save.data.logistics || {};
+    for (const src of [Save.data.inv, Save.data.wh, L.shelf || {}, L.vanCargo || {}]) for (const id in src) if (ITEMS[id]) v += (ITEMS[id].v || 0) * src[id];
+    for (const o of (L.customs || [])) if (ITEMS[o.id]) v += (ITEMS[o.id].v || 0) * o.qty;
+    v += (Save.data.forest ? Save.data.forest.cartWood || 0 : 0) * 18;
+    return Math.round(v);
+  },
   netWorth() {
     let v = Save.data.money + this.invValue();
     if (typeof Bourse !== 'undefined') v += Bourse.portfolio();
@@ -72,10 +79,67 @@ const Economy = {
   count(id) { return Save.data.inv[id] || 0; },
   add(id, n) { Save.data.inv[id] = (Save.data.inv[id] || 0) + n; if (Save.data.inv[id] <= 0) delete Save.data.inv[id]; },
   capacity() { return 3 + (Save.data.owned.cart ? 6 : 0) + (Save.data.owned.toolcart ? 4 : 0); },
-  // склад: пази всичко, не се отнема при хващане
-  store(id, n) { if (Save.data.owned.warehouse) Save.data.wh[id] = (Save.data.wh[id] || 0) + n; else this.add(id, n); },
-  total(id) { return this.count(id) + (Save.data.wh[id] || 0); },
-  take(id, n) { let left = n; const inv = Math.min(left, this.count(id)); if (inv) { this.add(id, -inv); left -= inv; } if (left) Save.data.wh[id] = Math.max(0, (Save.data.wh[id] || 0) - left); },
+  // ---- логистика: раница + рафт у дома (200) + склад + бус (99, само стока) + митница ----
+  shelfCount() { let n = 0; for (const id in Save.data.logistics.shelf) n += Save.data.logistics.shelf[id] || 0; return n; },
+  shelfFree() { return Math.max(0, (Save.data.logistics.shelfCap || 200) - this.shelfCount()); },
+  vanCargoCount() { let n = 0; for (const id in Save.data.logistics.vanCargo) n += Save.data.logistics.vanCargo[id] || 0; return n; },
+  vanFree() { return Math.max(0, 99 - this.vanCargoCount()); },
+  customsCount() { return (Save.data.logistics.customs || []).reduce((a, o) => a + (o.qty || 0), 0); },
+  _boxAdd(box, id, n) { box[id] = (box[id] || 0) + n; if (box[id] <= 0) delete box[id]; },
+  // автоматично складиране: склад (ако има) → рафт у дома → раница. Връща къде е отишло.
+  store(id, n) {
+    const out = { warehouse: 0, shelf: 0, inv: 0 }; if (!n) return out;
+    if (Save.data.owned.warehouse) { this._boxAdd(Save.data.wh, id, n); out.warehouse = n; return out; }
+    const toShelf = Math.min(n, this.shelfFree());
+    if (toShelf) { this._boxAdd(Save.data.logistics.shelf, id, toShelf); out.shelf = toShelf; }
+    if (n - toShelf) { this.add(id, n - toShelf); out.inv = n - toShelf; }
+    return out;
+  },
+  storeLabel(out) { return out.warehouse ? 'в склада' : out.shelf && out.inv ? 'на рафта у дома и в раницата' : out.shelf ? 'на рафта у дома' : 'в раницата'; },
+  // налично за сайт/Иван/мандра: раница + рафт + склад (НЕ бус/митница — те първо се разтоварват)
+  total(id) { return this.count(id) + (Save.data.logistics.shelf[id] || 0) + (Save.data.wh[id] || 0); },
+  take(id, n) {
+    let left = n;
+    const fromInv = Math.min(left, this.count(id)); if (fromInv) { this.add(id, -fromInv); left -= fromInv; }
+    if (left) { const q = Math.min(left, Save.data.logistics.shelf[id] || 0); if (q) { this._boxAdd(Save.data.logistics.shelf, id, -q); left -= q; } }
+    if (left) { const q = Math.min(left, Save.data.wh[id] || 0); if (q) { this._boxAdd(Save.data.wh, id, -q); left -= q; } }
+    return n - left;
+  },
+  // прехвърляне между кутии с капацитет; връща прехвърленото количество
+  transfer(from, to, id, qty) {
+    const boxes = { inv: Save.data.inv, shelf: Save.data.logistics.shelf, van: Save.data.logistics.vanCargo, wh: Save.data.wh };
+    const src = boxes[from], dst = boxes[to]; if (!src || !dst || from === to) return 0;
+    let n = Math.min(qty, src[id] || 0);
+    if (to === 'van') n = Math.min(n, this.vanFree());
+    if (to === 'shelf') n = Math.min(n, this.shelfFree());
+    if (n <= 0) return 0;
+    this._boxAdd(src, id, -n); this._boxAdd(dst, id, n); Save.save(); UI.hud();
+    return n;
+  },
+  vanNear(x, y, tiles) {
+    tiles = tiles || 9;
+    if (Game.driving === 'van') return dist(Game.player.x, Game.player.y, x, y) < tiles * TILE;
+    const v = Save.data.vehicles.van;
+    return !!(Save.data.owned.van && v && v.map === Game.mapId && dist(v.x, v.y, x, y) < tiles * TILE);
+  },
+  vanAtCustoms() { return Game.mapId === 'town' && this.vanNear(139 * TILE, 36 * TILE, 10); },
+  vanAtHome() {
+    if (Game.mapId === 'home') { const v = Save.data.vehicles.van; return !!(Save.data.owned.van && v && v.map === 'town' && dist(v.x, v.y, 77 * TILE, 19 * TILE) < 11 * TILE); }
+    return Game.mapId === 'town' && this.vanNear(77 * TILE, 19 * TILE, 11);
+  },
+  vanAtWarehouse() { return Game.mapId === 'town' && this.vanNear(116 * TILE, 36 * TILE, 10); },
+  loadCustoms(index, qty) {
+    const list = Save.data.logistics.customs, o = list[index]; if (!o) return 0;
+    if (!Save.data.owned.van) { SFX.play('deny'); UI.toast('За митницата ти трябва бус „Тошо Експрес“ (магазина, 1400 лв). Стоката чака тук — не се губи.'); return 0; }
+    if (!this.vanAtCustoms()) { SFX.play('deny'); UI.toast('Докарай буса до митницата (източния логистичен двор, до Районното) и паркирай до рампата.'); return 0; }
+    const n = Math.min(qty, o.qty, this.vanFree());
+    if (n <= 0) { SFX.play('deny'); UI.toast('Бусът е пълен: ' + this.vanCargoCount() + '/99. Разтовари на рафта у дома или в склада.'); return 0; }
+    o.qty -= n; this._boxAdd(Save.data.logistics.vanCargo, o.id, n);
+    if (o.qty <= 0) list.splice(index, 1);
+    SFX.play('pack'); Save.save(); UI.hud();
+    UI.toast('🚐 Натоварени в буса: ' + this.itemName(o.id) + ' ×' + n + ' (' + this.vanCargoCount() + '/99). Животни в буса не се карат — само стока!');
+    return n;
+  },
   carriedToys() { let n = 0; for (const id in Save.data.inv) if (ITEMS[id] && ITEMS[id].k === 'toy') n += Save.data.inv[id]; return n; },
   saleMult() { return (1 + Save.data.rep * 0.02) * (Save.data.owned.press ? 1.3 : 1) * (1 + Math.min(Ledger.titleLevel(), 5) * 0.02); },
   gather(kind) {
@@ -122,16 +186,22 @@ const Economy = {
   // ---------- превозни средства ----------
   enterVehicle(v) {
     const p = Game.player;
+    const names = { car: 'колата', van: 'буса', horseCart: 'каруцата' };
     if (Game.driving) {
-      Save.data.vehicles[Game.driving] = { map: Game.mapId, x: p.x, y: p.y };
-      const t = Game.driving; Game.driving = null;
-      const nx = p.x + 36; if (!isSolid(Game.map, nx, p.y)) p.x = nx;
-      SFX.play('horn'); UI.toast(t === 'car' ? 'Колата е паркирана. На две места, естествено.' : 'Бусът е паркиран. Козите вътре applaudират… ако има кози.');
+      if (Math.abs(p.speed || 0) > 45) { SFX.play('deny'); UI.toast('Първо спри! Спирачка: S / ↓ или бутонът за спирачка на телефона.'); return; }
+      Save.data.vehicles[Game.driving] = { map: Game.mapId, x: p.x, y: p.y, dir: p.dir };
+      const t = Game.driving; Game.driving = null; p.speed = 0; p.steer = 0;
+      const side = p.dir + Math.PI / 2;
+      for (const d of [38, -38, 52, -52]) { const nx = p.x + Math.cos(side) * d, ny = p.y + Math.sin(side) * d; if (!isSolid(Game.map, nx, ny)) { p.x = nx; p.y = ny; break; } }
+      SFX.play(t === 'horseCart' ? 'horse' : 'horn');
+      UI.toast(t === 'car' ? 'Колата е паркирана. На две места, естествено.' : t === 'van' ? 'Бусът е паркиран. Товар: ' + this.vanCargoCount() + '/99 стока (без животни).' : 'Конят спира и пръхти доволно. Каруцата: ' + Save.data.forest.cartWood + '/30 дърва.');
     } else {
-      Game.driving = v; SFX.play('engine');
-      UI.toast(v === 'car' ? 'В колата си! Бъди внимателен — бабите пресичат навсякъде.' : 'В буса си! Влизат до 4 животни. Кокоши — и в раницата.');
+      const parked = Save.data.vehicles[v] || {};
+      Game.driving = v; p.speed = 0; p.steer = 0; if (typeof parked.dir === 'number') p.dir = parked.dir;
+      SFX.play(v === 'horseCart' ? 'horse' : 'engine');
+      UI.toast(v === 'car' ? '🚗 В колата си! W/↑ газ · S/↓ спирачка/задна · A/D или ←/→ волан. На телефона — педали и волан долу.' : v === 'van' ? '🚐 В буса си! Само стока, капацитет 99 (сега ' + this.vanCargoCount() + '/99). W газ · S спирачка · A/D волан.' : '🐴 На каруцата си! W газ (конят тръгва) · S спирачка · A/D волан. Дърва: ' + Save.data.forest.cartWood + '/30.', 4600);
     }
-    UI.hud();
+    Save.save(); UI.hud();
   },
   // ---------- ферма ----------
   ANIMALS: {
@@ -142,60 +212,25 @@ const Economy = {
     alpaca: { n: 'Алпака', price: 650, prod: 'alpacawool', every: 180, desc: 'Плюе само на хора с лоша репутация.' },
     cow: { n: 'Крава', price: 900, prod: 'cowmilk', every: 110, desc: 'Произвежда мляко и тежки размисли.' },
   },
-  animalsInPasture() { return Save.data.farm.animals.filter(a => !a.inVan); },
+  animalsInPasture() { return Save.data.farm.animals; },
   liveAnimals() { return Game.mapId === 'town' ? Game.animals : this.animalsInPasture(); },
+  // Пазарът доставя животното директно във фермата с трактор — бусът е само за стока.
   buyAnimal(type) {
-    const T = this.ANIMALS[type], f = Save.data.farm;
+    const T = this.ANIMALS[type];
     if (Save.data.money < T.price) { SFX.play('deny'); UI.toast('Нямаш толкова пари. ' + T.n.toLowerCase() + 'то не е безплатно.'); return; }
-    // Бусът може да е паркиран наблизо — тогава животното се товари директно в него
-    const parkedVan = !Game.driving && Save.data.owned.van && Save.data.vehicles.van && Save.data.vehicles.van.map === Game.mapId && dist(Game.player.x, Game.player.y, Save.data.vehicles.van.x, Save.data.vehicles.van.y) < 8 * TILE;
-    const inVan = Game.driving === 'van' || parkedVan;
-    if (!Save.data.owned.barn && !(T.carry && !inVan)) { SFX.play('deny'); UI.toast('Къде ще го държиш? Първо купи кошара от Агро-щанда (в този град).'); return; }
-    if (Game.driving === 'car') { SFX.play('deny'); UI.toast('В колата не се карат животни. Бус — да. Кола — не. Така е.'); return; }
-    if (inVan && f.van.length >= 4) { SFX.play('deny'); UI.toast('Бусът е пълен (4 животни). Козите не се натрупват.'); return; }
-    if (!inVan && !T.carry) { SFX.play('deny'); UI.toast(T.n + ' не се носи в раница. Донеси буса тук (паркирай до пазара) или карай него.'); return; }
+    if (!Save.data.owned.barn && !T.carry) { SFX.play('deny'); UI.toast('Къде ще го държиш? Първо купи кошара от Агро-щанда (в този град). Бусът вече е само за стока — животни не вози.'); return; }
     Ledger.spend(T.price, 'farm'); SFX.play('coin');
     const a = this.makeAnimal(type);
-    if (inVan) { a.inVan = true; f.animals.push(a); f.van.push(a); UI.toast(a.name + ' е в буса. ' + choice(['Кара се добре, но гледа през прозореца.', 'Блее от удоволствие.', 'Веднага започна да изяжда въздушния свежест.', 'Записа се за седалището — занесе се.']) + ' Свали я при кошарата (E на вратата ѝ).', 4200); }
-    else { this.add('chickenbox', 1); UI.toast('Кокошката ' + a.name + ' е в кашон в раницата ти. Кудкудяку.'); }
+    if (Save.data.owned.barn) {
+      const P = MAPS.town.pasture;
+      a.x = rand(P[0] + 2, P[2] - 2) * TILE; a.y = rand(P[1] + 2, P[3] - 2) * TILE;
+      Save.data.farm.animals.push(a);
+      if (Game.mapId === 'town') { const e = new Animal(a); e.src = a; Game.animals.push(e); }
+      UI.toast('🚜 ' + T.n + ' ' + a.name + ' е доставено директно в кошарата ти. Бусът е само за стока (99 бр.), животни не се товарят в него.', 4600);
+    } else { this.add('chickenbox', 1); UI.toast('Кокошката ' + a.name + ' е в кашон в раницата ти. Кудкудяку.'); }
     Save.news('Купено животно: ' + T.n + ' ' + a.name + '.'); Save.save(); UI.hud(); return a;
   },
-  loadAnimal(a) {
-    const f = Save.data.farm; if (f.van.length >= 4) return;
-    const s = f.animals.find(x => x.id === a.id); if (s) s.inVan = true;
-    f.van.push(s); Game.animals = Game.animals.filter(x => x !== a); SFX.play('engine');
-    UI.toast(a.name + ' е качен в буса. ' + choice(['Му харесва.', 'Блее неодобрително.', 'Изяде един чифт ръкавици.']));
-  },
-  makeAnimal(type) { return { id: Date.now() + Math.random(), type, name: choice(ANIMAL_NAMES), hunger: 100, happy: 60, prodT: 0, ready: false, inVan: false }; },
-  // бусът е при фермата? (караш го или е паркиран наблизо до кошарата)
-  vanAtFarm() {
-    // котва: портата на пасището (163,38) — бусът обикновено спира на пътя под нея
-    const gx = 163 * TILE, gy = 38 * TILE;
-    if (Game.driving === 'van') return Game.mapId === 'town' && dist(Game.player.x, Game.player.y, gx, gy) < 13 * TILE;
-    const v = Save.data.vehicles.van;
-    return !!(Save.data.owned.van && v && v.map === 'town' && dist(v.x, v.y, gx, gy) < 13 * TILE);
-  },
-  // сваля всички животни от буса в пасището — ясно действие при кошарата
-  unloadVan() {
-    const f = Save.data.farm;
-    if (!f.van.length) { UI.toast('В буса няма животни за сваляне.'); return 0; }
-    if (!Save.data.owned.barn) { SFX.play('deny'); UI.toast('Първо купи кошара от Агро-щанда (другия град) — иначе животните ще избягат.'); return 0; }
-    if (!this.vanAtFarm()) { SFX.play('deny'); UI.toast('Докарай буса до кошарата, за да свалиш животните.'); return 0; }
-    const P = MAPS.town.pasture, names = [];
-    for (const a of f.van) {
-      a.inVan = false;
-      a.x = rand(P[0] + 2, P[2] - 2) * TILE; a.y = rand(P[1] + 2, P[3] - 2) * TILE;
-      if (!f.animals.some(x => x.id === a.id)) f.animals.push(a);
-      if (Game.mapId === 'town' && !Game.animals.some(e => e.id === a.id)) { const e = new Animal(a); e.src = a; Game.animals.push(e); }
-      names.push(a.name);
-    }
-    const n = f.van.length; f.van = [];
-    SFX.play('moo');
-    UI.toast('⬇ Свалени от буса в кошарата: ' + names.join(', ') + ' (' + n + '). ' + (n > 1 ? 'Запознаха се. Вече заговарват against you.' : 'Оглежда се доволно.'), 4200);
-    Save.news('Свалени от буса: ' + names.join(', ') + '.');
-    Save.save(); UI.hud();
-    return n;
-  },
+  makeAnimal(type) { return { id: Date.now() + Math.random(), type, name: choice(ANIMAL_NAMES), hunger: 100, happy: 60, prodT: 0, ready: false }; },
   // покупка директно във фермата от търговеца бай Мишо — по-скъпо, но без път до другия град
   FARM_TRADER_MULT: 1.6,
   farmTraderPrice(type) { return Math.round(this.ANIMALS[type].price * this.FARM_TRADER_MULT); },
@@ -214,11 +249,8 @@ const Economy = {
     return true;
   },
   barnAction() {
-    const f = Save.data.farm;
-    // най-ясното действие първо: има животни в буса и бусът е тук → сваляне
-    if (f.van.length && this.vanAtFarm()) { this.unloadVan(); UI.farm(); return; }
     const boxes = this.count('chickenbox');
-    if (boxes && Save.data.owned.barn) { const P = MAPS.town.pasture; for (let i = 0; i < boxes; i++) { const a = { id: Date.now() + i, type: 'chicken', name: choice(ANIMAL_NAMES), hunger: 100, happy: 60, prodT: 0, ready: false, inVan: false, x: rand(P[0] + 2, P[2] - 2) * TILE, y: rand(P[1] + 2, P[3] - 2) * TILE }; Save.data.farm.animals.push(a); const e = new Animal(a); e.src = a; Game.animals.push(e); } this.add('chickenbox', -boxes); SFX.play('moo'); UI.toast(boxes + ' кокошки излетяха от кашоните. Свободата е прекрасна.'); }
+    if (boxes && Save.data.owned.barn) { const P = MAPS.town.pasture; for (let i = 0; i < boxes; i++) { const a = { id: Date.now() + i, type: 'chicken', name: choice(ANIMAL_NAMES), hunger: 100, happy: 60, prodT: 0, ready: false, x: rand(P[0] + 2, P[2] - 2) * TILE, y: rand(P[1] + 2, P[3] - 2) * TILE }; Save.data.farm.animals.push(a); const e = new Animal(a); e.src = a; Game.animals.push(e); } this.add('chickenbox', -boxes); SFX.play('moo'); UI.toast(boxes + ' кокошки излетяха от кашоните. Свободата е прекрасна.'); }
     UI.farm();
   },
   feed() {
@@ -231,10 +263,43 @@ const Economy = {
     SFX.play('moo'); UI.toast('Всички са нахранени (−' + need + ' сено). ' + choice(['Козите са доволни. Засега.', 'Прасето благодари с дълбоко „грю“.', 'Кокошките кудкудякаха три пъти. Това е комплимент.']));
   },
   collectAnimal(a, auto) {
-    const T = this.ANIMALS[a.type]; a.ready = false; this.add(T.prod, 1); Save.data.farm.collected++; Quest.progress('farm2');
-    if (!auto) SFX.play('coin');
-    UI.toast((auto ? 'Машината за доене събра: ' : 'Взе: ') + ITEMS[T.prod].n + ' от ' + a.name + '. ' + choice(['Ммм.', 'Пресни!', 'Пахне на ферма.']), auto ? 1800 : 2500);
+    const T = this.ANIMALS[a.type]; a.ready = false; Save.data.farm.collected++; Quest.progress('farm2');
+    const src = Save.data.farm.animals.find(x => x.id === a.id); if (src) src.ready = false;
+    if (auto === 'ivan') {
+      const out = this.store(T.prod, 1), val = ITEMS[T.prod].v || 0;
+      const st = Save.data.ivanFarm; st.n++; st.sum += val; st.items[T.prod] = (st.items[T.prod] || 0) + 1;
+      return out;
+    }
+    if (auto) { const out = this.store(T.prod, 1); UI.toast('Машината за доене събра: ' + ITEMS[T.prod].n + ' от ' + a.name + ' (' + this.storeLabel(out) + ').', 1800); }
+    else { this.add(T.prod, 1); SFX.play('coin'); UI.toast('Взе: ' + ITEMS[T.prod].n + ' от ' + a.name + '. ' + choice(['Ммм.', 'Пресни!', 'Пахне на ферма.'])); }
     UI.hud(); Save.save();
+  },
+  // Иван събира продукцията сам през деня (когато е платен) и я складира на рафт/склад.
+  ivanCollectReady(limit) {
+    if (!Site.ivanActive()) return 0;
+    let done = 0;
+    for (const a of Save.data.farm.animals) {
+      if (done >= (limit || 3)) break;
+      if (!a.ready) continue;
+      const live = Game.animals.find(e => e.id === a.id);
+      this.collectAnimal(live || a, 'ivan'); done++;
+    }
+    if (done) {
+      Save.save(); UI.hud();
+      if (Game.time - (this._ivanFarmToastT || -99) > 45) {
+        this._ivanFarmToastT = Game.time;
+        const st = Save.data.ivanFarm;
+        UI.toast('🧑‍💼 Иван събра от животните: днес ' + st.n + ' продукта (~' + st.sum + ' лв) → ' + (Save.data.owned.warehouse ? 'склада' : 'рафта у дома') + '.', 3400);
+      }
+    }
+    return done;
+  },
+  ivanTick(dt) {
+    if (!Site.ivanActive()) return;
+    this._ivanFarmT = (this._ivanFarmT || 0) + dt;
+    if (this._ivanFarmT < 6) return;
+    this._ivanFarmT = 0;
+    this.ivanCollectReady(3);
   },
   petAnimal(a) {
     if (a.petT > 0) { UI.toast(choice([a.name + ' те поглежда с презрение.', a.name + ' вече е погален. Достатъчно за днес.', 'Остави козата на мира. Тя мисли.'])); return; }
@@ -268,9 +333,85 @@ const Economy = {
     Save.news('Нов ден. Козите са (надяваме се) все още тук.');
   },
   migrate() {
-    if (!Save._legacyCards) return;
-    for (const r of ['C', 'R', 'S', 'U']) for (let i = 0; i < (Save._legacyCards[r] || 0); i++) { const set = choice(Object.keys(CARD_SETS)); Save.data.cards.push({ id: Save.data.cardSeq++, set, name: choice(CARD_SETS[set][r]), r, holo: Math.random() < 0.1, grade: 0, fake: false, water: false }); }
-    Save._legacyCards = null;
+    const d = Save.data, f = d.farm;
+    // СТАР СЕЙФ: животни в буса → директно в пасището (бусът вече е само за стока)
+    const stranded = [];
+    const seen = new Set();
+    for (const a of (f.van || [])) if (a && a.type && !seen.has(a.id)) { seen.add(a.id); stranded.push(a); }
+    for (const a of f.animals) if (a && a.inVan && !seen.has(a.id)) { seen.add(a.id); stranded.push(a); }
+    if (stranded.length) {
+      const P = MAPS.town.pasture;
+      for (const a of stranded) {
+        a.inVan = false;
+        if (typeof a.x !== 'number') { a.x = rand(P[0] + 2, P[2] - 2) * TILE; a.y = rand(P[1] + 2, P[3] - 2) * TILE; }
+        if (!f.animals.some(x => x.id === a.id)) f.animals.push(a);
+      }
+      Save.news('Животните от стария бус (' + stranded.map(a => a.name).join(', ') + ') са преместени в кошарата. Бусът вече вози само стока.');
+    }
+    f.van = [];
+    for (const a of f.animals) delete a.inVan;
+    if (!d.logistics) d.logistics = { shelf: {}, shelfCap: 200, vanCargo: {}, vanCap: 99, customs: [] };
+    if (!d.ivanFarm) d.ivanFarm = { n: 0, sum: 0, items: {} };
+    if (!d.forest) d.forest = { trees: {}, cartWood: 0, cartCap: 30, chopped: 0, sold: 0, earned: 0 };
+    if (Save._legacyCards) {
+      for (const r of ['C', 'R', 'S', 'U']) for (let i = 0; i < (Save._legacyCards[r] || 0); i++) { const set = choice(Object.keys(CARD_SETS)); Save.data.cards.push({ id: Save.data.cardSeq++, set, name: choice(CARD_SETS[set][r]), r, holo: Math.random() < 0.1, grade: 0, fake: false, water: false }); }
+      Save._legacyCards = null;
+    }
+  },
+  // ---------- гора: резачка, кон с каруца, дърва ----------
+  WOOD_PRICE: 18, CHAINSAW_PRICE: 450, HORSE_CART_PRICE: 850,
+  cartNear(x, y, tiles) {
+    tiles = tiles || 7;
+    if (Game.driving === 'horseCart') return dist(Game.player.x, Game.player.y, x, y) < tiles * TILE;
+    const v = Save.data.vehicles.horseCart;
+    return !!(Save.data.owned.horseCart && v && v.map === Game.mapId && dist(v.x, v.y, x, y) < tiles * TILE);
+  },
+  chopTree(tx, ty) {
+    const m = Game.map; if (!m || m.id !== 'forest' || m.grid[ty][tx] !== 'T') return false;
+    if (!Save.data.owned.chainsaw) { SFX.play('deny'); UI.toast('Трябва ти резачка (моторен трион) — 450 лв при дърваря бай Кольо на поляната или в магазина.'); return false; }
+    const logs = randi(3, 5), F = Save.data.forest;
+    const cx = tx * TILE + 16, cy = ty * TILE + 16;
+    const toCart = this.cartNear(cx, cy, 8) ? Math.min(logs, F.cartCap - F.cartWood) : 0;
+    const carryRoom = Math.max(0, 5 - this.count('wood'));
+    const toBag = Math.min(logs - toCart, carryRoom);
+    if (!toCart && !toBag) {
+      SFX.play('deny');
+      UI.toast(F.cartWood >= F.cartCap ? 'Каруцата е пълна (' + F.cartWood + '/30 дърва). Продай ги при бай Кольо.' : 'Няма къде да сложиш дървата: докарай коня с каруцата наблизо (носи 30) или освободи раницата (носиш до 5 трупи).', 4200);
+      return false;
+    }
+    m.grid[ty][tx] = 'o'; // пън
+    F.trees[tx + ',' + ty] = Save.data.playtime + 300; // ново дърво след ~5 мин игра
+    F.cartWood += toCart; if (toBag) this.add('wood', toBag); F.chopped++;
+    Render.invalidate(m);
+    Game.burst(cx, cy, '#8a5a33', 14); Game.burst(cx, cy - 10, '#3f9a3a', 10);
+    SFX.play('treefall'); Game.shake = Math.max(Game.shake, 3);
+    UI.toast('🪵 Отрязано дърво: +' + (toCart + toBag) + ' трупи' + (toCart ? ' в каруцата (' + F.cartWood + '/30)' : '') + (toBag ? ' в раницата (' + this.count('wood') + '/5)' : '') + '. Продават се по ' + this.WOOD_PRICE + ' лв при бай Кольо.', 4200);
+    Save.save(); UI.hud();
+    return true;
+  },
+  sellWood() {
+    const F = Save.data.forest, inBag = this.count('wood'), total = F.cartWood + inBag;
+    if (!total) { SFX.play('deny'); UI.toast('Нямаш дърва за продаване. Режи в гората с резачка и товари каруцата.'); return 0; }
+    const sum = total * this.WOOD_PRICE;
+    F.cartWood = 0; if (inBag) this.add('wood', -inBag);
+    F.sold += total; F.earned += sum;
+    Ledger.earn(sum, 'wood'); SFX.play('coin');
+    UI.toast('🪵 Продадени ' + total + ' трупи × ' + this.WOOD_PRICE + ' лв = +' + sum + ' лв. Бай Кольо: „Добра работа, момче!“', 4200);
+    Save.news('Продадени дърва: ' + total + ' трупи за ' + sum + ' лв.');
+    Save.save(); UI.hud();
+    return sum;
+  },
+  buyForestGear(id) {
+    const price = id === 'chainsaw' ? this.CHAINSAW_PRICE : this.HORSE_CART_PRICE;
+    if (Save.data.owned[id]) return false;
+    if (Save.data.money < price) { SFX.play('deny'); UI.toast('Нямаш ' + price + ' лв.'); return false; }
+    Ledger.spend(price, 'wood'); Save.data.owned[id] = true; SFX.play('coin');
+    if (id === 'horseCart') {
+      Save.data.vehicles.horseCart = { map: 'forest', x: 36 * TILE + 16, y: 41 * TILE + 16, dir: -Math.PI / 2 };
+      UI.toast('🐴 Конят с каруцата те чака на поляната в гората (до обора). Качи се с E — кара се с газ/спирачка/волан като кола, носи 30 трупи.', 5200);
+    } else UI.toast('🪚 Резачката е твоя! В гората застани до дърво и натисни E — реже за ~3 секунди.', 4600);
+    Save.save(); UI.hud();
+    return true;
   }
 };
 
@@ -446,7 +587,7 @@ const Site = {
   },
   pack(o, quiet) {
     if (o.status !== 'new' || Economy.total(o.item) < 1) return false;
-    Economy.take(o.item, 1); // взима от раницата или от склада
+    Economy.take(o.item, 1); // взима от раницата, рафта у дома или склада
     o.status = 'packed';
     if (!quiet) Save.save();
     return true;
@@ -492,10 +633,12 @@ const SHOP_GOODS = [
   { id: 'phone', name: 'Телефон „ТошоPhone 4“', price: 150, desc: 'Телеграм, Месинджър, ОЛХ и борса в джоба ти.' },
   { id: 'computer', name: 'Компютър „Костенурка 95“', price: 350, desc: 'Вкъщи. Правиш си сайт и продаваш онлайн.' },
   { id: 'car', name: 'Кола „Врубон“', price: 900, desc: 'Бърза, червена, два места. Не побира кози.' },
-  { id: 'van', name: 'Бус „Тошо Експрес“', price: 1400, desc: '4 животни + багаж. Бавен, но горд.' },
+  { id: 'van', name: 'Бус „Тошо Експрес“', price: 1400, desc: 'Само стока, капацитет 99 бр. Вносът без склад се взима с него от митницата. Животни НЕ вози.' },
+  { id: 'chainsaw', name: 'Резачка (моторен трион)', price: 450, desc: 'Реже дърва в гората (на юг по булеварда). Трупа = 18 лв при дърваря.' },
+  { id: 'horseCart', name: 'Кон с каруца', price: 850, desc: 'Чака те на поляната в гората. Носи 30 трупи, кара се с газ/спирачка/волан.' },
   { id: 'warehouse', name: 'Склад (сградата до магазина)', price: 800, desc: 'Пази играчки и стока. Учителките не влизат там.' },
   { id: 'bot', name: 'Бот „Пакетиране 3000“', price: 800, desc: 'Компютърна услуга: опакова поръчките от сайта вместо теб.' },
-  { id: 'manager', name: 'Помощникът Иван (наем)', price: 1500, desc: 'Наем: 40 лв/ден. Храни и дои животните, изпраща поръчки автоматично.' },
+  { id: 'manager', name: 'Помощникът Иван (наем)', price: 1500, desc: 'Наем: 40 лв/ден. Събира сам продукцията от животните (рафт/склад), храни ги и изпраща поръчки автоматично.' },
   { id: 'dropship', name: 'Дропшипинг договор', price: 400, desc: 'Доставчика праща директно на клиента — китайските стоки се изпращат сами.' },
 ];
 
