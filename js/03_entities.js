@@ -9,18 +9,20 @@ const BUYER_NAMES = ['Сивият Васко', 'Бай Две-Бира', 'Ки�
 const SHIRTS = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a8e6cf', '#ff8b94', '#95e1d3', '#f38181', '#aa96da', '#fcbad3', '#d4a5a5'];
 const ANIMAL_NAMES = ['Зорница', 'Пешо', 'Кира', 'Гошо', 'Мими', 'Чоча', 'Борис', 'Пухльо', 'Кекса', 'Лакти', 'Тошо Jr.', 'Буба', 'Крум', 'Пипи', 'Жоро', 'Нака', 'Бинка', 'Карамел', 'Дъга', 'Мъндо'];
 const YARD_TOYS = ['ball', 'car', 'dino', 'plush', 'blocks', 'duck', 'hoop', 'bucket', 'robot', 'puzzle'];
-const VEHICLE_SPEED = { car: 340, van: 285, horseCart: 155 };
+const VEHICLE_SPEED = { car: 340, van: 285, horseCart: 155, scooter: 260, motor: 385 };
 const VEHICLE_SPEC = {
   car: { max: 340, accel: 270, brake: 430, reverse: 125, turn: 2.35, label: 'колата', kmhMax: 140 },
   van: { max: 285, accel: 195, brake: 350, reverse: 105, turn: 1.95, label: 'буса', kmhMax: 120 },
   horseCart: { max: 155, accel: 95, brake: 190, reverse: 55, turn: 1.55, label: 'каруцата', kmhMax: 60 },
+  scooter: { max: 260, accel: 235, brake: 380, reverse: 70, turn: 2.95, label: 'скутера', kmhMax: 100 },
+  motor: { max: 385, accel: 345, brake: 470, reverse: 80, turn: 3.05, label: 'мотора', kmhMax: 140 },
 };
 const KMH_FACTOR = 0.32; // px/s -> км/ч за километража (кола ~109, бус ~91, каруца ~50)
 const TRAFFIC_COLORS = ['#3b82f6', '#22c55e', '#eab308', '#ec4899', '#f97316', '#e2e8f0', '#ef4444', '#8b5cf6', '#14b8a6', '#f8fafc', '#334155', '#0ea5e9', '#84cc16', '#f43f5e', '#a16207', '#475569', '#ffffff', '#111827', '#0f766e', '#b91c1c', '#1d4ed8', '#65a30d', '#c026d3', '#78716c'];
 // тегловен списък: обикновените са чести, линейка/пожарна — рядко
-const TRAFFIC_TYPES = ['car', 'car', 'car', 'hatch', 'hatch', 'taxi', 'sport', 'suv', 'suv', 'jeep', 'pickup', 'estate', 'cabrio', 'retro', 'ev', 'ev', 'scooter', 'scooter', 'van', 'minibus', 'bus', 'truck', 'limousine', 'policecar', 'ambulance', 'firetruck'];
+const TRAFFIC_TYPES = ['car', 'car', 'car', 'hatch', 'hatch', 'taxi', 'sport', 'suv', 'suv', 'jeep', 'pickup', 'estate', 'cabrio', 'retro', 'ev', 'ev', 'scooter', 'scooter', 'motorcycle', 'motorcycle', 'moped', 'van', 'minibus', 'bus', 'truck', 'limousine', 'policecar', 'ambulance', 'firetruck'];
 const WALKER_NAMES = ['Баба Пена', 'Дядо Кольо', 'Леля Мария', 'Чичо Гошо', 'Кака Вики', 'Бате Сашо', 'Леля Руска', 'Дядо Стойчо', 'Кака Ели', 'Чичо Мишо', 'Баба Донка', 'Бате Иво'];
-const WALKER_LINES = ['Хубав ден за разходка, а?', 'Чу ли? В града пак има събитие!', 'Играчките на Тошо са навсякъде вече.', 'Внимавай на кръстовището — светофарът работи!', 'Мирише на баница от бистрото…', 'Козите във фермата пак са избягали ли?', 'Днес трафикът е като в столицата!', 'Купих си мече от сайта — детето е щастливо!', 'Конят с каруцата мина преди малко. Красота!', 'Ако видиш златни зъбни колела из града — събирай ги!'];
+const WALKER_LINES = ['Хубав ден за разходка, а?', 'Чу ли? В града пак има събитие!', 'Играчките на Тошо са навсякъде вече.', 'Внимавай на кръстовището — светофарът работи!', 'Мирише на баница от бистрото…', 'Козите във фермата пак са избягали ли?', 'Днес трафикът е като в столицата!', 'Купих си мече от сайта — детето е щастливо!', 'Конят с каруцата мина преди малко. Красота!', 'Видя ли моторите по булеварда? Бръмчат като оси!', 'Бай Мишо вече купува животни, чу ли?', 'Ако видиш златни зъбни колела из града — събирай ги!'];
 
 const Game = {
   state: 'menu', mapId: 'town', map: null, player: null, npcs: [], animals: [], toys: [], cooldowns: {},
@@ -47,7 +49,7 @@ const Game = {
     this.enterMap(mapId, px, py);
     this.state = 'play'; UI.hud();
   },
-  syncAnimals() { for (const e of this.animals) if (e.src) Object.assign(e.src, { hunger: e.hunger, happy: e.happy, prodT: e.prodT, ready: e.ready, x: e.x, y: e.y, starve: e.starve }); },
+  syncAnimals() { for (const e of this.animals) if (e.src) Object.assign(e.src, { hunger: e.hunger, happy: e.happy, prodT: e.prodT, ready: e.ready, x: e.x, y: e.y, starve: e.starve, ageDays: e.ageDays, adult: e.adult }); },
   enterMap(id, px, py) {
     if (!MAPS[id]) id = 'town';
     this.syncAnimals(); this.mapId = id; this.map = MAPS[id]; this.edgeLock = 1; // секунда без преходи след пристигане
@@ -61,6 +63,7 @@ const Game = {
         else if (MAPS.forest.grid[ty] && MAPS.forest.grid[ty][tx] === 'T') MAPS.forest.grid[ty][tx] = 'o';
       }
       if (typeof V52 !== 'undefined') V52.hint('map_forest', '🌲 Гората: бай Кольо е на поляната. Резачка + каруца → трупи по 18 лв.');
+      if (!Save.data.owned.chainsaw || !Save.data.owned.horseCart) setTimeout(() => { if (Game.mapId === 'forest') UI.toast('🌲 Бай Кольо е на поляната на север (следвай пътя): резачка 450 лв + кон с каруца 850 лв. После E до дърво → трупи в каруцата → продай при него по 18 лв.', 5600, null, { priority: 1, group: 'forest-guide' }); }, 600);
     }
     if (id === 'home') {
       const want = Save.data.owned.computer ? 'c' : '.';
@@ -83,7 +86,9 @@ const Game = {
     if (def.woodtrader) this.npcs.push(new NPC('woodtrader', def.woodtrader.x * TILE + 16, def.woodtrader.y * TILE + 16, def.woodtrader.name));
     // Иван е видим в света, когато е нает — върти се край кошарата/къщата
     if (id === 'town' && Save.data.owned.manager) {
-      const ivan = new NPC('ivan', 158 * TILE + 16, 40 * TILE + 16, 'Помощникът Иван', [[158, 40], [166, 40], [166, 46], [150, 46], [150, 40]]);
+      // Иван е ПРИ животните: влиза през портата и обикаля всяко едно (виж NPC.update)
+      const ivan = new NPC('ivan', 163 * TILE + 16, 38 * TILE + 16, 'Помощникът Иван', [[163, 38], [163, 34], [156, 28], [170, 28], [163, 34]]);
+      ivan.taskIdx = 0; ivan.taskT = 0; ivan.bub = '🧑‍🌾';
       this.npcs.push(ivan);
     }
     (def.buyers || []).forEach(k => { for (let i = 0; i < k.count; i++) this.npcs.push(new NPC('buyer', rand(k.area[0], k.area[2]) * TILE, rand(k.area[1], k.area[3]) * TILE, choice(BUYER_NAMES), null, k.area)); });
@@ -123,7 +128,7 @@ const Game = {
   },
   removeMeetingNpc(id) { const n = this.meetNpcs[id]; if (n) { this.npcs = this.npcs.filter(x => x !== n); delete this.meetNpcs[id]; } },
   // паркирани превозни средства на текущата карта
-  vehiclesHere() { const out = []; for (const t of ['car', 'van', 'horseCart']) { const v = Save.data.vehicles[t]; if (Save.data.owned[t] && v && v.map === this.mapId && this.driving !== t) out.push({ type: 'vehicle', v: t, x: v.x, y: v.y, dir: v.dir || 0, label: (t === 'car' ? 'Качи се в колата' : t === 'van' ? 'Качи се в буса (товар ' + Economy.vanCargoCount() + '/99)' : 'Качи се на каруцата (дърва ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + ')') }); } return out; }
+  vehiclesHere() { const out = []; for (const t of ['car', 'van', 'horseCart', 'scooter', 'motor']) { const v = Save.data.vehicles[t]; if (Save.data.owned[t] && v && v.map === this.mapId && this.driving !== t) out.push({ type: 'vehicle', v: t, x: v.x, y: v.y, dir: v.dir || 0, label: (t === 'car' ? 'Качи се в колата' : t === 'van' ? 'Качи се в буса (товар ' + Economy.vanCargoCount() + '/99)' : t === 'scooter' ? '🛵 Качи се на скутера (↑ газ · ↓ спирачка · ←/→)' : t === 'motor' ? '🏍 Качи се на мотора (↑ газ · ↓ спирачка · ←/→)' : '🐴 Качи се на каруцата (дърва ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + ')') }); } return out; }
 };
 
 function isSolid(map, px, py) { const tx = Math.floor(px / TILE), ty = Math.floor(py / TILE); if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return true; return SOLID.includes(map.grid[ty][tx]); }
@@ -150,7 +155,7 @@ class Player {
     const hungerMult = h < 15 ? 0.68 : h < 30 ? 0.82 : h < 50 ? 0.93 : 1;
     return ((this.bike && Game.map.outdoor) ? 235 : 140) * hungerMult;
   }
-  get radius() { return Game.driving ? 14 : this.r; }
+  get radius() { return Game.driving ? ((Game.driving === 'scooter' || Game.driving === 'motor') ? 11 : 14) : this.r; }
   update(dt) {
     this.petCd = Math.max(0, this.petCd - dt);
     if (Game.driving) { this.updateDriving(dt); this.edgeCheck(); return; }
@@ -191,7 +196,7 @@ class Player {
     this.steer += clamp(inp.steer - this.steer, -dt * 7, dt * 7);
     if (inp.hand > 0) {
       // ръчна спирачка (Space / бутон 🅿): силно спиране; при кола/бус позволява по-остър завой (дрифт)
-      const dec = (Game.driving === 'horseCart' ? 320 : 560) * dt;
+      const dec = (Game.driving === 'horseCart' ? 320 : (Game.driving === 'scooter' || Game.driving === 'motor') ? 620 : 560) * dt;
       this.speed -= Math.sign(this.speed) * Math.min(Math.abs(this.speed), dec);
       if (Math.abs(this.speed) > 120 && Math.random() < 0.25) Game.puff(this.x - Math.cos(this.dir) * 18, this.y - Math.sin(this.dir) * 18, 'rgba(70,70,70,0.65)');
     } else {
@@ -202,7 +207,7 @@ class Player {
       }
     }
     // съпротивление / инерция
-    const drag = Game.driving === 'horseCart' ? 55 : 38;
+    const drag = Game.driving === 'horseCart' ? 55 : (Game.driving === 'scooter' || Game.driving === 'motor') ? 26 : 38;
     if (!inp.gas && !inp.brake && !inp.hand) this.speed -= Math.sign(this.speed) * Math.min(Math.abs(this.speed), drag * dt);
     this.speed -= this.speed * 0.12 * dt;
     this.speed = clamp(this.speed, -spec.reverse, spec.max);
@@ -231,7 +236,7 @@ class Player {
       }
     }
     this.bob += dt * (2 + speedRatio * 8);
-    if (Game.driving !== 'horseCart' && inp.gas && Math.random() < 0.35) Game.puff(this.x - Math.cos(this.dir) * 24, this.y - Math.sin(this.dir) * 24, 'rgba(120,120,120,0.7)');
+    if (Game.driving !== 'horseCart' && inp.gas && Math.random() < 0.35) Game.puff(this.x - Math.cos(this.dir) * ((Game.driving === 'scooter' || Game.driving === 'motor') ? 18 : 24), this.y - Math.sin(this.dir) * ((Game.driving === 'scooter' || Game.driving === 'motor') ? 18 : 24), 'rgba(120,120,120,0.7)');
     if (Math.abs(this.steer) > 0.65 && speedRatio > 0.55 && Math.random() < 0.3) Game.puff(this.x - Math.cos(this.dir) * 16, this.y - Math.sin(this.dir) * 16, 'rgba(60,60,60,0.55)');
     if (Game.driving === 'horseCart' && this.moving) {
       if (Math.random() < 0.12) Game.puff(this.x - Math.cos(this.dir) * 30, this.y - Math.sin(this.dir) * 30, 'rgba(180,150,110,0.6)');
@@ -264,10 +269,28 @@ class NPC {
     if (this.kind === 'teacher') return this.updateTeacher(dt);
     if (this.kind === 'police') return Police.updateOfficer(this, dt);
     if (this.kind === 'ivan') {
-      const w = this.wp[this.wpIndex], dx = w[0] * TILE + 16 - this.x, dy = w[1] * TILE + 16 - this.y, d = Math.hypot(dx, dy);
-      this.state = 'walk';
-      if (d < 6) { this.wpIndex = (this.wpIndex + 1) % this.wp.length; this.state = 'idle'; }
-      else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 62 * dt, dy / d * 62 * dt, 10); }
+      // Иван обикаля ВСИЧКИ животни в кошарата: първо готовите/гладните, после поред.
+      // Без заплата чака на портата и не обслужва никого (предупреждението е в отчета).
+      const gate = { x: 163.5 * TILE, y: 37.5 * TILE };
+      let tx = gate.x, ty = gate.y;
+      if (!Site.ivanActive()) { this.bub = '💤'; }
+      else {
+        const animals = Game.animals.filter(a => !(a.x > 151 * TILE && a.x < 165 * TILE && a.y > 15 * TILE && a.y < 25 * TILE)); // не в сградата на кошарата
+        this.taskT = (this.taskT || 0) - dt;
+        let target = animals.find(a => a.ready && Economy.isAdult(a)) || animals.find(a => a.hunger < 45);
+        if (!target && animals.length) {
+          if (this.taskT <= 0) { this.taskIdx = ((this.taskIdx || 0) + 1) % animals.length; this.taskT = 4; }
+          target = animals[(this.taskIdx || 0) % animals.length];
+        }
+        if (target) {
+          tx = target.x; ty = target.y;
+          this.bub = target.ready ? '🥛' : target.hunger < 45 ? '🌾' : (Save.data.farm.clean < 55 ? '🧹' : '🐐');
+          if (this.y > 37.2 * TILE && ty < 36 * TILE) { tx = gate.x; ty = gate.y - TILE; } // първо през портата
+        } else this.bub = Save.data.farm.clean < 55 ? '🧹' : '🧑‍🌾';
+      }
+      const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy);
+      this.state = d > 10 ? 'walk' : 'idle';
+      if (d > 10) { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 82 * dt, dy / d * 82 * dt, 10); }
       return;
     }
     if (this.kind === 'pet') return this.updatePet(dt);
@@ -332,11 +355,18 @@ class Animal {
     const T = Economy.ANIMALS[this.type]; this.bob += dt * (T.bob || 5);
     if (this.hunger > 0) this.hunger = Math.max(0, this.hunger - dt / 8);
     if (this.hunger <= 0) { this.starve = (this.starve || 0) + dt; if (this.starve > 120) { Economy.animalEscapes(this); return; } } else this.starve = 0;
-    if (this.hunger >= 25 && !this.ready) { this.prodT += dt * (this.happy > 80 ? 1.3 : 1) * (Save.data.owned.bigfence ? 1.2 : 1); if (this.prodT >= T.every) { this.prodT = 0; this.ready = true; if (T.auto || (Save.data.owned.milker && (this.type === 'goat' || this.type === 'cow'))) Economy.collectAnimal(this, true); } }
+    const adult = Economy.isAdult(this);
+    if (!adult) { this.ready = false; this.prodT = 0; } // малките растат, не дават продукция
+    else if (this.hunger >= 25 && !this.ready) {
+      const clean = Save.data.farm.clean === undefined ? 80 : Save.data.farm.clean;
+      const cleanMult = clean < 30 ? 0.7 : clean > 80 ? 1.1 : 1;
+      this.prodT += dt * (this.happy > 80 ? 1.3 : 1) * (Save.data.owned.bigfence ? 1.2 : 1) * cleanMult;
+      if (this.prodT >= T.every) { this.prodT = 0; this.ready = true; if (T.auto || (Save.data.owned.milker && (this.type === 'goat' || this.type === 'cow'))) Economy.collectAnimal(this, true); }
+    }
     this.petT = Math.max(0, this.petT - dt);
     // разходка из пасището
     const P = Game.map.pasture || [0, 0, 1, 1];
-    if (this.state === 'walk') { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 5) { this.state = 'idle'; this.idle = rand(2, 6); } else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 22 * dt, dy / d * 22 * dt, 9); } }
+    if (this.state === 'walk') { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 5) { this.state = 'idle'; this.idle = rand(2, 6); } else { this.dir = Math.atan2(dy, dx); const sp = Economy.isAdult(this) ? 22 : 30; moveWithCollision(this, dx / d * sp * dt, dy / d * sp * dt, 9); } }
     else { this.idle -= dt; if (this.idle <= 0) { this.state = 'walk'; this.target = { x: rand(P[0] + 1, P[2] - 1) * TILE, y: rand(P[1] + 1, P[3] - 1) * TILE }; } }
   }
 }
@@ -355,13 +385,13 @@ const Traffic = {
     const lowQ = Save.data.settings && Save.data.settings.quality === 'low';
     const add = (axis, lane, dir, pos) => {
       const type = choice(TRAFFIC_TYPES);
-      const fast = type === 'sport' || type === 'ambulance' || type === 'firetruck';
-      const slow = type === 'truck' || type === 'bus' || type === 'minibus' || type === 'scooter';
+      const fast = type === 'sport' || type === 'ambulance' || type === 'firetruck' || type === 'motorcycle';
+      const slow = type === 'truck' || type === 'bus' || type === 'minibus' || type === 'scooter' || type === 'moped';
       G.traffic.push({
         axis, lane, dir, type,
         color: type === 'ambulance' ? '#f8fafc' : type === 'firetruck' ? '#dc2626' : type === 'policecar' ? '#f8fafc' : type === 'taxi' ? '#facc15' : choice(TRAFFIC_COLORS),
         x: axis === 'x' ? pos : lane, y: axis === 'x' ? lane : pos,
-        speed: rand(95, 175), cruise: fast ? rand(185, 235) : slow ? rand(95, 140) : rand(125, 205),
+        speed: rand(95, 175), cruise: type === 'motorcycle' ? rand(195, 250) : fast ? rand(185, 235) : slow ? rand(95, 145) : rand(125, 205),
         honkT: rand(4, 20), brake: false, blink: 0, turnPlan: 0, turnCd: rand(2, 8), wheel: rand(6), weave: rand(6.28),
       });
     };
@@ -422,18 +452,20 @@ const Traffic = {
       c.wheel += c.speed * dt / 9;
       if (c.axis === 'x') {
         c.x += c.dir * c.speed * dt;
-        if (c.type === 'scooter') c.y = c.lane + Math.sin(G.time * 1.7 + c.weave) * 5; // скутерът лавира леко
+        if (c.type === 'scooter' || c.type === 'moped') c.y = c.lane + Math.sin(G.time * 1.7 + c.weave) * 5; // скутерът лавира леко
+        if (c.type === 'motorcycle') c.y = c.lane + Math.sin(G.time * 1.15 + c.weave) * 8; // моторът лавира между колите
         if (c.x > m.w * TILE + 4 * TILE) { c.x = -3 * TILE; c.turnPlan = 0; }
         if (c.x < -4 * TILE) { c.x = m.w * TILE + 3 * TILE; c.turnPlan = 0; }
       } else {
         c.y += c.dir * c.speed * dt;
-        if (c.type === 'scooter') c.x = c.lane + Math.sin(G.time * 1.7 + c.weave) * 5;
+        if (c.type === 'scooter' || c.type === 'moped') c.x = c.lane + Math.sin(G.time * 1.7 + c.weave) * 5;
+        if (c.type === 'motorcycle') c.x = c.lane + Math.sin(G.time * 1.15 + c.weave) * 8;
         if (c.y > m.h * TILE + 4 * TILE) { c.y = -3 * TILE; c.turnPlan = 0; }
         if (c.y < -4 * TILE) { c.y = m.h * TILE + 3 * TILE; c.turnPlan = 0; }
       }
       c.honkT -= dt;
       if (p && c.honkT <= 0 && dist(p.x, p.y, c.x, c.y) < 3.2 * TILE) {
-        c.honkT = rand(7, 20); SFX.play('horn'); G.shake = Math.max(G.shake, 1.6);
+        c.honkT = rand(7, 20); SFX.play((c.type === 'motorcycle' || c.type === 'moped' || c.type === 'scooter') ? 'motohorn' : 'horn'); G.shake = Math.max(G.shake, 1.6);
         if (Math.random() < 0.35) UI.toast(choice(['Внимание на пътя! Шофьорът ти маха с юмрук. Дружелюбно.', '„Биип!“ — трафикът е жив днес.', 'Шофьорът: „ДЕЦА! НЯМА ЛИ ТУК ПЛАЦ ДЕЦА?!“']), 2200);
       }
     }
@@ -480,18 +512,18 @@ function findTarget() {
   }
   for (const n of Game.npcs) {
     if (n.kind === 'teacher') continue; const d = dist(p.x, p.y, n.x, n.y); if (d < 1.8 * TILE) {
-      const L = { kid: 'Говори с ' + n.name, older: 'Говори с ' + n.name + ' (карти)', keeper: 'Говори с ' + n.name, auctioneer: 'Говори с ' + n.name, mom: 'Говори с мама', vendor: n.name, shady: 'Говори с ' + n.name + ' (тихо)', police: 'Говори с ' + n.name, dealer: 'Говори тихо с ' + n.name, buyer: 'Продай на ' + n.name, pet: n.name + ' 🐾', farmtrader: '🐐 Купи животно от бай Мишо (директно във фермата)', customs: '📦 Митница — вземи вноса с буса', woodtrader: '🪵 Дърварят бай Кольо — резачка, кон с каруца, продажба на дърва', ivan: 'Говори с Иван (отчет за поръчките)', walker: 'Говори с ' + n.name };
+      const L = { kid: 'Говори с ' + n.name, older: 'Говори с ' + n.name + ' (карти)', keeper: 'Говори с ' + n.name, auctioneer: 'Говори с ' + n.name, mom: 'Говори с мама', vendor: n.name, shady: 'Говори с ' + n.name + ' (тихо)', police: 'Говори с ' + n.name, dealer: 'Говори тихо с ' + n.name, buyer: 'Продай на ' + n.name, pet: n.name + ' 🐾', farmtrader: '🐐 Бай Мишо — купи/продай животни + сено (фермата)', customs: '📦 Митница — вземи вноса с буса', woodtrader: '🪵 Дърварят бай Кольо — резачка, кон с каруца, продажба на дърва', ivan: '🧑‍🌾 Говори с Иван (отчет: поръчки + всички животни)', walker: 'Говори с ' + n.name };
       consider(d, { type: 'npc', npc: n, label: L[n.kind] || n.name });
     }
   }
-  for (const a of Game.animals) { const d = dist(p.x, p.y, a.x, a.y); if (d < 1.4 * TILE) consider(d, { type: 'animal', a, label: a.ready ? 'Вземи от ' + a.name : 'Погали ' + a.name }); }
+  for (const a of Game.animals) { const d = dist(p.x, p.y, a.x, a.y); if (d < 1.4 * TILE) consider(d, { type: 'animal', a, label: a.ready && Economy.isAdult(a) ? 'Вземи от ' + a.name : Economy.isAdult(a) ? 'Погали ' + a.name : 'Погали ' + a.name + ' (' + Economy.ageLabel(a) + ')' }); }
   for (const t of Game.toys) { if (t.taken) continue; const d = dist(p.x, p.y, t.x, t.y); if (d < 1.4 * TILE) consider(d, { type: 'toy', toy: t, label: 'Отнеми ' + Economy.itemName(t.item) }); }
   const ptx = Math.floor(p.x / TILE), pty = Math.floor(p.y / TILE);
   for (let ty = pty - 1; ty <= pty + 1; ty++) for (let tx = ptx - 1; tx <= ptx + 1; tx++) {
     const ch = (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) ? 'H' : m.grid[ty][tx];
     if (ch === 'T' && Game.mapId === 'forest') {
       const d = dist(p.x, p.y, tx * TILE + 16, ty * TILE + 16);
-      if (d < 1.9 * TILE) consider(d - 8, { type: 'tree', tx, ty, label: Save.data.owned.chainsaw ? '🪚 Режи дървото (резачка, ~3 сек)' : '🌲 Дърво — трябва ти резачка (450 лв при бай Кольо)' });
+      if (d < 1.9 * TILE) consider(d - 8, { type: 'tree', tx, ty, label: Save.data.owned.chainsaw ? '🪚 Режи дървото (резачка, ~3 сек' + (Economy.cartNear(tx * TILE + 16, ty * TILE + 16, 8) ? ', трупите в каруцата' : Save.data.owned.horseCart ? ' — докарай каруцата наблизо!' : ' — без каруца носиш 5 трупи') + ')' : '🌲 Дърво — трябва ти резачка (450 лв при бай Кольо на поляната)' });
       continue;
     }
     const info = tileInfo(ch); if (!info) continue;

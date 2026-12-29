@@ -940,3 +940,14 @@ body.big-text .tut-text,body.big-text .intro-text{font-size:17.5px}
   .papp{padding:9px 4px}
   .pico{font-size:24px}
 }
+
+/* v5.3: видим увод, продажба на животни, прогрес на обучението */
+.btn.intro-cta{font-size:19px;padding:16px 26px;box-shadow:0 8px 28px rgba(255,207,92,.35);border-color:rgba(255,207,92,.75)}
+.sell-row{align-items:flex-start}
+.sell-acts{flex-wrap:wrap;justify-content:flex-end;max-width:56%}
+.sell-qty{min-width:30px;text-align:center;font-weight:900;font-size:17px;align-self:center}
+.tut-progress{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:7px}
+.tut-progress small{color:var(--muted);line-height:1.55}
+.tut-progress .tut-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.tut-progress .tut-bar i{display:block;height:100%;background:linear-gradient(90deg,#5cf2a8,#ffcf5c);border-radius:99px;transition:width .3s}
+@media (max-width:640px){.sell-acts{max-width:100%;justify-content:flex-start}.btn.intro-cta{font-size:16.5px;padding:14px 18px}}

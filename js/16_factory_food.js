@@ -405,12 +405,15 @@ UI.kitchen = function () {
 
 // ---------- автосалон ----------
 const SALON_CARS = [
+  { id: 'scooter', n: '🛵 Скутер „Бръм“', price: 400, sprite: 'scooter', desc: 'Евтин и маневрен (~83 км/ч). ↑ газ · ↓ спирачка · ←/→ завиване. Без товар.' },
+  { id: 'motor', n: '🏍 Мотор „Вихър“', price: 1300, sprite: 'motor', desc: 'Най-бързият в града (~123 км/ч, километраж до 140). Без товар — само скорост и каска.' },
   { id: 'car', n: 'Кола „Врубон“', price: 900, sprite: 'salon_car', desc: 'Бърза, червена, два места.' },
   { id: 'van', n: 'Бус „Тошо Експрес“', price: 1400, sprite: 'van', desc: 'Само стока, капацитет 99 бр. За митницата.' },
 ];
 UI.salon = function () {
-  UI.openPanel('salon', '🚗 Автосалон „Врум & Сие“', body => {
-    body.appendChild(el('p', 'big', '„' + choice(['Коли, бусове, ъпгрейди! Тест драйв — по булеварда, внимавай с полицията.', 'Двигателят мърка, цената — честна. Почти.']) + '“ — Врумчо'));
+  UI.openPanel('salon', '🏍 Автосалон „Врум & Сие“ — мотори, коли, бусове', body => {
+    body.appendChild(el('p', 'big', '„' + choice(['Мотори, коли, бусове, ъпгрейди! Скутер 400, мотор 1300 — тест драйв по булеварда, внимавай с полицията.', 'Двигателят мърка, цената — честна. Почти. Каската е бонус.']) + '“ — Врумчо'));
+    body.appendChild(el('p', 'muted', '🛵🏍 Моторите са бързи и маневрени, но <b>без товар</b> (стока/дърва не носят). Управление: <b>↑ газ · ↓ спирачка · ←/→ завиване</b>, Space ръчна, H клаксон, на телефон — педали и волан. Километражът е долу вдясно.'));
     const list = el('div', 'shop-list'); body.appendChild(list);
     SALON_CARS.forEach(c => {
       const owned = Save.data.owned[c.id], up = Save.data.vehiclesUp[c.id] || 0;
@@ -420,9 +423,9 @@ UI.salon = function () {
       if (!owned) acts.appendChild(UI.btn(c.price + ' лв', 'primary small', () => {
         if (Save.data.money < c.price) { SFX.play('deny'); UI.toast('Нямаш ' + c.price + ' лв.'); return; }
         Ledger.spend(c.price, 'vehicles'); Save.data.owned[c.id] = true;
-        Save.data.vehicles[c.id] = { map: 'town', x: 150 * TILE + 16, y: 63 * TILE + 16, dir: 0 };
+        Save.data.vehicles[c.id] = { map: 'town', x: (c.id === 'scooter' ? 147 : c.id === 'motor' ? 149 : 150) * TILE + 16, y: 63 * TILE + 16, dir: 0 };
         SFX.play('coin'); Save.save(); UI.hud();
-        UI.toast('🚗 ' + c.n + ' те чака пред автосалона. ↑ газ · ↓ спирачка · ←/→ волан · Space ръчна.', 4200);
+        UI.toast(c.n + ' те чака пред автосалона. E за качване · ↑ газ · ↓ спирачка · ←/→ ' + ((c.id === 'scooter' || c.id === 'motor') ? 'завиване' : 'волан') + ' · Space ръчна.', 4200);
         UI.salon();
       }));
       else if (up < 2) {
@@ -440,7 +443,7 @@ UI.salon = function () {
     body.appendChild(el('h3', '', '🎨 Боядисване (10 цвята)'));
     const promo = typeof V51 !== 'undefined' && V51.eventId() === 'promo';
     const paintCost = promo ? 60 : 120;
-    body.appendChild(el('p', 'small muted', 'Пребоядисай колата или буса за ' + paintCost + ' лв' + (promo ? ' (промо ден — половин цена!)' : '') + '. Цветът се пази в сейфа.'));
+    body.appendChild(el('p', 'small muted', 'Пребоядисай скутера, мотора, колата или буса за ' + paintCost + ' лв' + (promo ? ' (промо ден — половин цена!)' : '') + '. Цветът се пази в сейфа.'));
     SALON_CARS.forEach(c => {
       if (!Save.data.owned[c.id]) return;
       const row = el('div', 'shop-row');
@@ -460,7 +463,7 @@ UI.salon = function () {
       });
       row.appendChild(sw); list.appendChild(row);
     });
-    body.appendChild(el('p', 'small muted', 'По улиците вече има кабрио, джип, ретро, електрически коли, скутери, автобус, лимузина, линейка и пожарна (рядко). Паркираните коли са декор — твоите се карат с E, със стрелките: ↑ газ, ↓ спирачка, ←/→ волан.'));
+    body.appendChild(el('p', 'small muted', 'По улиците има скутери, мопеди и мотори с ездачи и каски (лавират и бибиткат), кабрио, джип, ретро, автобус, лимузина, линейка и пожарна. Паркираните коли са декор — твоите превозни средства се карат с E, със стрелките: ↑ газ, ↓ спирачка, ←/→ завиване.'));
   }, { cls: 'wide' });
 };
 

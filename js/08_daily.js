@@ -80,6 +80,7 @@ const Daily = {
     if (first) return;
     Save.news('Ден ' + Game.day + '.');
     this.managerDay(); // първо заплатата на Иван, после рекламите — да обработва веднага
+    Economy.farmDaily(Game.day); // растеж + раждане през 6 дни + чистота на кошарата
     if (typeof V5 !== 'undefined') V5.daily(); // v5: наем/ток/заплати цех, данък седмично, цели, ментор, офлайн производство
     this.simulateAds(); this.arrivals();
     Bourse.tick(); PTest.roll(); Quest.ensure(); this.refreshOlxShop();
@@ -100,29 +101,30 @@ const Daily = {
   // ---------- помощник Иван (автоматизация) ----------
   managerDay() {
     const d = Save.data;
-    if (!d.owned.manager) return;
     const ivan = d.site.ivan || { n: 0, sum: 0 };
     const farmY = d.ivanFarm || { n: 0, sum: 0, items: {} };
+    const farmItems = Object.keys(farmY.items || {}).map(id => Economy.itemName(id) + ' ×' + farmY.items[id]).join(', ');
+    const yesterday = (farmY.n ? ' Вчера събрах от животните: ' + farmItems + ' (~' + farmY.sum + ' лв, складирани ' + (d.owned.warehouse ? 'в склада' : 'на рафта у дома') + ').' : '') +
+      ((farmY.served || farmY.fed) ? ' Обслужих ' + (farmY.served || 0) + ' животни, нахраних ' + (farmY.fed || 0) + (farmY.cleaned ? ', почистих кошарата ' + farmY.cleaned + ' пъти' : '') + '.' : '') +
+      (ivan.n ? ' Вчера изпратих ' + ivan.n + ' поръчки за +' + ivan.sum + ' лв (вече са в баланса).' : '');
+    if (!d.owned.manager) return;
     if (d.money < 40) {
-      UI.toast('⚠ Иван е без заплата (40 лв) — днес не обработва поръчки и животни.', 4200, null, { priority: 3, group: 'ivan' });
-      TG.notify('Помощникът Иван', 'Няма заплата — днес почивам. Поръчките и животните чакат теб. Вчера изпратих ' + ivan.n + ' поръчки за +' + ivan.sum + ' лв и събрах ' + farmY.n + ' продукта от животните (~' + farmY.sum + ' лв).', true);
-      d.site.ivan = { n: 0, sum: 0 }; d.ivanFarm = { n: 0, sum: 0, items: {} };
+      UI.toast('⚠ Иван е без заплата (40 лв) — днес НЕ обработва поръчки и НЕ обслужва животните (' + Economy.animalsInPasture().length + ' бр. чакат теб).', 5200, null, { priority: 3, group: 'ivan' });
+      TG.notify('Помощникът Иван', 'Няма заплата — днес почивам. Поръчките и всички ' + Economy.animalsInPasture().length + ' животни чакат теб (храна, събиране, чистене).' + yesterday, true);
+      d.site.ivan = { n: 0, sum: 0 }; d.ivanFarm = { n: 0, sum: 0, items: {}, served: 0, fed: 0, cleaned: 0, hayUsed: 0 };
       return;
     }
     Ledger.spend(40, 'salary');
     d.managerPaidDay = Game.day;
-    d.site.ivan = { n: 0, sum: 0 }; d.ivanFarm = { n: 0, sum: 0, items: {} };
-    let hay = 0;
-    const need = Math.ceil(Economy.animalsInPasture().length / (d.owned.hayloft ? 4 : 2));
-    if (need && d.farm.hay >= need) { d.farm.hay -= need; for (const a of Economy.liveAnimals()) a.hunger = Math.min(100, a.hunger + 40); hay = 1; }
-    const morning = Economy.ivanCollectReady(999); // сутрешно събиране на всичко готово
-    const farmItems = Object.keys(farmY.items || {}).map(id => Economy.itemName(id) + ' ×' + farmY.items[id]).join(', ');
-    TG.notify('Помощникът Иван', 'Дневен отчет: заплата 40 лв.' + (hay ? ' Животните са нахранени ✓.' : '') +
-      (farmY.n ? ' Вчера събрах от животните: ' + farmItems + ' (~' + farmY.sum + ' лв, складирани ' + (d.owned.warehouse ? 'в склада' : 'на рафта у дома') + ').' : '') +
-      (morning ? ' Сутринта събрах още ' + morning + ' готови продукта.' : '') +
-      (ivan.n ? ' Вчера изпратих ' + ivan.n + ' поръчки за +' + ivan.sum + ' лв (вече са в баланса).' : '') +
-      (!farmY.n && !ivan.n && !morning ? ' Спокойна смяна. Разгледах каталога с манджи.' : '') +
-      ' Днес пак събирам от животните и обработвам поръчките автоматично.');
+    d.site.ivan = { n: 0, sum: 0 }; d.ivanFarm = { n: 0, sum: 0, items: {}, served: 0, fed: 0, cleaned: 0, hayUsed: 0 };
+    // сутрешна грижа за ВСИЧКИ животни: храна + цялата продукция + чистене, без лимит
+    const care = Economy.ivanCareAll({ morning: true });
+    TG.notify('Помощникът Иван', 'Дневен отчет: заплата 40 лв.' +
+      (care.total ? ' Обслужих всички ' + care.served + ' животни: нахраних ' + care.fed + ' (−' + care.hayUsed + ' сено, остават ' + d.farm.hay + '), събрах ' + care.collected + ' готови продукта' + (care.cleaned ? ', почистих кошарата (чистота ' + Math.round(d.farm.clean) + '%)' : '') + '.' : ' В кошарата няма животни.') +
+      (care.hayMissing ? ' ⚠ Сеното не стигна — трябват още ' + care.hayMissing + ' бали (бай Мишо, 8 лв/бала).' : '') +
+      yesterday +
+      (!farmY.n && !ivan.n && !care.collected ? ' Спокойна смяна. Разгледах каталога с манджи.' : '') +
+      ' Днес пак събирам от всички животни и обработвам поръчките автоматично.');
   },
   // ---------- ОЛХ пазар ----------
   refreshOlxShop() {

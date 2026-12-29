@@ -18,7 +18,7 @@
 
   section('старт и миграция');
   ok('играта се зарежда, меню състояние', Game.state === 'menu');
-  ok('сейф версия 5.2', Save.data.version === 5.2, Save.data.version);
+  ok('сейф версия 5.3', Save.data.version === 5.3, Save.data.version);
   // стар v4 сейф със сертификати и липсващи v5 полета
   const old = JSON.parse(JSON.stringify(Save.defaults()));
   delete old.academy; delete old.factory; delete old.needs; delete old.business;
@@ -174,12 +174,12 @@
   driveFrames(['ArrowUp'], 60);
   ok('кола: ↑ газ ускорява', Game.player.speed > 80, Game.player.speed);
   ok('кола: ↑ газ движи напред', Game.player.x > 75 * TILE + 40, Game.player.x);
-  const dirBefore = Game.player.dir;
+  const motoDir53 = Game.player.dir;
   driveFrames(['ArrowUp', 'ArrowLeft'], 30);
-  ok('кола: ← завива наляво', Game.player.dir < dirBefore - 0.15, Game.player.dir);
-  const dirBeforeR = Game.player.dir;
+  ok('кола: ← завива наляво', Game.player.dir < motoDir53 - 0.15, Game.player.dir);
+  const motoDir53R = Game.player.dir;
   driveFrames(['ArrowUp', 'ArrowRight'], 60);
-  ok('кола: → завива надясно', Game.player.dir > dirBeforeR + 0.15, Game.player.dir);
+  ok('кола: → завива надясно', Game.player.dir > motoDir53R + 0.15, Game.player.dir);
   const speedBeforeBrake = Game.player.speed;
   driveFrames(['ArrowDown'], 45);
   ok('кола: ↓ спирачка забавя', Game.player.speed < speedBeforeBrake - 60, Game.player.speed);
@@ -351,7 +351,7 @@
   V52.onStart(false, 'Тест');
   ok('увод: при продължаване НЕ се показва отново', !V52.introOpen());
   Notify.clear();
-  ok('tutorial: 9 интерактивни стъпки с награди и цели', TUT_STEPS.length === 9 && TUT_STEPS.every(x => x.reward > 0 && x.check));
+  ok('обучение: 27 стъпки, 8 етапа, награди/глави/цели', TUT_STEPS.length === 27 && TUT_STAGES.length === 8 && TUT_STEPS.every(x => x.reward > 0 && x.check && x.chapter && x.stage >= 0 && x.stage < 8));
   UI.open = null; V52._acted = false;
   V52.startTut(true);
   const moneyTut = Save.data.money;
@@ -368,11 +368,18 @@
   Save.data.inv = { ball: 1, car: 1, duck: 1 }; Save.data.deals = 1;
   Save.data.stats.meals = 1; Save.data.owned.phone = true;
   Save.data.site.created = true; Save.data.site.items = [{ item: 'ball', price: 9 }];
-  Save.data.stats.lessons = 1; UI.open = 'pause';
+  Save.data.stats.lessons = 3; UI.open = 'pause';
+  Save.data.ads.campaigns = [{ id: 1 }]; Save.data.site.sales = 1;
+  Save.data.logistics.shelf = { ball: 2 };
+  Save.data.owned.barn = true; Save.data.owned.chainsaw = true; Save.data.owned.horseCart = true;
+  Save.data.owned.scooter = true; Save.data.forest.chopped = 1; Save.data.forest.sold = 5;
+  Save.data.factory.owned = true; Save.data.factory.produced = 1;
+  Save.data.v53.stats.animalsBought = 1; Save.data.v53.stats.ivanServed = 3; Save.data.v53.stats.animalsSold = 1;
+  Save.data.v53.stats.motoKm = 1; Save.data.v53.stats.bizSeen = 1;
   const moneyTut2 = Save.data.money;
   V52.tutCheck();
   const gainedTut = Save.data.money - moneyTut2;
-  ok('tutorial: каскадата завършва с едно обобщение и награди веднъж',
+  ok('обучение: каскадата през 8-те етапа завършва с едно обобщение',
     V52.tut().done === true && gainedTut > 0 && Notify.state().visible + Notify.state().queued <= 2, gainedTut);
   V52.tutCheck();
   ok('tutorial: наградите не се дават два пъти', Save.data.money === moneyTut2 + gainedTut);
@@ -389,6 +396,154 @@
   ok('глави: всяка глава се отваря', UI.open === 'tutorials' && TUT_CHAPTERS.every(c => Save.data.v52.chapters[c.id]));
   UI.closeAll(); Notify.clear();
   Save.data.settings.notify = 'all';
+
+  section('v5.3 миграция от v5.2');
+  const old52 = JSON.parse(JSON.stringify(Save.defaults()));
+  old52.version = 5.2; delete old52.v53;
+  old52.owned.barn = true; old52.owned.manager = true;
+  old52.farm = { animals: [
+    { id: 1, type: 'goat', name: 'Ружка', hunger: 80, happy: 60, prodT: 0, ready: true },
+    { id: 2, type: 'goat', name: 'Балкан', hunger: 70, happy: 60, prodT: 0, ready: false },
+    { id: 3, type: 'cow', name: 'Милка', hunger: 90, happy: 70, prodT: 0, ready: false },
+  ], hay: 5, collected: 7, escaped: 0 };
+  old52.v52.tut = { step: 9, done: true, started: true, later: false, rewarded: { move: true } };
+  old52.day = 10;
+  Save.applyRaw(JSON.stringify(old52));
+  ok('миграция v5.3: животните се пазят като възрастни', Save.data.farm.animals.length === 3 && Save.data.farm.animals.every(a => Economy.isAdult(a)));
+  ok('миграция v5.3: ферма/v53 полета', Save.data.farm.clean === 80 && !!Save.data.farm.breedNext && !!Save.data.v53.stats && Save.data.owned.scooter === false && Save.data.vehicles.motor === null);
+  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 5.3);
+
+  section('v5.3 продажба на животни');
+  Save.applyRaw(JSON.stringify(Save.defaults()));
+  Save.data.money = 5000; Game.day = 10; Game.state = 'play'; Game.mapId = 'town'; Game.map = MAPS.town;
+  Game.player = new Player(160 * TILE, 39 * TILE); Game.animals = []; Game.driving = null;
+  Save.data.owned.barn = true; Save.data.farm.hay = 10; Save.data.farm.lastFarmDay = 10;
+  Economy._addAnimalEntity(Economy.makeAnimal('cow'));
+  Economy._addAnimalEntity(Economy.makeAnimal('cow'));
+  Economy._addAnimalEntity(Economy.makeAnimal('chicken', true));
+  ok('цени: възрастно 65%, малко 35%', Economy.sellPrice({ type: 'cow', adult: true, ageDays: 99 }) === 585 &&
+    Economy.sellPrice({ type: 'cow', adult: false, ageDays: 0 }) === 315 &&
+    Economy.sellPrice({ type: 'chicken', adult: true, ageDays: 99 }) === 26 &&
+    Economy.sellPrice({ type: 'chicken', adult: false, ageDays: 0 }) === 14);
+  const moneySell = Save.data.money;
+  const soldYoung = Economy.sellAnimals('chicken', 1, 'young');
+  ok('продажба на малко: пари в баланса, махнато от кошарата', soldYoung && soldYoung.sum === 14 && Save.data.money === moneySell + 14 && Economy.animalsInPasture().length === 2 && Game.animals.length === 2);
+  const soldCow = Economy.sellAnimals('cow', 1, 'adult');
+  ok('продажба на възрастно: 585 лв и отчет', soldCow && soldCow.sum === 585 && Save.data.farm.sold === 2 && Save.data.v53.stats.animalsSold === 2);
+
+  section('v5.3 раждане през 6 дни и растеж');
+  Save.data.farm.animals = []; Game.animals = []; Save.data.farm.breedNext = {}; Save.data.farm.born = 0;
+  Economy._addAnimalEntity(Economy.makeAnimal('goat'));
+  Economy._addAnimalEntity(Economy.makeAnimal('goat'));
+  Save.data.farm.lastFarmDay = 10; Game.day = 10;
+  Economy.farmDaily(10);
+  ok('раждане: таймерът тръгва при двойка (ден +6)', Save.data.farm.breedNext.goat === 16 && Economy.animalsInPasture().length === 2);
+  Game.day = 15; Economy.farmDaily(15);
+  ok('раждане: на 5-ия ден още няма малко', Economy.animalsInPasture().length === 2);
+  Game.day = 16; const birth = Economy.farmDaily(16);
+  const baby = Economy.animalsInPasture().find(a => !Economy.isAdult(a));
+  ok('раждане: на 6-ия ден се ражда козле', birth.born.length === 1 && !!baby && Economy.ANIMALS[baby.type].baby === 'Козле' && Save.data.farm.breedNext.goat === 22);
+  ok('малкото не дава продукция', baby.ready === false && Economy.collectAnimal(baby) === null);
+  Game.day = 18; Economy.farmDaily(18);
+  ok('растеж: козлето още расте на 2-рия ден', !Economy.isAdult(baby));
+  Game.day = 19; const grown = Economy.farmDaily(19);
+  ok('растеж: на 3-тия ден е възрастно', Economy.isAdult(baby) && grown.grown.length === 1);
+  ok('панел данни: дни до следващо раждане', Economy.farmSummary().daysToBreed === 3);
+
+  section('v5.3 капацитет на кошарата');
+  Save.data.farm.animals = []; Game.animals = [];
+  for (let i = 0; i < 24; i++) Economy._addAnimalEntity(Economy.makeAnimal('chicken'));
+  ok('капацитет 24 без голяма ограда', Economy.farmCap() === 24 && Economy.farmFull());
+  ok('покупка при пълна кошара се блокира', Economy.buyAnimalAtFarm('chicken') === false && Economy.animalsInPasture().length === 24);
+  Save.data.farm.breedNext = { chicken: 20 }; Save.data.farm.lastFarmDay = 19; Game.day = 20;
+  const blocked = Economy.farmDaily(20);
+  ok('раждане при пълна кошара се отлага с предупреждение', blocked.born.length === 0 && blocked.blockedByCap.includes('chicken') && Economy.animalsInPasture().length === 24);
+  Save.data.owned.bigfence = true;
+  ok('голяма ограда: капацитет 36', Economy.farmCap() === 36 && !Economy.farmFull());
+  Save.data.owned.bigfence = false;
+
+  section('v5.3 Иван обслужва ВСИЧКИ животни');
+  Save.data.farm.animals = []; Game.animals = [];
+  for (let i = 0; i < 12; i++) { const a = Economy.makeAnimal(i % 2 ? 'goat' : 'chicken'); a.ready = true; a.hunger = 30; Economy._addAnimalEntity(a); }
+  Save.data.owned.manager = true; Save.data.managerPaidDay = Game.day;
+  Save.data.farm.hay = 20; Save.data.farm.clean = 40;
+  Save.data.ivanFarm = { n: 0, sum: 0, items: {}, served: 0, fed: 0, cleaned: 0, hayUsed: 0 };
+  const care = Economy.ivanCareAll({ morning: true });
+  ok('Иван: обслужени всички 12, събрана цялата продукция (без лимит 3)', care.served === 12 && care.collected === 12 && Save.data.ivanFarm.n === 12);
+  ok('Иван: нахранил всички и е почистил', care.fed === 12 && care.cleaned === true && Save.data.farm.clean > 40 && Economy.animalsInPasture().every(a => a.hunger >= 70));
+  // недостиг на сено: храни най-гладните, предупреждава, не „всички или никой“
+  Economy.animalsInPasture().forEach((a, i) => { a.hunger = 10 + i; const live = Game.animals.find(e => e.id === a.id); if (live) live.hunger = a.hunger; });
+  Save.data.farm.hay = 1; Save.data.farm.hayWarnDay = 0; Economy._hayWarnT = -999;
+  const care2 = Economy.ivanCareAll({ morning: true });
+  ok('Иван: при малко сено храни частично + предупреждение', care2.fed === 2 && care2.hayMissing > 0 && Save.data.farm.hayWarnDay === Game.day);
+  Save.data.managerPaidDay = 0;
+  ok('Иван: без заплата не обслужва (ясно състояние)', Economy.ivanCareAll().active === false && !Site.ivanActive());
+  Save.data.managerPaidDay = Game.day;
+
+  section('v5.3 мотори');
+  ok('мотори в трафика', TRAFFIC_TYPES.includes('motorcycle') && TRAFFIC_TYPES.includes('moped') && TRAFFIC_TYPES.includes('scooter'));
+  ok('спецификации: скутер 100, мотор 140 км/ч скала', VEHICLE_SPEC.scooter.kmhMax === 100 && VEHICLE_SPEC.motor.kmhMax === 140 && VEHICLE_SPEC.motor.max > VEHICLE_SPEC.car.max);
+  ok('цени в автосалона/магазина: скутер 400, мотор 1300', SALON_CARS.some(c => c.id === 'scooter' && c.price === 400) && SALON_CARS.some(c => c.id === 'motor' && c.price === 1300) && SHOP_GOODS.some(g => g.id === 'scooter') && SHOP_GOODS.some(g => g.id === 'motor'));
+  Save.data.money = 5000; Save.data.owned.scooter = true;
+  Save.data.vehicles.scooter = { map: 'town', x: 150 * TILE, y: 63 * TILE, dir: 0 };
+  Game.player.x = 150 * TILE; Game.player.y = 63 * TILE; Game.player.speed = 0; Game.player.dir = 0;
+  ok('скутерът се вижда за качване', Game.vehiclesHere().some(v => v.v === 'scooter'));
+  Economy.enterVehicle('scooter');
+  ok('качване на скутер', Game.driving === 'scooter');
+  Input.keys = { ArrowUp: true };
+  for (let i = 0; i < 30; i++) Game.player.update(0.1);
+  const speedAfterGas = Game.player.speed;
+  Input.keys = { ArrowRight: true, ArrowUp: true };
+  const motoDir53b = Game.player.dir;
+  for (let i = 0; i < 10; i++) Game.player.update(0.1);
+  ok('мотор: ↑ газ ускорява, → завива', speedAfterGas > 100 && Game.player.dir !== motoDir53b, speedAfterGas);
+  Input.keys = { ArrowDown: true };
+  for (let i = 0; i < 30; i++) Game.player.update(0.1);
+  ok('мотор: ↓ спирачка спира', Game.player.speed < 20, Game.player.speed);
+  Input.keys = { Space: true }; Game.player.speed = 200;
+  for (let i = 0; i < 10; i++) Game.player.update(0.1);
+  ok('мотор: Space ръчна спира силно', Game.player.speed < 60, Game.player.speed);
+  Input.keys = {};
+  Game.player.speed = 0;
+  V51.paintSpeedo();
+  ok('километраж за мотор без грешка', true);
+  Economy.enterVehicle('scooter');
+  ok('слизане/паркиране на скутер', Game.driving === null && Save.data.vehicles.scooter.map === 'town');
+  ok('спрайтове скутер/мотор', !!Sprites.img('scooter') && !!Sprites.img('motor'));
+
+  section('v5.3 цикъл дърва: резачка → каруца → продажба');
+  Save.data.owned.chainsaw = true; Save.data.owned.horseCart = true;
+  Game.mapId = 'forest'; Game.map = MAPS.forest;
+  Save.data.vehicles.horseCart = { map: 'forest', x: 36 * TILE, y: 41 * TILE, dir: 0 };
+  Save.data.forest.cartWood = 0; Save.data.forest.cartCap = 30; Save.data.forest.contract = null;
+  let tree = null;
+  for (let y = 0; y < MAPS.forest.h && !tree; y++) for (let x = 0; x < MAPS.forest.w; x++)
+    if (MAPS.forest.grid[y][x] === 'T' && Math.abs(x - 36) <= 6 && Math.abs(y - 41) <= 6) { tree = [x, y]; break; }
+  ok('гора: има дърво до каруцата', !!tree);
+  const choppedOk = tree && Economy.chopTree(tree[0], tree[1]);
+  ok('рязане: трупите влизат в каруцата', choppedOk && Save.data.forest.cartWood >= 3, Save.data.forest.cartWood);
+  const woodMoney = Save.data.money, woodN = Save.data.forest.cartWood;
+  const woodSum = Economy.sellWood();
+  ok('продажба на дърва по 18 лв', woodSum === woodN * 18 && Save.data.money === woodMoney + woodSum && Save.data.forest.cartWood === 0);
+  Game.mapId = 'town'; Game.map = MAPS.town;
+
+  section('v5.3 панели и рендер');
+  UI.farm(); ok('панел ферма (продажба/раждане/Иван)', UI.open === 'farm');
+  UI.farmTrader(); ok('панел бай Мишо купи/продай', UI.open === 'farmtrader');
+  UI.market(); ok('панел пазар с капацитет/продажба', UI.open === 'market');
+  UI.ivanReport(); ok('панел Иван отчет за всички животни', UI.open === 'ivan');
+  UI.salon(); ok('автосалон с мотори', UI.open === 'salon');
+  UI.closeAll();
+  const rctx53 = document.createElement('canvas').getContext('2d');
+  Render.vehicle(rctx53, 'motorcycle', 100, 100, 0, false, '#111827', { wheel: 1, brake: true, blink: 1 });
+  Render.vehicle(rctx53, 'moped', 100, 100, 0, false, '#22c55e', { wheel: 1 });
+  Render.vehicle(rctx53, 'motor', 100, 100, 0, true, null, Game.player);
+  const babyEnt53 = new Animal(Economy.makeAnimal('sheep', true)); babyEnt53.x = 100; babyEnt53.y = 100;
+  Render.animal(rctx53, babyEnt53);
+  ok('рендер: мотори в трафика/играча и малко животно', true);
+  ok('табели към гората/фермата/салона в света', MAPS.town.grid[80][55] === 'i' && MAPS.town.grid[39][146] === 'i' && MAPS.town.grid[63][143] === 'i');
+  Notify.clear();
+
 
   section('стари панели и системи');
   UI.openBag('inv'); UI.shop(); UI.phone();

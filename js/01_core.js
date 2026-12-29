@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   ИГРАЧКОВИЯТ БОС v5.2 — 01_core.js
+   ИГРАЧКОВИЯТ БОС v5.3 — 01_core.js
    Утилити, звук + музика, запазване, вход (клавиатура + докосване)
    ===================================================================== */
 const TILE = 32;
@@ -67,6 +67,9 @@ const SFX = {
       case 'achievement': [659, 784, 988, 1319].forEach((f, i) => this.tone(f, f, 0.28, 'triangle', 0.11, i * 0.09)); break;
       case 'collect': this.tone(1046, 1568, 0.16, 'triangle', 0.1); this.tone(1568, 2093, 0.22, 'triangle', 0.09, 0.1); break;
       case 'levelup': [392, 523, 659, 784].forEach((f, i) => this.tone(f, f, 0.22, 'triangle', 0.1, i * 0.1)); break;
+      case 'moto': this.tone(70, 220, 0.35, 'sawtooth', 0.07); this.tone(140, 330, 0.3, 'square', 0.035, 0.06); break;
+      case 'motohorn': this.tone(880, 880, 0.14, 'square', 0.06); this.tone(880, 880, 0.14, 'square', 0.06, 0.18); break;
+      case 'baby': this.tone(990, 1320, 0.14, 'triangle', 0.09); this.tone(1320, 1760, 0.2, 'triangle', 0.08, 0.12); break;
     }
   }
 };
@@ -138,15 +141,15 @@ const Save = {
     return {
       money: 5, inv: {}, cards: [], cardSeq: 1,
       rep: 0, warnings: 0, deals: 0, packsOpened: 0, blacklistUntil: 0, setsDone: {}, duelsWon: 0, duelsLost: 0, scamsWon: 0, scamsCaught: 0,
-      owned: { bike: false, cart: false, phone: false, computer: false, car: false, van: false, barn: false, milker: false, hayloft: false, bigfence: false, alarmlink: false, warehouse: false, dairy: false, manager: false, bot: false, dropship: false, villa: false, chainsaw: false, horseCart: false },
+      owned: { bike: false, cart: false, phone: false, computer: false, car: false, van: false, scooter: false, motor: false, barn: false, milker: false, hayloft: false, bigfence: false, alarmlink: false, warehouse: false, dairy: false, manager: false, bot: false, dropship: false, villa: false, chainsaw: false, horseCart: false },
       ads: { campaigns: [], summary: null }, funnel: { tofu: null, mofu: null, bofu: null }, cert: { marketing: false, web: false, logistics: false }, cn: [], wh: {}, jobsDone: [], job: null, cardgame: null,
       site: { created: false, name: '', domain: 'mysite.bg', style: 0, items: [], sales: 0, adUntil: 0, adPower: 1, orders: [], nextOrder: 30, visits: 0, html: '', quality: 0, totalEarned: 0, recent: [], ivan: { n: 0, sum: 0 } },
       managerPaidDay: 0,
-      farm: { animals: [], hay: 0, van: [], nextEvent: 60, escaped: 0, collected: 0 },
+      farm: { animals: [], hay: 0, van: [], nextEvent: 60, escaped: 0, collected: 0, clean: 80, breedNext: {}, lastFarmDay: 1, born: 0, sold: 0, soldEarned: 0, hayWarnDay: 0 },
       logistics: { shelf: {}, shelfCap: 200, vanCargo: {}, vanCap: 99, customs: [] },
-      ivanFarm: { n: 0, sum: 0, items: {} },
+      ivanFarm: { n: 0, sum: 0, items: {}, served: 0, fed: 0, cleaned: 0, hayUsed: 0 },
       forest: { trees: {}, cartWood: 0, cartCap: 30, chopped: 0, sold: 0, earned: 0, sawLevel: 0, cartLevel: 0, contract: null, contractsDone: 0 },
-      vehicles: { car: null, van: null, horseCart: null },
+      vehicles: { car: null, van: null, horseCart: null, scooter: null, motor: null },
       police: { heat: 0, arrests: 0, honks: 0, jailed: 0 },
       crimes: { bought: 0, sold: 0, lieTold: 0 },
       olx: { list: [], inbox: [], shop: [], shopDay: 0, sold: 0, bought: 0, scammed: 0, nextBuyer: 45 },
@@ -159,7 +162,7 @@ const Save = {
       loan: { amount: 0, takenDay: 0, repaid: 0 },
       petsDay: 0, rain: false, music: true, sfx: true,
       // ---- v5.0: академия, цех, храна, бизнес, tutorial (мигрират се за стари сейфове) ----
-      version: 5.2,
+      version: 5.3,
       settings: { quality: 'auto', mentor: true, bigText: false, showFps: false, reduceMotion: false, notify: 'all' },
       needs: { hunger: 100, energy: 100, meals: 0, warned30: false, warned15: false },
       academy: { tracks: { marketing: { level: 0, lessons: {}, best: {} }, shop: { level: 0, lessons: {}, best: {} }, production: { level: 0, lessons: {}, best: {} }, finance: { level: 0, lessons: {}, best: {} } }, certs: [] },
@@ -169,12 +172,14 @@ const Save = {
       goals: { day: 0, list: [] },
       mentor: { lastDay: 0, idx: 0 },
       street: { rep: 0, done: 0, declined: 0 },
-      vehiclesUp: { car: 0, van: 0 },
-      vehiclePaint: { car: '#d62828', van: '#f1f5f9' },
+      vehiclesUp: { car: 0, van: 0, scooter: 0, motor: 0 },
+      vehiclePaint: { car: '#d62828', van: '#f1f5f9', scooter: '#f43f5e', motor: '#111827' },
       // ---- v5.1: постижения, колекция, градски събития, седмично предизвикателство ----
       v51: { achievements: {}, collectibles: {}, event: { id: null, day: 0, announcedDay: 0 }, challenge: { week: -1, id: null, base: 0, claimed: false }, driveKm: 0, topKmh: 0, honks: 0, eventsSeen: 0 },
       // ---- v5.2: увод (само за нова игра), интерактивен tutorial, контекстни подсказки ----
       v52: { introSeen: false, tut: { step: 0, done: false, started: false, later: false, rewarded: {} }, seen: {}, chapters: {} },
+      // ---- v5.3: продажба/раждане на животни, мотори, пълно обучение ----
+      v53: { stats: { animalsBought: 0, animalsSold: 0, animalsBorn: 0, ivanServed: 0, motoKm: 0, bizSeen: 0 } },
       stats: { sales: 0, ads: 0, lessons: 0, meals: 0, produced: 0, woodSold: 0, stockBought: 0, earnTotal: 0, spendTotal: 0 },
       lastSeen: 0,
       pos: { map: 'town', x: 75 * TILE, y: 40 * TILE },
@@ -246,7 +251,7 @@ const Save = {
       this.data.logistics = Object.assign(this.defaults().logistics, d.logistics || {});
       this.data.ivanFarm = Object.assign(this.defaults().ivanFarm, d.ivanFarm || {});
       this.data.forest = Object.assign(this.defaults().forest, d.forest || {});
-      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats', 'v51', 'vehiclePaint', 'v52']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
+      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats', 'v51', 'vehiclePaint', 'v52', 'v53']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
       for (const k of ['cn', 'wh', 'jobsDone', 'job', 'cardgame']) if (d[k] !== undefined) this.data[k] = d[k];
       if (Array.isArray(d.cards)) this.data.cards = d.cards;
       // предпазители за липсващи/повредени масиви от стари сейфове
@@ -259,6 +264,27 @@ const Save = {
       arr(this.data.logistics, 'customs');
       for (const k of ['shelf', 'vanCargo']) if (!this.data.logistics[k] || typeof this.data.logistics[k] !== 'object' || Array.isArray(this.data.logistics[k])) this.data.logistics[k] = {};
       if (!this.data.ivanFarm.items || typeof this.data.ivanFarm.items !== 'object') this.data.ivanFarm.items = {};
+      for (const k of ['n', 'sum', 'served', 'fed', 'cleaned', 'hayUsed']) this.data.ivanFarm[k] = Math.max(0, Math.floor(+this.data.ivanFarm[k] || 0));
+      // v5.3 ферма: чистота, таймери за раждане, възраст на животните (старите са възрастни)
+      const F53 = this.data.farm;
+      F53.clean = clamp(isFinite(+F53.clean) ? +F53.clean : 80, 0, 100);
+      if (!F53.breedNext || typeof F53.breedNext !== 'object' || Array.isArray(F53.breedNext)) F53.breedNext = {};
+      for (const k in F53.breedNext) { const v = Math.floor(+F53.breedNext[k]); if (isFinite(v) && v > 0) F53.breedNext[k] = v; else delete F53.breedNext[k]; }
+      F53.lastFarmDay = Math.max(1, Math.floor(+F53.lastFarmDay || this.data.day || 1));
+      for (const k of ['born', 'sold', 'soldEarned', 'hayWarnDay', 'hay', 'escaped', 'collected']) F53[k] = Math.max(0, Math.floor(+F53[k] || 0));
+      F53.animals = F53.animals.filter(a => a && typeof a === 'object' && a.type);
+      for (const a of F53.animals) {
+        if (a.id === undefined || a.id === null) a.id = Date.now() + Math.random();
+        if (!a.name) a.name = 'Без име';
+        a.hunger = clamp(isFinite(+a.hunger) ? +a.hunger : 100, 0, 100);
+        a.happy = clamp(isFinite(+a.happy) ? +a.happy : 60, 0, 100);
+        a.prodT = Math.max(0, +a.prodT || 0); a.ready = !!a.ready;
+        if (!isFinite(+a.ageDays)) { a.ageDays = 99; a.adult = true; } // стар сейф: животното е възрастно, не се губи
+        else { a.ageDays = Math.max(0, Math.floor(+a.ageDays)); if (a.adult === undefined) a.adult = a.ageDays >= 4; }
+        if (a.adult) a.ready = a.ready; else a.ready = false;
+      }
+      if (!this.data.v53.stats || typeof this.data.v53.stats !== 'object') this.data.v53.stats = this.defaults().v53.stats;
+      for (const k in this.defaults().v53.stats) this.data.v53.stats[k] = Math.max(0, +this.data.v53.stats[k] || 0);
       if (!this.data.forest.trees || typeof this.data.forest.trees !== 'object' || Array.isArray(this.data.forest.trees)) this.data.forest.trees = {};
       this.data.logistics.shelfCap = Math.max(50, this.data.logistics.shelfCap || 200);
       this.data.logistics.vanCap = 99;
@@ -296,8 +322,7 @@ const Save = {
       if (!Array.isArray(this.data.goals.list)) this.data.goals.list = [];
       if (!this.data.tutorial.rewarded || typeof this.data.tutorial.rewarded !== 'object') this.data.tutorial.rewarded = {};
       for (const k in D.stats) this.data.stats[k] = Math.max(0, Math.floor(this.data.stats[k] || 0));
-      this.data.vehiclesUp.car = clamp(Math.round(this.data.vehiclesUp.car || 0), 0, 2);
-      this.data.vehiclesUp.van = clamp(Math.round(this.data.vehiclesUp.van || 0), 0, 2);
+      for (const k of ['car', 'van', 'scooter', 'motor']) this.data.vehiclesUp[k] = clamp(Math.round(this.data.vehiclesUp[k] || 0), 0, 2);
       if (!['auto', 'high', 'low'].includes(this.data.settings.quality)) this.data.settings.quality = 'auto';
       // v5.1 предпазители: стари сейфове получават празни постижения/колекция, нищо не се губи
       if (!this.data.v51.achievements || typeof this.data.v51.achievements !== 'object' || Array.isArray(this.data.v51.achievements)) this.data.v51.achievements = {};
@@ -306,7 +331,7 @@ const Save = {
       if (!this.data.v51.challenge || typeof this.data.v51.challenge !== 'object') this.data.v51.challenge = D.v51.challenge;
       for (const k of ['driveKm', 'topKmh', 'honks', 'eventsSeen']) this.data.v51[k] = Math.max(0, +this.data.v51[k] || 0);
       const PAINTS = ['#d62828', '#2563eb', '#16a34a', '#f59e0b', '#ec4899', '#7c3aed', '#0f766e', '#111827', '#f8fafc', '#facc15'];
-      for (const k of ['car', 'van']) if (!PAINTS.includes(this.data.vehiclePaint[k])) this.data.vehiclePaint[k] = D.vehiclePaint[k];
+      for (const k of ['car', 'van', 'scooter', 'motor']) if (!PAINTS.includes(this.data.vehiclePaint[k])) this.data.vehiclePaint[k] = D.vehiclePaint[k];
       this.data.settings.showFps = !!this.data.settings.showFps;
       this.data.settings.reduceMotion = !!this.data.settings.reduceMotion;
       if (!['all', 'less', 'off'].includes(this.data.settings.notify)) this.data.settings.notify = 'all';
@@ -317,7 +342,7 @@ const Save = {
       if (!this.data.v52.tut.rewarded || typeof this.data.v52.tut.rewarded !== 'object') this.data.v52.tut.rewarded = {};
       if (!this.data.v52.seen || typeof this.data.v52.seen !== 'object' || Array.isArray(this.data.v52.seen)) this.data.v52.seen = {};
       if (!this.data.v52.chapters || typeof this.data.v52.chapters !== 'object' || Array.isArray(this.data.v52.chapters)) this.data.v52.chapters = {};
-      this.data.v52.tut.step = clamp(Math.round(this.data.v52.tut.step || 0), 0, 9);
+      this.data.v52.tut.step = clamp(Math.round(this.data.v52.tut.step || 0), 0, 27);
       this.data.v52.tut.done = !!this.data.v52.tut.done;
       this.data.v52.tut.started = !!this.data.v52.tut.started;
       this.data.v52.tut.later = !!this.data.v52.tut.later;
@@ -330,7 +355,15 @@ const Save = {
         // стар ред: пари → стока → храна → онлайн → учене; нов: движение/E/стока/продажба/храна/телефон/онлайн/учене/сейф
         this.data.v52.tut.step = oldTut.done ? 9 : [0, 2, 4, 5, 7][clamp(Math.round(oldTut.step || 0), 0, 4)];
       }
-      this.data.version = 5.2;
+      // v5.3: обучението продължава след основите (ферма/гора/мотор/цех/бизнес).
+      // Който е завършил 9-те стъпки, продължава от етап 2; който не е започнал — започва.
+      const hadV53 = !!(d.v53 && typeof d.v53 === 'object');
+      if (!hadV53) {
+        if (this.data.v52.tut.done && this.data.v52.tut.step >= 9 && this.data.v52.tut.step < 27) {
+          this.data.v52.tut.step = 9; this.data.v52.tut.done = false; this.data.v52.tut.started = true; this.data.v52.tut.later = false;
+        } else if (!this.data.v52.tut.done) this.data.v52.tut.started = true;
+      }
+      this.data.version = 5.3;
       if (!this.data.site.ivan || typeof this.data.site.ivan !== 'object') this.data.site.ivan = { n: 0, sum: 0 };
       if (!this.data.inv || typeof this.data.inv !== 'object') this.data.inv = {};
       if (!this.data.wh || typeof this.data.wh !== 'object') this.data.wh = {};

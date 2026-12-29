@@ -26,7 +26,7 @@ const BUILDINGS = {
   othertown: [{ x: 36, y: 4, w: 10, h: 7, roof: '#7a5c3a', wall: '#efe0c4', sign: 'КРЪЧМА „ПРИ КОЗАТА“' }, { x: 2, y: 3, w: 10, h: 7, roof: '#2b6cb0', wall: '#f0f5ff', sign: 'ВИЛА „ТОШО“' }],
   forest: [{ x: 43, y: 37, w: 8, h: 6, roof: '#7a4a2a', wall: '#f1e4c8', sign: 'ХИЖАТА НА ДЪРВАРЯ' }, { x: 28, y: 37, w: 6, h: 5, roof: '#8a5a33', wall: '#d9c7a8', sign: 'ОБОР 🐴' }],
 };
-const POIS = [{ x: 22, y: 19, l: 'Градина' }, { x: 75, y: 35, l: 'Магазин' }, { x: 103, y: 37, l: 'Търг' }, { x: 87, y: 67, l: 'Училище' }, { x: 91, y: 17, l: 'Бункер' }, { x: 16, y: 67, l: 'Парк' }, { x: 67, y: 60, l: 'Киоск' }, { x: 157, y: 24, l: 'Кошара' }, { x: 77, y: 19, l: 'Вкъщи' }, { x: 116, y: 60, l: 'Лозата' }, { x: 126, y: 30, l: 'Районно' }, { x: 139, y: 36, l: 'Митница' }, { x: 60, y: 80, l: 'Гора ↓' }, { x: 132, y: 17, l: 'Цех' }, { x: 87, y: 35, l: 'Бистро' }, { x: 153, y: 62, l: 'Автосалон' }];
+const POIS = [{ x: 22, y: 19, l: 'Градина' }, { x: 75, y: 35, l: 'Магазин' }, { x: 103, y: 37, l: 'Търг' }, { x: 87, y: 67, l: 'Училище' }, { x: 91, y: 17, l: 'Бункер' }, { x: 16, y: 67, l: 'Парк' }, { x: 67, y: 60, l: 'Киоск' }, { x: 163, y: 25, l: '🐐 Кошара' }, { x: 77, y: 19, l: 'Вкъщи' }, { x: 116, y: 60, l: 'Лозата' }, { x: 126, y: 30, l: 'Районно' }, { x: 139, y: 36, l: 'Митница' }, { x: 60, y: 86, l: '🌲 Гора ↓' }, { x: 132, y: 17, l: 'Цех' }, { x: 87, y: 35, l: 'Бистро' }, { x: 153, y: 62, l: '🏍 Автосалон' }];
 const Render = {
   canvas: null, ctx: null, zoom: 1, dpr: 0, dprCap: 1, cam: { x: 0, y: 0 }, t: 0, snapCam: true,
   _ents: [], _frameMs: 16, _adaptT: 0, _miniT: 0, _vig: null, _glow: null, _winGlow: null,
@@ -329,7 +329,17 @@ const Render = {
       case 'B': ctx.fillStyle = '#8a5a33'; rr(ctx, x + 2, y + 9, TILE - 4, 12, 2); ctx.fill(); ctx.fillStyle = '#a86b3d'; ctx.fillRect(x + 2, y + 11, TILE - 4, 2); ctx.fillRect(x + 2, y + 15, TILE - 4, 2); ctx.fillStyle = '#5e3d22'; ctx.fillRect(x + 4, y + 21, 4, 8); ctx.fillRect(x + 24, y + 21, 4, 8); break;
       case 'N': ctx.fillStyle = '#3f4a5a'; rr(ctx, x + 7, y + 6, 18, 22, 3); ctx.fill(); ctx.fillStyle = '#2c3543'; ctx.fillRect(x + 5, y + 3, 22, 5); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 10, y + 10, 2, 14); break;
       case 'K': ctx.fillStyle = '#d64545'; ctx.fillRect(x, y + 6, TILE, TILE - 6); for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#d64545'; ctx.fillRect(x + i * 8, y, 8, 8); } ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('K', x + 16, y + 24); ctx.textAlign = 'left'; break;
-      case 'i': { const left = m.id === 'othertown'; const down = (m.id === 'town' && ty > 70) || m.id === 'forest'; ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 30, 10, 3, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = '#6b6b6b'; ctx.fillRect(x + 14, y + 12, 4, 19); ctx.fillStyle = '#1e6f3a'; rr(ctx, x + 1, y + 2, 30, 14, 3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath(); if (down) { ctx.moveTo(x + 16, y + 3); ctx.lineTo(x + 16, y + 13); ctx.moveTo(x + 11, y + 8); ctx.lineTo(x + 16, y + 14); ctx.lineTo(x + 21, y + 8); } else if (left) { ctx.moveTo(x + 23, y + 9); ctx.lineTo(x + 9, y + 9); ctx.moveTo(x + 14, y + 4); ctx.lineTo(x + 8, y + 9); ctx.lineTo(x + 14, y + 14); } else { ctx.moveTo(x + 9, y + 9); ctx.lineTo(x + 23, y + 9); ctx.moveTo(x + 18, y + 4); ctx.lineTo(x + 24, y + 9); ctx.lineTo(x + 18, y + 14); } ctx.stroke(); ctx.lineWidth = 1; break; }
+      case 'i': { // текстова табела — нов играч да намира гората/фермата/салона
+        const txt = m.id === 'forest' ? 'ГРАД ↑' : m.id === 'othertown' ? '← ГРАД' : (ty > 70 && tx < 100) ? '🌲 ГОРА ↓' : tx > 140 && ty > 60 ? '🏍 АВТОСАЛОН' : tx > 140 && ty < 50 ? '🐐 КОШАРА' : tx > 150 ? 'ДРУГ ГРАД →' : 'ЦЕХ';
+        const w = Math.max(52, txt.length * 7.4);
+        ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 30, 10, 3, 0, 0, 6.28); ctx.fill();
+        ctx.fillStyle = '#6b6b6b'; ctx.fillRect(x + 14, y + 14, 4, 17);
+        ctx.fillStyle = txt.indexOf('ГОРА') >= 0 ? '#14532d' : txt.indexOf('КОШАРА') >= 0 ? '#713f12' : '#1e3a8a';
+        rr(ctx, x + 16 - w / 2, y - 4, w, 19, 4); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; rr(ctx, x + 16 - w / 2, y - 4, w, 19, 4); ctx.stroke(); ctx.lineWidth = 1;
+        ctx.fillStyle = '#fff'; ctx.font = '900 10.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(txt, x + 16, y + 9.5); ctx.textAlign = 'left';
+        break; }
       case 'u': ctx.fillStyle = '#334155'; ctx.fillRect(x + 2, y, TILE - 4, TILE); ctx.fillStyle = '#f59e0b'; for (let i = 0; i < 4; i++) ctx.fillRect(x + 4, y + 4 + i * 7, TILE - 8, 3); ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📦', x + 16, y + 22); ctx.textAlign = 'left'; break;
       case 's': ctx.fillStyle = '#6b4426'; ctx.fillRect(x, y + 3, TILE, TILE - 6); ctx.fillStyle = '#a86b3d'; ctx.fillRect(x + 2, y + 7, TILE - 4, 4); ctx.fillRect(x + 2, y + 19, TILE - 4, 4); ['#ffcf5c', '#4ecdc4', '#ff8b94'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x + 4 + i * 9, y + 11, 7, 7); }); ctx.fillStyle = '#fff'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('РАФТ', x + 16, y + 30); ctx.textAlign = 'left'; break;
       case 'w': ctx.fillStyle = '#8a5a33'; [0, 1, 2].forEach(r => { for (let i = 0; i < 3 - (r === 2 ? 1 : 0); i++) { ctx.beginPath(); ctx.arc(x + 8 + i * 9 + r * 4, y + 24 - r * 7, 4.5, 0, 6.28); ctx.fill(); ctx.fillStyle = '#d9b38c'; ctx.beginPath(); ctx.arc(x + 8 + i * 9 + r * 4, y + 24 - r * 7, 2.6, 0, 6.28); ctx.fill(); ctx.fillStyle = '#8a5a33'; } }); break;
@@ -450,7 +460,7 @@ const Render = {
     else if (n.kind === 'buyer') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#57534e', skin: '#d9b38c', hair: '#292524', shades: true, bag: true })); this.bubble(ctx, n, '💸'); }
     else if (n.kind === 'walker') { this.human(ctx, n, Object.assign(o, { r: 10, head: 7.5, tall: true, body: n.color, skin: n.skin || '#ffd9b3', hair: n.hair, cap: n.hat, bag: n.bag, pants: '#374151' })); if (Save.data.rain) { ctx.fillStyle = 'rgba(37,99,235,0.9)'; ctx.beginPath(); ctx.arc(n.x, n.y - 16, 15, Math.PI, 6.29); ctx.fill(); ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(n.x, n.y - 16); ctx.lineTo(n.x, n.y - 2); ctx.stroke(); } else if (dist(n.x, n.y, Game.player.x, Game.player.y) < 3.4 * TILE && Math.sin(this.t * 0.7 + n.bob) > 0.86) this.bubble(ctx, n, '💬'); }
     else if (n.kind === 'pet') this.pet(ctx, n);
-    else if (n.kind === 'ivan') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#0f766e', skin: '#f1c9a5', hair: '#374151', cap: '#f59e0b', apron: true, bag: true })); this.bubble(ctx, n, '📦'); }
+    else if (n.kind === 'ivan') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#0f766e', skin: '#f1c9a5', hair: '#374151', cap: '#f59e0b', apron: true, bag: true })); this.bubble(ctx, n, n.bub || '🧑‍🌾'); }
     else if (n.kind === 'customs') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#334155', skin: '#f1c9a5', hair: '#1f2937', cap: '#f59e0b', badge: true, bag: true })); this.bubble(ctx, n, '📦'); }
     else if (n.kind === 'woodtrader') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#b45309', skin: '#e8b98a', hair: '#4a2c12', hat: true, apron: true })); this.bubble(ctx, n, '🪵'); }
     else if (n.kind === 'farmtrader') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#65a30d', skin: '#e8b98a', hair: '#6b4426', hat: true, apron: true })); this.bubble(ctx, n, '🐐'); }
@@ -497,7 +507,8 @@ const Render = {
   animal(ctx, a) {
     const T = Economy.ANIMALS[a.type], bob = Math.sin(a.bob) * 1.5, x = a.x, y = a.y + bob, flip = Math.cos(a.dir) < 0 ? -1 : 1;
     ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, a.y + 9, 13, 5, 0, 0, 6.28); ctx.fill();
-    ctx.save(); ctx.translate(x, y); ctx.scale(flip, 1);
+    const baby = !Economy.isAdult(a), bs = baby ? 0.62 : 1;
+    ctx.save(); ctx.translate(x, y); ctx.scale(flip * bs, bs);
     const legs = c => { ctx.fillStyle = c; ctx.fillRect(-8, 4, 3, 7 + (a.state === 'walk' ? Math.sin(a.bob * 2) * 2 : 0)); ctx.fillRect(5, 4, 3, 7 - (a.state === 'walk' ? Math.sin(a.bob * 2) * 2 : 0)); };
     switch (a.type) {
       case 'goat': legs('#c9b79c'); ctx.fillStyle = '#f1ebdd'; ctx.strokeStyle = 'rgba(0,0,0,0.3)'; rr(ctx, -11, -6, 22, 12, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#f1ebdd'; ctx.beginPath(); ctx.arc(11, -8, 6, 0, 6.28); ctx.fill(); ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(9, -13); ctx.lineTo(7, -18); ctx.moveTo(13, -13); ctx.lineTo(13, -18); ctx.stroke(); ctx.fillStyle = '#d9c7a8'; ctx.fillRect(10, -3, 3, 5); ctx.fillStyle = '#1a1a2e'; ctx.beginPath(); ctx.arc(13, -9, 1.3, 0, 6.28); ctx.fill(); break;
@@ -510,6 +521,7 @@ const Render = {
     ctx.restore();
     if (a.ready) { ctx.fillStyle = '#f2d16b'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', x, y - 20); ctx.textAlign = 'left'; }
     if (a.hunger < 25) { ctx.fillStyle = 'rgba(255,80,80,0.9)'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('глад!', x, y - 28 + (a.ready ? -14 : 0)); ctx.textAlign = 'left'; }
+    if (baby) { ctx.fillStyle = '#fde68a'; ctx.font = '800 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(Economy.ANIMALS[a.type].baby + ' · расте ' + Math.max(1, Economy.ANIMALS[a.type].grow - Math.floor(a.ageDays || 0)) + 'д', x, a.y + 40); ctx.textAlign = 'left'; }
   },
   vehicle(ctx, type, x, y, dir, driven, colOverride, state) {
     const steer = state && typeof state.steer === 'number' ? state.steer : 0;
@@ -546,19 +558,29 @@ const Render = {
       if (wood) { ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(x + 30, y - 18, 9, 0, 6.28); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(wood), x + 30, y - 14.5); ctx.textAlign = 'left'; }
       return;
     }
-    if (type === 'scooter') {
-      const col = colOverride || '#f43f5e', wa = state ? (state.wheel || 0) : 0;
-      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, 5, 22, 8, 0, 0, 6.29); ctx.fill();
-      for (const wx of [-15, 15]) { ctx.fillStyle = '#14171c'; ctx.beginPath(); ctx.arc(wx, 0, 6, 0, 6.29); ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(wx - Math.cos(wa) * 4, -Math.sin(wa) * 4); ctx.lineTo(wx + Math.cos(wa) * 4, Math.sin(wa) * 4); ctx.stroke(); }
-      ctx.fillStyle = col; rr(ctx, -16, -5, 27, 10, 5); ctx.fill();
-      ctx.fillStyle = '#1f2937'; rr(ctx, -13, -4, 13, 8, 3); ctx.fill(); // седалка
-      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(16, -2); ctx.stroke();
-      ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(17, 0, 2.6, 0, 6.29); ctx.fill();
-      ctx.fillStyle = braking ? '#ff2222' : '#c2413a'; ctx.beginPath(); ctx.arc(-17, 0, 2.2, 0, 6.29); ctx.fill();
-      // водач с каска
-      ctx.fillStyle = '#2563eb'; rr(ctx, -6, -5, 10, 10, 4); ctx.fill();
-      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(1, 0, 5, 0, 6.29); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(3, -2, 2.4, 0, 6.29); ctx.fill();
+    if (type === 'scooter' || type === 'moped' || type === 'motorcycle' || type === 'motor') {
+      const big = type === 'motorcycle' || type === 'motor';
+      const col = colOverride || (Save.data.vehiclePaint && Save.data.vehiclePaint[type === 'motor' ? 'motor' : 'scooter']) || (big ? '#111827' : '#f43f5e');
+      const wa = state ? (state.wheel !== undefined ? state.wheel : state.wheelAngle || 0) : 0;
+      const L2 = big ? 21 : 17;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, 5, L2 + 5, 8, 0, 0, 6.29); ctx.fill();
+      for (const wx of [-L2, L2]) { ctx.fillStyle = '#14171c'; ctx.beginPath(); ctx.arc(wx, 0, big ? 7 : 6, 0, 6.29); ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(wx - Math.cos(wa) * 4.5, -Math.sin(wa) * 4.5); ctx.lineTo(wx + Math.cos(wa) * 4.5, Math.sin(wa) * 4.5); ctx.stroke(); }
+      ctx.fillStyle = col; rr(ctx, -L2, big ? -6 : -5, L2 * 1.55, big ? 12 : 10, 6); ctx.fill();
+      ctx.fillStyle = '#1f2937'; rr(ctx, -L2 + 2, -4, big ? 17 : 13, 8, 3); ctx.fill(); // седалка
+      if (big) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(4, -7); ctx.lineTo(L2 + 3, -3); ctx.lineTo(L2 + 3, 3); ctx.lineTo(6, 7); ctx.closePath(); ctx.fill(); }
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(L2 - 4, 0); ctx.lineTo(L2 + 1, -2); ctx.stroke();
+      ctx.fillStyle = '#93c5fd'; ctx.beginPath(); ctx.ellipse(L2 - 6, -8, 3.4, 2, 0.4, 0, 6.29); ctx.ellipse(L2 - 6, 8, 3.4, 2, -0.4, 0, 6.29); ctx.fill(); // огледала
+      ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(L2 + 2, 0, 2.8, 0, 6.29); ctx.fill();
+      ctx.fillStyle = braking ? '#ff2222' : '#c2413a'; if (braking) { ctx.shadowColor = '#ff2222'; ctx.shadowBlur = 8; }
+      ctx.beginPath(); ctx.arc(-L2 - 2, 0, 2.4, 0, 6.29); ctx.fill(); ctx.shadowBlur = 0;
+      if (state && state.blink && Math.floor(this.t * 2.4) % 2 === 0) { ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(L2, state.blink < 0 ? -7 : 7, 2.8, 0, 6.29); ctx.fill(); }
+      // ездач с каска (паркираният мотор на играча е без ездач)
+      if (driven || state) {
+        ctx.fillStyle = big ? '#111827' : '#2563eb'; rr(ctx, -7, -5, 12, 10, 4); ctx.fill();
+        ctx.strokeStyle = big ? '#111827' : '#2563eb'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(2, -4); ctx.lineTo(L2 - 5, -6); ctx.moveTo(2, 4); ctx.lineTo(L2 - 5, 6); ctx.stroke();
+        ctx.fillStyle = col === '#111827' ? '#f59e0b' : '#facc15'; ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, 6.29); ctx.fill(); // каска
+        ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(2.6, 0, 3, -0.9, 0.9); ctx.fill(); // визьор
+      }
       ctx.restore(); return;
     }
     const isVan = type === 'van' || type === 'truck' || type === 'minibus' || type === 'bus' || type === 'ambulance' || type === 'firetruck';
@@ -795,7 +817,10 @@ const Render = {
     }
     c.imageSmoothingEnabled = false; c.drawImage(m._mini, 0, 0, cv.width, cv.height);
     if (m.id === 'town') {
-      for (const p of POIS) { c.fillStyle = '#fff'; c.fillRect(p.x * sx - 1, p.y * sy - 1, 3, 3); }
+      for (const p of POIS) { c.fillStyle = '#facc15'; c.fillRect(p.x * sx - 1, p.y * sy - 1, 3, 3); }
+      c.font = '800 8px system-ui'; c.textAlign = 'center';
+      for (const p of POIS) { if (!/Кошара|Автосалон|Гора|Цех|Митница/.test(p.l)) continue; const lx = clamp(p.x * sx, 26, cv.width - 26), ly = clamp(p.y * sy - 4, 9, cv.height - 3); c.fillStyle = 'rgba(15,23,42,0.85)'; const w = c.measureText(p.l).width + 6; c.fillRect(lx - w / 2, ly - 8, w, 10); c.fillStyle = '#fff'; c.fillText(p.l, lx, ly); }
+      c.textAlign = 'left';
       // приети срещи — златни пулсиращи точки
       for (const mm of Save.data.msgs.msgr) {
         if (mm.status !== 'accepted' || mm.map !== 'town') continue;
@@ -809,14 +834,14 @@ const Render = {
       c.fillStyle = col; c.fillRect(n.x / TILE * sx - 1, n.y / TILE * sy - 1, 2.5, 2.5);
     }
     for (const t of Game.traffic) { c.fillStyle = 'rgba(255,255,255,0.75)'; c.fillRect(t.x / TILE * sx - 1, t.y / TILE * sy - 1, 2, 2); }
-    for (const v of Game.vehiclesHere()) { c.fillStyle = v.v === 'car' ? '#ff4d4d' : v.v === 'van' ? '#1d4ed8' : '#b45309'; c.fillRect(v.x / TILE * sx - 1.5, v.y / TILE * sy - 1.5, 3.5, 3.5); }
+    for (const v of Game.vehiclesHere()) { c.fillStyle = v.v === 'car' ? '#ff4d4d' : v.v === 'van' ? '#1d4ed8' : v.v === 'scooter' ? '#f43f5e' : v.v === 'motor' ? '#111827' : '#b45309'; c.fillRect(v.x / TILE * sx - 1.5, v.y / TILE * sy - 1.5, 3.5, 3.5); }
     if (typeof COLLECTIBLES !== 'undefined' && Save.data.v51) for (const col of COLLECTIBLES) {
       if (col.map !== m.id || Save.data.v51.collectibles[col.id]) continue;
       if (dist(Game.player.x, Game.player.y, col.x * TILE, col.y * TILE) > 12 * TILE) continue; // подсказка само наблизо
       c.fillStyle = '#facc15'; c.beginPath(); c.arc(col.x * sx, col.y * sy, 2.4 + Math.sin(this.t * 5) * 0.7, 0, 6.28); c.fill();
     }
     // v5.2: tutorial цел — пулсиращ пръстен на миникартата
-    if (typeof V52 !== 'undefined') { const tg = V52.target(); if (tg && tg.map === m.id) { const r3 = 4 + Math.sin(this.t * 5) * 1.4; c.strokeStyle = '#5cf2a8'; c.lineWidth = 2; c.beginPath(); c.arc(tg.x * sx, tg.y * sy, r3, 0, 6.28); c.stroke(); c.fillStyle = '#5cf2a8'; c.beginPath(); c.arc(tg.x * sx, tg.y * sy, 1.8, 0, 6.28); c.fill(); } }
+    if (typeof V52 !== 'undefined') { const tg = V52.target(); if (tg && tg.map === m.id) { const r3 = 4 + Math.sin(this.t * 5) * 1.4; c.strokeStyle = '#facc15'; c.lineWidth = 2; c.beginPath(); c.arc(tg.x * sx, tg.y * sy, r3, 0, 6.28); c.stroke(); c.fillStyle = '#facc15'; c.beginPath(); c.arc(tg.x * sx, tg.y * sy, 1.8, 0, 6.28); c.fill(); } }
     c.fillStyle = '#ff4d4d'; c.beginPath(); c.arc(Game.player.x / TILE * sx, Game.player.y / TILE * sy, 3, 0, 6.28); c.fill();
     c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(Game.player.x / TILE * sx, Game.player.y / TILE * sy);
     c.lineTo(Game.player.x / TILE * sx + Math.cos(Game.player.dir) * 6, Game.player.y / TILE * sy + Math.sin(Game.player.dir) * 6); c.stroke();

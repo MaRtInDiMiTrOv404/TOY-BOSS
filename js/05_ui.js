@@ -80,13 +80,13 @@ const UI = {
     const site = this._set('hudSite', '💻 поръчки: ' + d.site.orders.length + (Site.ivanActive() ? ' · Иван 🤖' : ''));
     if (site) site.classList.toggle('hidden', !d.site.orders.length);
     const n = Economy.animalsInPasture().length;
-    const farm = this._set('hudFarm', '🐐 ' + n + ' · сено ' + d.farm.hay + (Site.ivanActive() && d.ivanFarm.n ? ' · Иван събра ' + d.ivanFarm.n : ''));
+    const sum53 = Economy.farmSummary(); const farm = this._set('hudFarm', '🐐 ' + n + '/' + sum53.cap + (sum53.young ? ' (малки ' + sum53.young + ')' : '') + ' · сено ' + d.farm.hay + ' · чистота ' + sum53.clean + '%' + (sum53.daysToBreed !== null ? ' · 🍼 след ' + sum53.daysToBreed + 'д' : '') + (Site.ivanActive() && d.ivanFarm.n ? ' · Иван събра ' + d.ivanFarm.n : ''));
     if (farm) farm.classList.toggle('hidden', !n);
     const cargoN = Economy.vanCargoCount(), customsN = Economy.customsCount(), shelfN = Economy.shelfCount();
     const cargo = this._set('hudCargo', '🚐 бус ' + cargoN + '/99 · 🏠 рафт ' + shelfN + '/200' + (customsN ? ' · 📦 митница ' + customsN : '') + (d.forest.cartWood ? ' · 🪵 каруца ' + d.forest.cartWood + '/' + Save.data.forest.cartCap + '' : ''));
     if (cargo) cargo.classList.toggle('hidden', !(d.owned.van || customsN || shelfN || d.forest.cartWood));
     const kmh = Game.player ? Math.round(Math.abs(Game.player.speed || 0) * KMH_FACTOR) : 0;
-    const drv = this._set('hudDrive', !Game.driving ? '' : Game.driving === 'car' ? '🚗 ↑ газ · ↓ спирачка · ←/→ волан · Space ръчна' : Game.driving === 'van' ? '🚐 товар ' + cargoN + '/99 · ↑ газ · ↓ спирачка · ←/→ волан' : '🐴 дърва ' + d.forest.cartWood + '/' + Save.data.forest.cartCap + ' · ↑ тръгвай · ↓ спирай · ←/→ завивай');
+    const drv = this._set('hudDrive', !Game.driving ? '' : Game.driving === 'car' ? '🚗 ↑ газ · ↓ спирачка · ←/→ волан · Space ръчна' : Game.driving === 'van' ? '🚐 товар ' + cargoN + '/99 · ↑ газ · ↓ спирачка · ←/→ волан' : Game.driving === 'scooter' ? '🛵 скутер · ↑ газ · ↓ спирачка · ←/→ завиване · Space ръчна · без товар' : Game.driving === 'motor' ? '🏍 мотор · ↑ газ · ↓ спирачка · ←/→ завиване · Space ръчна · без товар' : '🐴 дърва ' + d.forest.cartWood + '/' + Save.data.forest.cartCap + ' · ↑ тръгвай · ↓ спирай · ←/→ завивай');
     if (drv) drv.classList.toggle('hidden', !Game.driving);
     const dc = this._el('driveControls');
     if (dc) dc.classList.toggle('hidden', !(Game.driving && this.touchMode));
@@ -159,7 +159,7 @@ const UI = {
   },
   tabMachines(c) {
     const o = Save.data.owned, list = el('div', 'grid'); c.appendChild(list);
-    [['press', 'Преса за играчки', '+30% цена на изработените'], ['toolcart', 'Тележка с инструменти', '+4 места'], ['bike', 'Колело', 'По-бързо'], ['cart', 'Количка', '+6 места'], ['phone', 'Телефон', 'Клиенти от всяко място'], ['computer', 'Компютър', 'Сайт и онлайн продажи'], ['car', 'Кола', 'Бързо пътуване'], ['van', 'Бус', 'стока ' + Economy.vanCargoCount() + '/99'], ['chainsaw', 'Резачка', 'дърва в гората'], ['horseCart', 'Кон с каруца', 'дърва ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + ''], ['barn', 'Кошара', 'Ферма'], ['milker', 'Машина за доене', 'Автоматично мляко'], ['hayloft', 'Сеновал', 'Храната стига за 2× повече'], ['bigfence', 'Голяма ограда', '+20% продукция']].forEach(([k, n, d]) => list.appendChild(el('div', 'item machine', Sprites.img(k) + '<b>' + n + '</b><span>' + (o[k] ? 'има се ✓' : 'няма') + '</span><em>' + d + '</em>')));
+    [['press', 'Преса за играчки', '+30% цена на изработените'], ['toolcart', 'Тележка с инструменти', '+4 места'], ['bike', 'Колело', 'По-бързо'], ['cart', 'Количка', '+6 места'], ['phone', 'Телефон', 'Клиенти от всяко място'], ['computer', 'Компютър', 'Сайт и онлайн продажи'], ['scooter', 'Скутер „Бръм“', '400 лв · бърз, без товар'], ['motor', 'Мотор „Вихър“', '1300 лв · най-бърз, без товар'], ['car', 'Кола', 'Бързо пътуване'], ['van', 'Бус', 'стока ' + Economy.vanCargoCount() + '/99'], ['chainsaw', 'Резачка', 'дърва в гората'], ['horseCart', 'Кон с каруца', 'дърва ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + ''], ['barn', 'Кошара', 'Ферма'], ['milker', 'Машина за доене', 'Автоматично мляко'], ['hayloft', 'Сеновал', 'Храната стига за 2× повече'], ['bigfence', 'Голяма ограда', '+20% продукция · кошара 36 места']].forEach(([k, n, d]) => list.appendChild(el('div', 'item machine', Sprites.img(k) + '<b>' + n + '</b><span>' + (o[k] ? 'има се ✓' : 'няма') + '</span><em>' + d + '</em>')));
   },
   tabMissions(c) {
     Quest.ensure();
@@ -257,6 +257,7 @@ const UI = {
           if (Save.data.money < g.price) { SFX.play('deny'); UI.toast('Нямаш достатъчно пари.'); return; }
           Ledger.spend(g.price, 'shop'); Save.data.owned[g.id] = true;
           if (g.id === 'car' || g.id === 'van') Save.data.vehicles[g.id] = { map: 'town', x: (g.id === 'car' ? 98 : 101) * TILE + 16, y: 12 * TILE + 16 };
+          if (g.id === 'scooter' || g.id === 'motor') { Save.data.vehicles[g.id] = { map: 'town', x: (g.id === 'scooter' ? 95 : 104) * TILE + 16, y: 12 * TILE + 16, dir: 0 }; UI.toast((g.id === 'scooter' ? '🛵 Скутерът' : '🏍 Моторът') + ' те чака на паркинга пред магазина. E за качване · ↑ газ · ↓ спирачка · ←/→ завиване. Без товар — само скорост!', 4800); }
           if (g.id === 'computer') { MAPS.home.grid[2][11] = 'c'; Render.invalidate(MAPS.home); Save.data.mail.unshift({ from: 'Магазинът', subj: 'Компютърът е доставен', body: 'Поставете го на бюрото вкъщи. Не го поставяйте в кошарата. Козите не харесват Костенурка ОС.' }); }
           if (g.id === 'manager') { Save.data.managerPaidDay = Game.day; UI.toast('🧑‍💼 Иван е нает и започва ВЕДНАГА: опакова и изпраща поръчките от сайта, парите влизат сами в баланса. Заплата 40 лв/ден от утре.', 5500); TG.notify('Помощникът Иван', 'Здрасти, шефе! Поръчките от сайта вече са моя работа — ти само дръж стока на склад.'); }
           if (g.id === 'horseCart') { Save.data.vehicles.horseCart = { map: 'forest', x: 36 * TILE + 16, y: 41 * TILE + 16, dir: -Math.PI / 2 }; UI.toast('🐴 Конят с каруцата те чака на поляната в гората (на юг по булеварда).', 4600); }

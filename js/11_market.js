@@ -80,7 +80,8 @@ const OLX = {
     else if (listing.t === 'card') { const c = Cards.roll(listing.r === 'S'); c.r = listing.r; c.name = choice(CARD_SETS[c.set][listing.r]); Save.data.cards.push(c); Cards.checkSets(); UI.toast('Купена карта: „' + c.name + '“ (' + RARITY[c.r].n + ')!'); }
     else if (listing.t === 'animal') {
       if (!Save.data.owned.barn) { Ledger.earn(listing.p, 'olx'); o.bought--; SFX.play('deny'); UI.toast('Нямаш къде да го държиш — първо кошара.'); return false; }
-      const a = { id: Date.now() + Math.random(), type: listing.id, name: choice(ANIMAL_NAMES), hunger: 90, happy: 55, prodT: 0, ready: false };
+      if (Economy.farmFull()) { Ledger.earn(listing.p, 'olx'); o.bought--; Economy._fullToast(); return false; }
+      const a = Economy.makeAnimal(listing.id); a.hunger = 90; a.happy = 55;
       if (Game.mapId === 'town') { a.x = rand(150, 176) * TILE; a.y = rand(15, 34) * TILE; Save.data.farm.animals.push(a); const e = new Animal(a); e.src = a; Game.animals.push(e); }
       else { Save.data.farm.animals.push(a); }
       UI.toast(listing.n.split(' ')[0] + ' „' + a.name + '“ вече пасе в кошарата!');
@@ -209,7 +210,7 @@ UI.biz = function () {
     }
     // активи
     body.appendChild(el('h3', '', 'Активи'));
-    body.appendChild(el('p', 'small', '💼 Пари: ' + Save.data.money + ' лв · 📦 Стока (раница+рафт+склад+бус+митница): ' + Ledger.invValue() + ' лв · 📈 Акции: ' + Bourse.portfolio() + ' лв · 🃏 Колекция: ' + (Ledger.netWorth() - Save.data.money - Ledger.invValue() - Bourse.portfolio() - Math.round(Save.data.farm.animals.reduce((a, an) => a + (Economy.ANIMALS[an.type] ? Economy.ANIMALS[an.type].price * 0.7 : 0), 0))) + ' лв'));
+    body.appendChild(el('p', 'small', '💼 Пари: ' + Save.data.money + ' лв · 📦 Стока (раница+рафт+склад+бус+митница): ' + Ledger.invValue() + ' лв · 📈 Акции: ' + Bourse.portfolio() + ' лв · 🃏 Колекция: ' + (Ledger.netWorth() - Save.data.money - Ledger.invValue() - Bourse.portfolio() - Math.round(Save.data.farm.animals.reduce((a, an) => a + (Economy.ANIMALS[an.type] ? Economy.sellPrice(an) : 0), 0))) + ' лв'));
     // банка
     body.appendChild(el('h3', '', '🏦 Банка „Дядо Панда“'));
     const loan = Save.data.loan;

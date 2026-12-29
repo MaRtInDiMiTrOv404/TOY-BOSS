@@ -223,6 +223,57 @@ const TUT_STEPS = [
     check: () => UI.open === 'pause' || UI.open === 'slots' },
 ];
 
+// v5.3: пълно обучение — 27 стъпки в 8 етапа през всички системи.
+// Първите 9 запазват id/реда (миграция и награди от v5.2 не се чупят).
+const TUT_STAGES = ['Основи', 'Магазин и реклама', 'Внос и логистика', 'Ферма', 'Гора', 'Шофиране и мотор', 'Цех', 'Академия и бизнес'];
+(function () {
+  const meta = { move: [0, 'basics'], action: [0, 'basics'], stock: [0, 'basics'], money: [0, 'basics'], food: [0, 'basics'], phone: [0, 'basics'], online: [0, 'online'], learn: [0, 'academy'], save: [0, 'saves'] };
+  for (const st of TUT_STEPS) { const m = meta[st.id] || [0, 'basics']; st.stage = m[0]; st.chapter = m[1]; }
+  const S53 = () => (Save.data.v53 && Save.data.v53.stats) || {};
+  TUT_STEPS.push(
+    { id: 'ad', stage: 1, chapter: 'online', icon: '📣', title: 'Пусни реклама', text: 'Компютър вкъщи → ЛайкБук Ads: избери аудитория и креатив, сложи дневен бюджет. Рекламата носи поръчки, докато спиш.', reward: 20, target: { map: 'town', x: 77, y: 19, label: 'вкъщи (компютър)' },
+      check: () => (Save.data.ads.campaigns || []).length > 0 || (Save.data.stats.ads || 0) > 0 },
+    { id: 'onlinesale', stage: 1, chapter: 'online', icon: '🛍', title: 'Онлайн продажба', text: 'Дръж стока на рафта у дома/в склада — поръчките от сайта се опаковат и изпращат (Иван го прави сам).', reward: 20, target: { map: 'town', x: 77, y: 19, label: 'вкъщи' },
+      check: () => (Save.data.site.sales || 0) > 0 || (Save.data.site.totalEarned || 0) > 0 },
+    { id: 'import', stage: 2, chapter: 'import', icon: '📦', title: 'Внос и митница', text: 'Компютър → Внос: поръчай евтина стока. Без склад пристига на митницата (до Районното) — вземи я с буса.', reward: 25, target: { map: 'town', x: 139, y: 36, label: 'митницата' },
+      check: () => Economy.customsCount() > 0 || Economy.shelfCount() > 0 || Economy.vanCargoCount() > 0 || !!Save.data.owned.warehouse },
+    { id: 'shelf', stage: 2, chapter: 'import', icon: '🏠', title: 'Рафт, склад или бус', text: 'Разтовари буса на рафта у дома (E на рафта вкъщи) — Иван и сайтът продават оттам. Бусът носи 99, рафтът 200.', reward: 20, target: { map: 'town', x: 77, y: 19, label: 'вкъщи (рафт)' },
+      check: () => Economy.shelfCount() > 0 || Economy.vanCargoCount() > 0 || Object.keys(Save.data.wh || {}).length > 0 },
+    { id: 'animal', stage: 3, chapter: 'farm', icon: '🐐', title: 'Купи животно', text: 'Кошарата е на изток (табела 🐐 КОШАРА). Бай Мишо при оградата продава животни веднага; пазарът в другия град е по-евтин. Двойка възрастни ражда малко на всеки 6 дни!', reward: 25, target: { map: 'town', x: 160, y: 39, label: 'бай Мишо при фермата' },
+      check: () => Economy.animalsInPasture().length > 0 || (S53().animalsBought || 0) > 0 },
+    { id: 'ivancare', stage: 3, chapter: 'farm', icon: '🧑‍🌾', title: 'Иван да обслужва животните', text: 'Наеми Иван (магазин) и дръж сено в коритото — той храни, събира цялата продукция и чисти ВСИЧКИ животни сам. Заплата 40 лв/ден.', reward: 25, target: { map: 'town', x: 163, y: 38, label: 'порта на кошарата' },
+      check: () => (S53().ivanServed || 0) > 0 || Save.data.ivanFarm.n > 0 },
+    { id: 'farmsell', stage: 3, chapter: 'farm', icon: '💰', title: 'Продай продукция или животно', text: 'Продукцията се продава като стока, а животни се продават при бай Мишо: възрастно 65% от цената, малко 35%. Панелът на кошарата показва всичко.', reward: 25, target: { map: 'town', x: 160, y: 39, label: 'бай Мишо (продажба)' },
+      check: () => (S53().animalsSold || 0) > 0 || Save.data.farm.collected > 0 },
+    { id: 'chainsaw', stage: 4, chapter: 'horse', icon: '🪚', title: 'Купи резачка', text: 'Гората е на юг по булеварда (табели 🌲 ГОРА ↓ и маркер на миникартата). Бай Кольо на поляната продава резачка за 450 лв.', reward: 25,
+      target: () => Game.mapId === 'forest' ? { map: 'forest', x: 40, y: 42, label: 'бай Кольо в гората' } : { map: 'town', x: 60, y: 86, label: '🌲 Гората ↓ (юг)' },
+      check: () => !!Save.data.owned.chainsaw },
+    { id: 'chop', stage: 4, chapter: 'horse', icon: '🌲', title: 'Отрежи дърво', text: 'В гората: E до дърво с резачката (~3 сек) = 3–5 трупи. Докарай каруцата наблизо, иначе носиш само 5 в раницата.', reward: 20,
+      target: () => Game.mapId === 'forest' ? { map: 'forest', x: 36, y: 30, label: 'дървета в гората' } : { map: 'town', x: 60, y: 86, label: '🌲 Гората ↓ (юг)' },
+      check: () => (Save.data.forest.chopped || 0) > 0 || Economy.count('wood') > 0 || Save.data.forest.cartWood > 0 },
+    { id: 'horsecart', stage: 4, chapter: 'horse', icon: '🐴', title: 'Кон с каруца', text: '850 лв при бай Кольо (или в магазина). Каруцата носи 30 трупи и се кара със стрелки: ↑ тръгвай, ↓ спирай, ←/→ завивай, Space „Тпру!“', reward: 30,
+      target: () => Game.mapId === 'forest' ? { map: 'forest', x: 40, y: 42, label: 'бай Кольо в гората' } : { map: 'town', x: 60, y: 86, label: '🌲 Гората ↓ (юг)' },
+      check: () => !!Save.data.owned.horseCart },
+    { id: 'woodsell', stage: 4, chapter: 'horse', icon: '🪵', title: 'Продай дърва', text: 'Трупите се продават при бай Кольо по 18 лв; договорът плаща 24 лв + 150 бонус за 60 трупи за 5 дни.', reward: 25,
+      target: () => Game.mapId === 'forest' ? { map: 'forest', x: 40, y: 42, label: 'бай Кольо (продажба)' } : { map: 'town', x: 60, y: 86, label: '🌲 Гората ↓ (юг)' },
+      check: () => (Save.data.forest.sold || 0) > 0 || (Save.data.stats.woodSold || 0) > 0 },
+    { id: 'drive', stage: 5, chapter: 'driving', icon: '🚗', title: 'Карай превозно средство', text: 'E до кола/бус/каруца/скутер/мотор. ↑ газ · ↓ спирачка · ←/→ завиване · Space ръчна · H клаксон. Километражът е долу вдясно.', reward: 20, target: { map: 'town', x: 153, y: 62, label: '🏍 автосалонът' },
+      check: () => !!Game.driving || (Save.data.owned.car || Save.data.owned.van || Save.data.owned.horseCart || Save.data.owned.scooter || Save.data.owned.motor) },
+    { id: 'moto', stage: 5, chapter: 'driving', icon: '🏍', title: 'Купи скутер или мотор', text: 'Автосалонът (югоизток, табела 🏍) и магазинът: скутер 400 лв, мотор 1300 лв. Бързи и маневрени, но без товар.', reward: 30, target: { map: 'town', x: 153, y: 62, label: '🏍 автосалонът (мотори)' },
+      check: () => !!(Save.data.owned.scooter || Save.data.owned.motor) },
+    { id: 'motoride', stage: 5, chapter: 'driving', icon: '🛵', title: 'Карай скутера/мотора', text: 'E до мотора, после ↑ газ, ←/→ завивай като моторите в трафика. Спри напълно и E, за да слезеш и паркираш.', reward: 25, target: { map: 'town', x: 153, y: 62, label: '🏍 автосалонът' },
+      check: () => Game.driving === 'scooter' || Game.driving === 'motor' || (S53().motoKm || 0) > 0.05 },
+    { id: 'factory', stage: 6, chapter: 'factory', icon: '🏭', title: 'Цех: наем или покупка', text: 'Цехът е в индустриалния район на север (табела ЦЕХ): наем 800 депозит + 120/ден или покупка 6000 лв.', reward: 40, target: { map: 'town', x: 132, y: 17, label: '🏭 цехът' },
+      check: () => !!(Save.data.factory.owned || Save.data.factory.rented) },
+    { id: 'produce', stage: 6, chapter: 'factory', icon: '⚙️', title: 'Произведи продукт', text: 'Машина + суровини + опашка в цеха = собствена продукция с твой бранд. Следи себестойността срещу продажната цена.', reward: 40, target: { map: 'town', x: 132, y: 17, label: '🏭 цехът' },
+      check: () => (Save.data.factory.produced || 0) > 0 || (Save.data.stats.produced || 0) > 0 },
+    { id: 'academy2', stage: 7, chapter: 'academy', icon: '🎓', title: 'Сертификат от Академията', text: 'Завърши ниво в Академията (компютър вкъщи): уроци + тест = сертификат с реален бонус завинаги.', reward: 40, target: { map: 'town', x: 77, y: 19, label: 'вкъщи (Академия)' },
+      check: () => (Save.data.academy.certs || []).length > 0 || (Save.data.stats.lessons || 0) >= 3 },
+    { id: 'biz', stage: 7, chapter: 'business', icon: '📊', title: 'Бизнес център', text: 'Отвори Бизнес центъра (телефон/пауза): P&L, KPI, марж и кеш резерв. Печалбата се гледа там, не по усещане.', reward: 30, target: null,
+      check: () => (S53().bizSeen || 0) > 0 || UI.open === 'biz' },
+  );
+})();
+
 const TUT_CHAPTERS = [
   { id: 'basics', icon: '🚶', title: 'Основи и управление', desc: 'Движение, E, раница, първи пари, квартали.',
     steps: [
@@ -233,18 +284,19 @@ const TUT_CHAPTERS = [
       ['🎯', 'Цели и мисии', 'Дневните бизнес цели са в HUD-а (клик → Бизнес център), а 3-те дневни мисии — в раницата.'],
       ['🔔', 'Известия соло', 'Текстовете излизат един по един горе и не спират играта. ✕ или клавиш X затваря; баджът 🔔 показва чакащи. Настройка: Настройки → Известия.'],
     ], tip: 'Бизнес съвет: първо продай нещо малко, после реинвестирай. Кешът в джоба е по-важен от стоката на рафта.' },
-  { id: 'driving', icon: '🚗', title: 'Шофиране със стрелки и километраж', desc: 'Кола, бус и каруца — еднакво управление.',
+  { id: 'driving', icon: '🚗', title: 'Шофиране със стрелки и километраж', desc: 'Скутер, мотор, кола, бус и каруца — еднакво управление.',
     steps: [
       ['⬆️', 'Газ и спирачка', '↑ = газ, ↓ = спирачка, а след спиране — задна. WASD работи като алтернатива (W/S).'],
       ['⬅️➡️', 'Волан', '←/→ завиват наляво/надясно; завоят зависи от скоростта — бавно в завой, бързо на права.'],
       ['🅿', 'Ръчна спирачка', 'Space спира силно (при коня — „Тпру!“). H е клаксон — внимавай край полиция!'],
       ['📱', 'На телефон', 'Големи педали ГАЗ/СПИРАЧКА, волан ◀ ▶, бутон 🅿 и 📯. Джойстикът също кара.'],
       ['🧭', 'Километраж', 'Аналогов циферблат долу вдясно: км/ч, предавка D/N/R, ГАЗ/СПИР/🅿. Каруцата има малък скоростомер с конче.'],
-      ['🚦', 'Трафик', 'Светофарът на кръстовището работи, колите дават мигач и спират зад теб. Спри напълно и натисни E, за да слезеш.'],
+      ['🏍', 'Скутер и мотор', 'Автосалонът (югоизток) и магазинът: скутер „Бръм“ 400 лв (~83 км/ч), мотор „Вихър“ 1300 лв (~123 км/ч). Бързи и маневрени, но БЕЗ товар. В трафика моторите лавират с ездач и каска и бибиткат.'],
+      ['🚦', 'Трафик', 'Светофарът на кръстовището работи, колите дават мигач и спират зад теб. Спри напълно и натисни E, за да слезеш и паркираш.'],
     ], tip: 'Труд съвет: бусът е за стока (99 бр.), колата — за бързина, каруцата — за дърва. Не карай животни в буса!' },
-  { id: 'horse', icon: '🐴', title: 'Кон, каруца и дърва', desc: 'Гората, резачката и договорите на бай Кольо.',
+  { id: 'horse', icon: '🐴', title: 'Кон, каруца и дърва', desc: 'Табели 🌲 ГОРА ↓, резачка, кон, каруца и договори.',
     steps: [
-      ['🌲', 'Гората', 'На юг по булеварда (знаците ↓). На поляната са дърварят бай Кольо и оборът.'],
+      ['🌲', 'Гората', 'На юг по булеварда — следвай табелите „🌲 ГОРА ↓“ и етикета на миникартата. На поляната са дърварят бай Кольо и оборът.'],
       ['🪚', 'Резачка', '450 лв при бай Кольо. Докарай каруцата до дърветата, слез и E до дърво — ~3 сек, 3–5 трупи.'],
       ['🐴', 'Кон с каруца', '850 лв, носи 30 трупи (ъпгрейд 45/60). Кара се със стрелки като кола, само по-бавно и с копита.'],
       ['🪵', 'Продажба', 'Трупите се продават при бай Кольо по 18 лв. Договор: 60 трупи по 24 лв + 150 бонус за 5 дни.'],
@@ -268,13 +320,17 @@ const TUT_CHAPTERS = [
       ['🤝', 'Преговори', 'В Бизнес центъра преговаряй веднъж дневно — трайна отстъпка до −18%.'],
       ['🚀', 'Дропшипинг', 'Договор 400 лв: китайските стоки отиват директно при клиента, без да ги пипаш.'],
     ], tip: 'Бизнес съвет: смятай цялата цена — стока + доставка + дефекти + митница. Най-евтината оферта рядко е най-евтина.' },
-  { id: 'farm', icon: '🐐', title: 'Ферма и животни', desc: 'Кошара, сено, мандра, бай Мишо.',
+  { id: 'farm', icon: '🐐', title: 'Ферма и животни', desc: 'Продажба, раждане през 6 дни, Иван за всички животни.',
     steps: [
       ['🏡', 'Кошара', 'От Агро-щанда в другия град. Животните от пазара пристигат с трактор директно в кошарата.'],
-      ['🌾', 'Хранене', 'Сено в коритото; гладните животни бягат. Гал ги с E за щастие и стотинки.'],
-      ['🥛', 'Продукция', 'Мляко, яйца, вълна, трюфели. Иван ги събира сам на рафта/в склада и храни животните.'],
+      ['🌾', 'Хранене', 'Сено в коритото: 1 бала храни 2 животни (сеновал: 4). При малко сено се хранят най-гладните първо. Гал ги с E за щастие.'],
+      ['🥛', 'Продукция', 'Мляко, яйца, вълна, трюфели — само от възрастни. Иван ги събира всички сам на рафта/в склада, храни и чисти.'],
       ['🧀', 'Мандра', '„Зорница“ преработва суровините в по-скъпи продукти — добавена стойност в действие.'],
-      ['👨‍🌾', 'Бай Мишо', 'При оградата продава животни на ×1.6 — скъпо, но без път до другия град. Времето също е пари.'],
+      ['💰', 'Продажба на животни', 'При бай Мишо и в панела на кошарата: избери вид, брой и възраст. Възрастно = 65% от пазарната цена, малко = 35% (кокошка 26/14 лв, крава 585/315 лв). Потвърждаваш — парите влизат в баланса.'],
+      ['🍼', 'Раждане през 6 дни', 'Всяка двойка ВЪЗРАСТНИ от един вид дава 1 малко на всеки 6 игрови дни (пиле, козле, агне, прасенце, малка алпака, теле). Малките растат 2–4 дни, после дават продукция и се продават по-скъпо. Панелът показва дни до следващо раждане.'],
+      ['🏠', 'Капацитет и чистота', 'Кошарата побира 24 животни (голяма ограда: 36). Пълна кошара = няма покупка и раждането чака. Чистотата пада всеки ден; мръсната кошара забавя продукцията.'],
+      ['🧑‍🌾', 'Иван обслужва всички', 'Иван обикаля животните в кошарата: храни ги със сено, събира ЦЯЛАТА готова продукция без лимит и чисти. Без сено или заплата предупреждава ясно. Отчетът е при него (E).'],
+      ['👨‍🌾', 'Бай Мишо', 'При оградата купуваш животни на ×1.6 и сено 8 лв, и ПРОДАВАШ животни. Скъпо, но без път до другия град.'],
     ], tip: 'Труд съвет: фермата е бавен, но сигурен доход. Не я оставяй гладна, докато гониш реклами.' },
   { id: 'factory', icon: '🏭', title: 'Цех и машини', desc: 'Производство, суровини, работници, себестойност.',
     steps: [
@@ -341,9 +397,10 @@ const V52 = {
       this.paintTut();
       this.showIntro({ fresh: true }); // след увода плавно влиза tutorial картата
     } else {
-      v.introSeen = true; // при продължаване уводът НЕ се показва отново
-      if (v.tut.started && !v.tut.done) this.paintTut(); else this.paintTut();
-      UI.toast('Добре дошъл обратно, ' + (slotName || 'бос') + '! Ден ' + Game.day + ' · ' + Save.data.money + ' лв.', 3200, null, { priority: 1, group: 'welcome' });
+      v.introSeen = true; // при продължаване уводът НЕ се показва отново (бутонът 🎬 Увод е в главното меню)
+      this.paintTut();
+      const si = this.stageInfo();
+      UI.toast('Добре дошъл обратно, ' + (slotName || 'бос') + '! Ден ' + Game.day + ' · ' + Save.data.money + ' лв.' + (this.tutActive() ? ' 🎓 Обучението продължава: етап ' + si.stage + '/' + si.stages + ' „' + si.name + '“ (стъпка ' + si.step + '/' + si.steps + '). Уводът е в менюто: 🎬 Увод.' : ''), 4200, null, { priority: 1, group: 'welcome' });
     }
     Save.save();
   },
@@ -422,7 +479,12 @@ const V52 = {
   target() {
     if (!this.tutActive() || this.tut().later) return null;
     const s = this.step();
-    return s && s.target ? s.target : null;
+    if (!s || !s.target) return null;
+    return typeof s.target === 'function' ? s.target() : s.target;
+  },
+  stageInfo() {
+    const s = this.step();
+    return { stage: (s ? s.stage : 0) + 1, stages: TUT_STAGES.length, name: s ? TUT_STAGES[s.stage] : '', step: Math.min(this.tut().step + 1, TUT_STEPS.length), steps: TUT_STEPS.length };
   },
   startTut(restart) {
     const t = this.tut();
@@ -447,7 +509,7 @@ const V52 = {
     const t = this.tut();
     t.done = true; t.later = false;
     Save.data.tutorial.done = true;
-    if (typeof TG !== 'undefined') TG.notify('Менторът бай Бизнес', 'Завърши основите. Сега скалирай: Академия, цех, реклами с ROAS над 2 и резерв за лоши дни.', true);
+    if (typeof TG !== 'undefined') TG.notify('Менторът бай Бизнес', 'Завърши цялото обучение (8 етапа, 27 стъпки): магазин, внос, ферма, гора, мотори, цех и Академия. Сега скалирай с ROAS над 2 и резерв за лоши дни.', true);
   },
   tutCheck() {
     const t = this.tut();
@@ -463,7 +525,7 @@ const V52 = {
     if (typeof SFX !== 'undefined') SFX.play('levelup');
     if (t.step >= TUT_STEPS.length) {
       this.finishTut();
-      UI.toast('🎓 Tutorial завършен!' + (gained ? ' +' + gained + ' лв.' : '') + ' Вече си бос — главите са в Пауза → Tutorials.', 4200, null, { priority: 2, group: 'tutorial' });
+      UI.toast('🎓 Обучението е завършено — всички 8 етапа!' + (gained ? ' +' + gained + ' лв.' : '') + ' Вече си бос — главите са в Пауза → Tutorials.', 4200, null, { priority: 2, group: 'tutorial' });
     } else {
       UI.toast('✅ Стъпка готова' + (gained ? ' (+' + gained + ' лв)' : '') + ' · следваща: ' + this.step().icon + ' ' + this.step().title, 3200, null, { priority: 2, group: 'tutorial' });
     }
@@ -478,11 +540,12 @@ const V52 = {
     const showCard = this.tutActive() && !t.later && !this.introOpen() && Game.state !== 'menu';
     card.classList.toggle('hidden', !showCard);
     chip.classList.toggle('hidden', !(this.tutActive() && t.later && !this.introOpen() && Game.state !== 'menu'));
-    if (this.tutActive()) chip.textContent = '🎓 ' + (t.step + 1) + '/' + TUT_STEPS.length;
+    if (this.tutActive()) { const si = this.stageInfo(); chip.textContent = '🎓 Етап ' + si.stage + '/' + si.stages + ' · ' + si.step + '/' + si.steps; }
     if (!showCard) return;
     const s = this.step();
     const set = (id, html) => { const e = document.getElementById(id); if (e) e.innerHTML = html; };
-    set('tutHead', '<span>' + s.icon + ' Tutorial · стъпка ' + (t.step + 1) + '/' + TUT_STEPS.length + '</span><b>+' + s.reward + ' лв</b>');
+    const si = this.stageInfo();
+    set('tutHead', '<span>' + s.icon + ' Обучение · Етап ' + si.stage + '/' + si.stages + ' ' + esc(si.name) + ' · стъпка ' + si.step + '/' + si.steps + '</span><b>+' + s.reward + ' лв</b>');
     set('tutTitle', esc(s.title));
     set('tutText', esc(s.text));
     const bar = document.getElementById('tutBarFill');
@@ -590,7 +653,7 @@ const V52 = {
       const arrow = el('div', 'tut-arrow hidden'); arrow.id = 'tutArrow';
       const bar = el('div', 'tut-bar'); const fill = el('i', ''); fill.id = 'tutBarFill'; bar.appendChild(fill);
       const row = el('div', 'tut-btns');
-      const help = el('button', 'tut-btn', '🎓 Глави'); help.onclick = () => UI.tutorials();
+      const help = el('button', 'tut-btn', '❓ Как?'); help.id = 'tutHelp'; help.onclick = () => UI.tutorials(V52.step() ? V52.step().chapter : undefined);
       const skip = el('button', 'tut-btn', 'Пропусни стъпка'); skip.onclick = () => V52.skipStep();
       const later = el('button', 'tut-btn', 'По-късно'); later.onclick = () => V52.later();
       row.appendChild(help); row.appendChild(skip); row.appendChild(later);
@@ -640,10 +703,13 @@ UI.tutorials = function (chapterId) {
   }
   UI.openPanel('tutorials', '🎓 Tutorials — как се играе', body => {
     const t = V52.tut();
-    body.appendChild(el('p', 'muted', 'Глави по теми — отваряй по всяко време. Интерактивният tutorial води през първите действия в самата игра, стъпка по стъпка, без да пречи.'));
+    body.appendChild(el('p', 'muted', 'Пълно обучение в 8 етапа и 27 стъпки: основи → магазин/реклама → внос → ферма → гора → мотор → цех → Академия/бизнес. Малката карта води с маркер и награди, без да пречи; „❓ Как?“ отваря главата на текущата стъпка.'));
+    const si = V52.stageInfo();
+    body.appendChild(el('div', 'tut-progress', '<b>' + (t.done ? '🎓 Обучението е завършено ✓ (8/8 етапа)' : '🎓 Етап ' + si.stage + '/' + si.stages + ' „' + esc(si.name) + '“ · стъпка ' + si.step + '/' + si.steps) + '</b><div class="tut-bar"><i style="width:' + Math.round((t.done ? 1 : t.step / TUT_STEPS.length) * 100) + '%"></i></div><small>' + TUT_STAGES.map((n, i) => (t.done || i < si.stage - 1 ? '✓ ' : i === si.stage - 1 ? '▶ ' : '') + (i + 1) + '. ' + n).join(' · ') + '</small>'));
     const row = el('div', 'btn-row');
-    if (V52.tutActive()) row.appendChild(UI.btn('▶ Продължи tutorial (стъпка ' + (t.step + 1) + '/' + TUT_STEPS.length + ')', 'primary small', () => { V52.resume(); back(); }));
-    else row.appendChild(UI.btn(t.done ? '🎓 Започни tutorial отначало' : '🎓 Започни интерактивния tutorial', 'primary small', () => { V52.startTut(true); back(); UI.toast('🎓 Tutorial: ' + V52.step().icon + ' ' + V52.step().title + ' — картата е вдясно.', 3200, null, { priority: 2, group: 'tutorial' }); }));
+    if (V52.tutActive() && t.later) row.appendChild(UI.btn('▶ Продължи обучението (етап ' + si.stage + '/' + si.stages + ')', 'primary small', () => { V52.resume(); back(); }));
+    else if (V52.tutActive()) row.appendChild(UI.btn('⏸ Пауза на обучението', 'small', () => { V52.later(); UI.tutorials(); }));
+    if (!V52.tutActive()) row.appendChild(UI.btn(t.done ? '🎓 Започни обучението отначало' : '🎓 Започни обучението', 'primary small', () => { V52.startTut(true); back(); UI.toast('🎓 Обучение: ' + V52.step().icon + ' ' + V52.step().title + ' — картата е вдясно.', 3200, null, { priority: 2, group: 'tutorial' }); }));
     row.appendChild(UI.btn('🎬 Увод', 'small', () => { UI.closeAll(); V52.showIntro({}); }));
     body.appendChild(row);
     const search = el('input', 'inp tut-search');
