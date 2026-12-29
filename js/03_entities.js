@@ -1,0 +1,362 @@
+'use strict';
+/* =====================================================================
+   03_entities.js — играч, превозни средства, NPC (учители, полиция, дилър,
+   клиенти, домашни любимци), животни, трафик, птици, кражба, взаимодействия
+   ===================================================================== */
+const KID_NAMES = ['Митко', 'Иванка', 'Боби', 'Теодора', 'Калин', 'Вики', 'Гошо', 'Ради', 'Елица', 'Дани', 'Сиена', 'Пацо', 'Лора', 'Мартин', 'Николета', 'Жорко'];
+const OLD_NAMES = ['Стефан (7. клас)', 'Виктор (6. клас)', 'Борислав (7. клас)', 'Александър (6. клас)', 'Кристина (7. клас)', 'Филип (8. клас)'];
+const BUYER_NAMES = ['Сивият Васко', 'Бай Две-Бира', 'Кирила', 'Чичо Стефчо', 'Розката', 'Македонския', 'Бай Тодор', 'Сметката'];
+const SHIRTS = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a8e6cf', '#ff8b94', '#95e1d3', '#f38181', '#aa96da', '#fcbad3', '#d4a5a5'];
+const ANIMAL_NAMES = ['Зорница', 'Пешо', 'Кира', 'Гошо', 'Мими', 'Чоча', 'Борис', 'Пухльо', 'Кекса', 'Лакти', 'Тошо Jr.', 'Буба', 'Крум', 'Пипи', 'Жоро', 'Нака', 'Бинка', 'Карамел', 'Дъга', 'Мъндо'];
+const YARD_TOYS = ['ball', 'car', 'dino', 'plush', 'blocks', 'duck', 'hoop', 'bucket', 'robot', 'puzzle'];
+const VEHICLE_SPEED = { car: 300, van: 250 };
+const TRAFFIC_COLORS = ['#3b82f6', '#22c55e', '#eab308', '#ec4899', '#f97316', '#e2e8f0'];
+
+const Game = {
+  state: 'menu', mapId: 'town', map: null, player: null, npcs: [], animals: [], toys: [], cooldowns: {},
+  target: null, fade: 0, fadeDir: 0, pendingMap: null, day: 1, clock: 9 * 60, playtime: 0,
+  particles: [], time: 0, driving: null, shake: 0, dreamT: 0,
+  traffic: [], birds: [], meetNpcs: {},
+
+  newGame() {
+    Save.reset(); this.day = 1; this.clock = 9 * 60; this.playtime = 0; this.driving = null;
+    this.player = new Player(75 * TILE + 16, 40 * TILE + 16);
+    this.enterMap('town', 75 * TILE + 16, 40 * TILE + 16);
+    this.state = 'play'; UI.hud();
+  },
+  continueGame() {
+    this.day = Save.data.day; this.clock = Save.data.clock;
+    // playtime се възстановява — иначе реклами/срещи/черен списък (вързани за него) се чупят след презареждане
+    this.playtime = Save.data.playtime || 0; this.driving = null;
+    if (Save.data.owned.manager && !Save.data.managerPaidDay) Save.data.managerPaidDay = this.day; // стар сейф: Иван не спира
+    const p = Save.data.pos || { map: 'town', x: 75 * TILE, y: 40 * TILE };
+    const mapId = MAPS[p.map] ? p.map : 'town';
+    const m = MAPS[mapId];
+    const px = clamp(p.x || 75 * TILE, TILE, (m.w - 1) * TILE), py = clamp(p.y || 40 * TILE, TILE, (m.h - 1) * TILE);
+    this.player = new Player(px, py);
+    this.enterMap(mapId, px, py);
+    this.state = 'play'; UI.hud();
+  },
+  syncAnimals() { for (const e of this.animals) if (e.src) Object.assign(e.src, { hunger: e.hunger, happy: e.happy, prodT: e.prodT, ready: e.ready, x: e.x, y: e.y, starve: e.starve }); },
+  enterMap(id, px, py) {
+    if (!MAPS[id]) id = 'town';
+    this.syncAnimals(); this.mapId = id; this.map = MAPS[id]; this.edgeLock = 1; // секунда без преходи след пристигане
+    if (typeof Render !== 'undefined') Render.snapCam = true; // камерата скача веднага — иначе „лети“ през картата
+    if (id === 'othertown' && !this._hintOther) { this._hintOther = true; UI.toast('Другият град. Обратно към твоя град: тръгни по пътя наляво (знакът ←).', 4000); }
+    if (id === 'home') {
+      const want = Save.data.owned.computer ? 'c' : '.';
+      if (MAPS.home.grid[2][11] !== want) { MAPS.home.grid[2][11] = want; if (typeof Render !== 'undefined') Render.invalidate(MAPS.home); }
+    }
+    this.npcs = []; this.animals = []; this.toys = []; this.cooldowns = {}; this.traffic = []; this.birds = []; this.meetNpcs = {};
+    const def = NPC_DEFS[id] || {};
+    (def.teachers || []).forEach(t => this.npcs.push(new NPC('teacher', t.x * TILE + 16, t.y * TILE + 16, t.name, t.wp)));
+    (def.police || []).forEach(t => this.npcs.push(new NPC('police', t.x * TILE + 16, t.y * TILE + 16, t.name, t.wp)));
+    (def.kids || []).forEach(k => { for (let i = 0; i < k.count; i++) this.npcs.push(new NPC('kid', rand(k.area[0], k.area[2]) * TILE, rand(k.area[1], k.area[3]) * TILE, choice(KID_NAMES), null, k.area)); });
+    (def.older || []).forEach(([x, y]) => this.npcs.push(new NPC('older', x * TILE + 16, y * TILE + 16, choice(OLD_NAMES))));
+    if (def.keeper) this.npcs.push(new NPC('keeper', def.keeper.x * TILE + 16, def.keeper.y * TILE + 16, def.keeper.name));
+    if (def.auctioneer) this.npcs.push(new NPC('auctioneer', def.auctioneer.x * TILE + 16, def.auctioneer.y * TILE + 16, def.auctioneer.name));
+    if (def.mom) this.npcs.push(new NPC('mom', def.mom.x * TILE + 16, def.mom.y * TILE + 16, def.mom.name));
+    (def.vendors || []).forEach(v => this.npcs.push(new NPC('vendor', v.x * TILE + 16, v.y * TILE + 16, v.name)));
+    if (def.shady) this.npcs.push(new NPC('shady', def.shady.x * TILE + 16, def.shady.y * TILE + 16, def.shady.name));
+    if (def.dealer) this.npcs.push(new NPC('dealer', def.dealer.x * TILE + 16, def.dealer.y * TILE + 16, def.dealer.name));
+    if (def.farmtrader) this.npcs.push(new NPC('farmtrader', def.farmtrader.x * TILE + 16, def.farmtrader.y * TILE + 16, def.farmtrader.name));
+    // Иван е видим в света, когато е нает — върти се край кошарата/къщата
+    if (id === 'town' && Save.data.owned.manager) {
+      const ivan = new NPC('ivan', 158 * TILE + 16, 40 * TILE + 16, 'Помощникът Иван', [[158, 40], [166, 40], [166, 46], [150, 46], [150, 40]]);
+      this.npcs.push(ivan);
+    }
+    (def.buyers || []).forEach(k => { for (let i = 0; i < k.count; i++) this.npcs.push(new NPC('buyer', rand(k.area[0], k.area[2]) * TILE, rand(k.area[1], k.area[3]) * TILE, choice(BUYER_NAMES), null, k.area)); });
+    (def.pets || []).forEach(p => this.npcs.push(new NPC('pet', p.kind === 'dog' ? 'dog' : 'cat', p.area, p.name)));
+    (def.toySpots || []).forEach((s, i) => this.toys.push({ x: s.x * TILE + 16, y: s.y * TILE + 16, item: YARD_TOYS[i % YARD_TOYS.length], taken: false, respawn: 0 }));
+    if (id === 'town') for (const a of Save.data.farm.animals) if (!a.inVan) { const e = new Animal(a); e.src = a; this.animals.push(e); }
+    // срещи от Месинджъра
+    for (const m of Save.data.msgs.msgr) if (m.status === 'accepted' && m.expire > Save.data.playtime && m.map === id) this.spawnMeetingNpc(m);
+    if (id === 'town') Traffic.build(this);
+    if (this.player) { this.player.x = px; this.player.y = py; this.player.channel = null; }
+  },
+  goMap(id, px, py) { this.pendingMap = [id, px, py]; this.fadeDir = 1; },
+  spawnMeetingNpc(m) {
+    if (Game.meetNpcs[m.id]) return;
+    const street = m.type === 'street';
+    const kind = street ? 'buyer' : 'kid';
+    const n = new NPC(kind, m.place[0] * TILE + 16, m.place[1] * TILE + 16, m.name, null, [m.place[0] - 1, m.place[1] - 1, m.place[0] + 1, m.place[1] + 1]);
+    n.want = street
+      ? { item: m.item, max: m.price || 80, strikes: 0, counter: null }
+      : { item: m.item, max: Math.round((ITEMS[m.item].v || 5) * Economy.saleMult() * 1.25), strikes: 0, counter: null };
+    n.meetId = m.id; n.bub = street ? '💸' : '💬';
+    this.npcs.push(n); this.meetNpcs[m.id] = n;
+  },
+  removeMeetingNpc(id) { const n = this.meetNpcs[id]; if (n) { this.npcs = this.npcs.filter(x => x !== n); delete this.meetNpcs[id]; } },
+  // паркирани превозни средства на текущата карта
+  vehiclesHere() { const out = []; for (const t of ['car', 'van']) { const v = Save.data.vehicles[t]; if (Save.data.owned[t] && v && v.map === this.mapId && this.driving !== t) out.push({ type: 'vehicle', v: t, x: v.x, y: v.y, label: (t === 'car' ? 'Качи се в колата' : 'Качи се в буса') }); } return out; }
+};
+
+function isSolid(map, px, py) { const tx = Math.floor(px / TILE), ty = Math.floor(py / TILE); if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return true; return SOLID.includes(map.grid[ty][tx]); }
+function tileAt(map, px, py) { const tx = Math.floor(px / TILE), ty = Math.floor(py / TILE); if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return 'H'; return map.grid[ty][tx]; }
+function angleDiff(a, b) { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; }
+function canSee(npc, px, py, range = 7.5 * TILE, fov = 0.9) {
+  const d = dist(npc.x, npc.y, px, py); if (d > range) return false;
+  const a = Math.atan2(py - npc.y, px - npc.x); if (Math.abs(angleDiff(a, npc.dir)) > fov) return false;
+  for (let t = 14; t < d - 8; t += 10) if (isSolid(Game.map, npc.x + Math.cos(a) * t, npc.y + Math.sin(a) * t)) return false;
+  return true;
+}
+function moveWithCollision(e, dx, dy, r) {
+  const m = Game.map; const nx = e.x + dx;
+  if (!isSolid(m, nx - r, e.y - r) && !isSolid(m, nx + r, e.y - r) && !isSolid(m, nx - r, e.y + r) && !isSolid(m, nx + r, e.y + r)) e.x = nx;
+  const ny = e.y + dy;
+  if (!isSolid(m, e.x - r, ny - r) && !isSolid(m, e.x + r, ny - r) && !isSolid(m, e.x - r, ny + r) && !isSolid(m, e.x + r, ny + r)) e.y = ny;
+}
+
+class Player {
+  constructor(x, y) { this.x = x; this.y = y; this.r = 10; this.dir = 0; this.moving = false; this.channel = null; this.bob = 0; this.bike = false; this.petCd = 0; }
+  get speed() { if (Game.driving) return VEHICLE_SPEED[Game.driving]; return (this.bike && Game.map.outdoor) ? 235 : 140; }
+  get radius() { return Game.driving ? 14 : this.r; }
+  update(dt) {
+    const ax = Input.axis(); this.moving = Math.hypot(ax.x, ax.y) > 0.05;
+    this.petCd = Math.max(0, this.petCd - dt);
+    if (this.moving) {
+      moveWithCollision(this, ax.x * this.speed * dt, ax.y * this.speed * dt, this.radius); this.dir = Math.atan2(ax.y, ax.x);
+      this.bike = Save.data.owned.bike;
+      if (this.channel) { this.channel = null; UI.toast('Краденето беше прекъснато — стой неподвижно!'); }
+      if (Game.driving && Math.random() < 0.3) Game.puff(this.x - Math.cos(this.dir) * 18, this.y - Math.sin(this.dir) * 18, '#777');
+    }
+    this.bob += dt * (this.moving ? 10 : 3);
+    if (this.channel) { this.channel.t += dt; if (this.channel.t >= this.channel.dur) { completeSteal(this.channel.target); this.channel = null; } }
+    if (Game.driving) { this.edgeCheck(); return; }
+    const key = Math.floor(this.x / TILE) + ',' + Math.floor(this.y / TILE);
+    const d = Game.map.doors && Game.map.doors[key];
+    if (d && !Game.pendingMap && Game.fadeDir === 0) {
+      if (d[0] === 'villa' && !Save.data.owned.villa) {
+        if (!this._villaT || Game.time - this._villaT > 6) { this._villaT = Game.time; UI.toast('🔒 Частно имение. Продава се на ОЛХ (компютъра).', 3000); }
+      } else Game.goMap(d[0], d[1] * TILE + 16, d[2] * TILE + 16);
+    }
+    this.edgeCheck();
+  }
+  edgeCheck() {
+    if (Game.pendingMap || Game.fadeDir !== 0 || Game.edgeLock > 0) return;
+    const tx = this.x / TILE, ty = this.y / TILE;
+    if (Game.mapId === 'town' && tx >= Game.map.w - 2.2 && ty > 36 && ty < 46) Game.goMap('othertown', 3 * TILE, 17 * TILE);
+    if (Game.mapId === 'othertown' && tx <= 2.2 && ty > 12 && ty < 22) Game.goMap('town', (MAPS.town.w - 3) * TILE, 42 * TILE);
+  }
+}
+
+class NPC {
+  constructor(kind, x, y, name, wp, area) {
+    this.kind = kind; this.x = x; this.y = y; this.name = name; this.wp = wp; this.wpIndex = 0; this.area = area;
+    this.dir = rand(Math.PI * 2); this.detection = 0; this.state = 'idle'; this.chaseTimer = 0; this.idle = rand(1, 4);
+    this.color = choice(SHIRTS); this.hair = choice(['#3b2a14', '#8b5a2b', '#1f1a14', '#d9a066']); this.bob = rand(6); this.want = null; this.mult = rand(0.8, 1.45); this.target = null; this.tier = randi(0, 2);
+    this.sirenT = 0; this.stopT = 0;
+    if (kind === 'kid') this.want = Economy.newWant();
+    if (kind === 'pet') { this.petKind = x === 'cat' ? 'cat' : 'dog'; this.area = y; this.x = rand(y[0], y[2]) * TILE; this.y = rand(y[1], y[3]) * TILE; this.r = 8; }
+  }
+  update(dt) {
+    this.bob += dt * 6;
+    if (this.kind === 'teacher') return this.updateTeacher(dt);
+    if (this.kind === 'police') return Police.updateOfficer(this, dt);
+    if (this.kind === 'ivan') {
+      const w = this.wp[this.wpIndex], dx = w[0] * TILE + 16 - this.x, dy = w[1] * TILE + 16 - this.y, d = Math.hypot(dx, dy);
+      this.state = 'walk';
+      if (d < 6) { this.wpIndex = (this.wpIndex + 1) % this.wp.length; this.state = 'idle'; }
+      else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 62 * dt, dy / d * 62 * dt, 10); }
+      return;
+    }
+    if (this.kind === 'pet') return this.updatePet(dt);
+    if (this.kind === 'kid' || this.kind === 'buyer') {
+      if (this.state === 'idle') { this.idle -= dt; if (this.idle <= 0) { const a = this.area; this.target = { x: rand(a[0], a[2]) * TILE, y: rand(a[1], a[3]) * TILE }; this.state = 'walk'; } }
+      else { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 6) { this.state = 'idle'; this.idle = rand(1.5, 5); } else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 48 * dt, dy / d * 48 * dt, 10); } }
+      return;
+    }
+    const p = Game.player; if (p && dist(p.x, p.y, this.x, this.y) < 3 * TILE) this.dir = Math.atan2(p.y - this.y, p.x - this.x);
+  }
+  updatePet(dt) {
+    if (this.state === 'idle') { this.idle -= dt; if (this.idle <= 0) { const a = this.area; this.target = { x: rand(a[0], a[2]) * TILE, y: rand(a[1], a[3]) * TILE }; this.state = 'walk'; } }
+    else { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 6) { this.state = 'idle'; this.idle = rand(2, 6); } else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 34 * dt, dy / d * 34 * dt, 8); } }
+    const p = Game.player;
+    if (p && dist(p.x, p.y, this.x, this.y) < 4 * TILE && Math.random() < 0.005) { SFX.play(this.petKind === 'dog' ? 'bark' : 'meow'); }
+  }
+  updateTeacher(dt) {
+    const p = Game.player, speed = this.state === 'chase' ? 168 : 55;
+    const see = p && !UI.isOpen() && !Game.driving ? canSee(this, p.x, p.y) : false;
+    if (see) {
+      let rate = 30; if (p.channel) rate *= 2.4; if (p.bike) rate *= 1.5;
+      if (Game.mapId === 'town' && p.x < 50 * TILE && p.y < 36 * TILE && Economy.carriedToys() > 0) rate *= 1.3;
+      this.detection = Math.min(100, this.detection + rate * dt);
+    } else this.detection = Math.max(0, this.detection - 22 * dt);
+    if (this.detection >= 100 && this.state !== 'chase') { this.state = 'chase'; this.chaseTimer = 7; SFX.play('alert'); UI.toast('„' + choice(['СТОЙ КЪДЕ СИ!', 'Пак ли?!', '„Това ще го кажа на майка ти! И на кмета!“']) + '“ — ' + this.name + ' те гони!'); }
+    if (this.state === 'chase') {
+      this.dir = Math.atan2(p.y - this.y, p.x - this.x); const d = dist(this.x, this.y, p.x, p.y);
+      if (d > 4) moveWithCollision(this, Math.cos(this.dir) * speed * dt, Math.sin(this.dir) * speed * dt, 11);
+      if (see) this.chaseTimer = 7; else { this.chaseTimer -= dt; if (this.chaseTimer <= 0) { this.state = 'return'; this.detection = 0; } }
+      if (d < 24 && !UI.isOpen()) Economy.caught(this);
+      return;
+    }
+    if (this.detection > 35 && see) { this.dir = Math.atan2(p.y - this.y, p.x - this.x); return; }
+    const w = this.wp[this.wpIndex]; const dx = w[0] * TILE + 16 - this.x, dy = w[1] * TILE + 16 - this.y, d = Math.hypot(dx, dy);
+    if (d < 6) { if (this.state === 'return' || Math.random() < 0.3) this.wpIndex = (this.wpIndex + 1) % this.wp.length; this.state = 'patrol'; if (Math.random() < 0.25) this.idle = rand(0.5, 2); }
+    else if (this.idle > 0) this.idle -= dt;
+    else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * speed * dt, dy / d * speed * dt, 11); }
+  }
+}
+
+// ---------- животни ----------
+class Animal {
+  constructor(a) { Object.assign(this, a); this.dir = rand(6.28); this.bob = rand(6); this.target = null; this.idle = rand(1, 4); this.ready = a.ready || false; this.petT = 0; this.state = 'idle'; }
+  update(dt) {
+    const T = Economy.ANIMALS[this.type]; this.bob += dt * (T.bob || 5);
+    if (this.hunger > 0) this.hunger = Math.max(0, this.hunger - dt / 8);
+    if (this.hunger <= 0) { this.starve = (this.starve || 0) + dt; if (this.starve > 120) { Economy.animalEscapes(this); return; } } else this.starve = 0;
+    if (this.hunger >= 25 && !this.ready) { this.prodT += dt * (this.happy > 80 ? 1.3 : 1) * (Save.data.owned.bigfence ? 1.2 : 1); if (this.prodT >= T.every) { this.prodT = 0; this.ready = true; if (T.auto || (Save.data.owned.milker && (this.type === 'goat' || this.type === 'cow'))) Economy.collectAnimal(this, true); } }
+    this.petT = Math.max(0, this.petT - dt);
+    // разходка из пасището
+    const P = Game.map.pasture || [0, 0, 1, 1];
+    if (this.state === 'walk') { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 5) { this.state = 'idle'; this.idle = rand(2, 6); } else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 22 * dt, dy / d * 22 * dt, 9); } }
+    else { this.idle -= dt; if (this.idle <= 0) { this.state = 'walk'; this.target = { x: rand(P[0] + 1, P[2] - 1) * TILE, y: rand(P[1] + 1, P[3] - 1) * TILE }; } }
+  }
+}
+
+// ---------- трафик по пътя ----------
+const Traffic = {
+  build(G) {
+    const m = G.map; if (!m || !m.outdoor) return;
+    const lanes = m.id === 'town' ? [41 * TILE + 10, 42 * TILE + 22] : [16 * TILE + 8, 17 * TILE + 20];
+    const n = m.id === 'town' ? 4 : 2;
+    for (let i = 0; i < n; i++) {
+      const dir = i % 2 === 0 ? 1 : -1;
+      G.traffic.push({ x: rand(0, m.w * TILE), y: lanes[i % 2], dir, speed: rand(120, 190), color: choice(TRAFFIC_COLORS), honkT: rand(4, 20) });
+    }
+  },
+  update(dt) {
+    const G = Game, m = G.map; if (!m || !m.outdoor) return;
+    for (const c of G.traffic) {
+      c.x += c.dir * c.speed * dt;
+      if (c.x > m.w * TILE + 4 * TILE) c.x = -3 * TILE;
+      if (c.x < -4 * TILE) c.x = m.w * TILE + 3 * TILE;
+      c.honkT -= dt;
+      const p = G.player;
+      if (p && c.honkT <= 0 && Math.abs(p.y - c.y) < 2 * TILE && Math.abs(p.x - c.x) < 3.5 * TILE) {
+        c.honkT = rand(6, 18); SFX.play('horn'); G.shake = Math.max(G.shake, 2);
+        if (Math.random() < 0.4) UI.toast(choice(['Внимание на пътя! Шофьорът ти маха с юмрук. Дружелюбно.', '„Биип!“ — ти почти ги съблече с пътя.', 'Шофьорът: „ДЕЦА! НЯМА ЛИ ТУК ПЛАЦ ДЕЦА?!“'], 2200));
+      }
+    }
+  }
+};
+
+// ---------- птици ----------
+const Birds = {
+  build(G) {
+    const m = G.map; if (!m || !m.outdoor) return;
+    for (let i = 0; i < 3; i++) G.birds.push({ x: rand(0, m.w * TILE), y: rand(0, m.h * TILE * 0.4), vx: rand(20, 45) * (Math.random() < 0.5 ? -1 : 1), t: rand(6) });
+  },
+  update(dt) {
+    const m = Game.map; if (!m || !m.outdoor) return;
+    const B = Game.birds;
+    for (const b of B) { b.x += b.vx * dt; b.y += Math.sin(Game.time * 2 + b.t) * 8 * dt; b.t += dt; }
+    for (let i = B.length - 1; i >= 0; i--) {
+      const b = B[i]; if (b.x < -2 * TILE || b.x > m.w * TILE + 2 * TILE) {
+        if (Math.random() < 0.6 && Game.mapId === 'town') B.splice(i, 1);
+        else { b.x = b.vx > 0 ? -1.5 * TILE : m.w * TILE + 1.5 * TILE; b.y = rand(1, 8) * TILE; }
+      }
+    }
+    if (B.length < 3 && Math.random() < 0.005) B.push({ x: Math.random() < 0.5 ? -1.5 * TILE : m.w * TILE + 1.5 * TILE, y: rand(1, 8) * TILE, vx: rand(25, 45) * (Math.random() < 0.5 ? -1 : 1), t: 0 });
+  }
+};
+
+// ---------- взаимодействие ----------
+function findTarget() {
+  const p = Game.player, m = Game.map; let best = null, bd = 1e9;
+  const consider = (d, t) => { if (d < bd) { bd = d; best = t; } };
+  for (const v of Game.vehiclesHere()) { const d = dist(p.x, p.y, v.x, v.y); if (d < 2 * TILE) consider(d, v); }
+  if (Game.driving) {
+    for (const a of Game.animals) { const d = dist(p.x, p.y, a.x, a.y); if (d < 2 * TILE && Save.data.farm.van.length < 4) consider(d, { type: 'animal', a, label: 'Качи ' + a.name + ' в буса' }); }
+    for (const n of Game.npcs) {
+      if (n.kind === 'teacher' || n.kind === 'police' || n.kind === 'pet' || n.kind === 'mom' || n.kind === 'auctioneer' || n.kind === 'keeper' || n.kind === 'older' || n.kind === 'shady' || n.kind === 'dealer' || n.kind === 'buyer' || n.kind === 'kid') continue;
+      const d = dist(p.x, p.y, n.x, n.y); if (d < 2.2 * TILE) { const L = { vendor: n.name }; consider(d, { type: 'npc', npc: n, label: L[n.kind] || n.name }); }
+    }
+    if (!best) best = { type: 'vehicle', v: Game.driving, label: 'Излез от ' + (Game.driving === 'car' ? 'колата' : 'буса') };
+    return best;
+  }
+  for (const n of Game.npcs) {
+    if (n.kind === 'teacher') continue; const d = dist(p.x, p.y, n.x, n.y); if (d < 1.8 * TILE) {
+      const L = { kid: 'Говори с ' + n.name, older: 'Говори с ' + n.name + ' (карти)', keeper: 'Говори с ' + n.name, auctioneer: 'Говори с ' + n.name, mom: 'Говори с мама', vendor: n.name, shady: 'Говори с ' + n.name + ' (тихо)', police: 'Говори с ' + n.name, dealer: 'Говори тихо с ' + n.name, buyer: 'Продай на ' + n.name, pet: n.name + ' 🐾', farmtrader: '🐐 Купи животно от бай Мишо (директно във фермата)', ivan: 'Говори с Иван (отчет за поръчките)' };
+      consider(d, { type: 'npc', npc: n, label: L[n.kind] || n.name });
+    }
+  }
+  for (const a of Game.animals) { const d = dist(p.x, p.y, a.x, a.y); if (d < 1.4 * TILE) consider(d, { type: 'animal', a, label: a.ready ? 'Вземи от ' + a.name : 'Погали ' + a.name }); }
+  for (const t of Game.toys) { if (t.taken) continue; const d = dist(p.x, p.y, t.x, t.y); if (d < 1.4 * TILE) consider(d, { type: 'toy', toy: t, label: 'Отнеми ' + Economy.itemName(t.item) }); }
+  const ptx = Math.floor(p.x / TILE), pty = Math.floor(p.y / TILE);
+  for (let ty = pty - 1; ty <= pty + 1; ty++) for (let tx = ptx - 1; tx <= ptx + 1; tx++) {
+    const ch = (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) ? 'H' : m.grid[ty][tx];
+    const info = tileInfo(ch); if (!info) continue;
+    if (Game.cooldowns[tx + ',' + ty] > Game.time) continue;
+    if (info.kind === 'computer' && !Save.data.owned.computer && Game.mapId !== 'villa') { consider(dist(p.x, p.y, tx * TILE + 16, ty * TILE + 16) - 10, { type: 'tile', tx, ty, kind: 'nodesk', label: 'Празно бюро (компютър се купува от магазина)' }); continue; }
+    let label = info.label;
+    if (info.kind === 'barn' && Save.data.farm.van.length) label = Economy.vanAtFarm() ? '⬇ Свали животните от буса в кошарата (' + Save.data.farm.van.length + ')' : 'Кошарата (в буса чакат ' + Save.data.farm.van.length + ' животни — докарай го тук)';
+    consider(dist(p.x, p.y, tx * TILE + 16, ty * TILE + 16) - 10, { type: 'tile', tx, ty, kind: info.kind, label, ch });
+  }
+  return best;
+}
+function doInteract(t) {
+  if (!t) return;
+  if (t.type === 'vehicle') { Economy.enterVehicle(t.v); return; }
+  if (t.type === 'animal') {
+    const a = t.a;
+    if (Game.driving) { Economy.loadAnimal(a); return; }
+    if (a.ready) Economy.collectAnimal(a, false); else Economy.petAnimal(a);
+    return;
+  }
+  if (t.type === 'npc') {
+    const n = t.npc;
+    if (n.kind === 'kid') UI.negotiate(n.want, n.name, sold => { n.want = Economy.newWant(); if (n.meetId) Phone.finishMeeting(n.meetId, sold); });
+    else if (n.kind === 'older') UI.sellCards(n);
+    else if (n.kind === 'keeper') UI.shop();
+    else if (n.kind === 'auctioneer') UI.auction();
+    else if (n.kind === 'mom') UI.mom();
+    else if (n.kind === 'vendor') { if (n.x < 15 * TILE) UI.market(); else if (n.x < 25 * TILE) UI.agro(); else if (n.x < 32 * TILE) UI.haySeller(); else UI.tavern(); }
+    else if (n.kind === 'shady') UI.shady();
+    else if (n.kind === 'police') Police.talk(n);
+    else if (n.kind === 'dealer') UI.dealer(n);
+    else if (n.kind === 'buyer') { if (n.meetId) UI.negotiate(n.want, n.name, sold => Phone.finishMeeting(n.meetId, sold), 'street'); else UI.streetSale(n); }
+    else if (n.kind === 'pet') Economy.petPet(n);
+    else if (n.kind === 'farmtrader') UI.farmTrader();
+    else if (n.kind === 'ivan') UI.ivanReport();
+    return;
+  }
+  if (t.type === 'tile') {
+    const key = t.tx + ',' + t.ty;
+    switch (t.kind) {
+      case 'gather': case 'dig': { const got = Economy.gather(t.kind); Game.cooldowns[key] = Game.time + (t.kind === 'dig' ? 40 : 55); SFX.play('gather'); UI.toast('Намери: ' + got.map(g => Economy.itemName(g[0]) + ' ×' + g[1]).join(', ')); UI.hud(); return; }
+      case 'hay': { Save.data.farm.hay++; Game.cooldowns[key] = Game.time + 25; SFX.play('gather'); UI.toast('+1 сено. Пахне на лято и на козя пот.'); return; }
+      case 'bench': UI.openBag('craft'); return;
+      case 'chest': UI.openBag('inv'); return;
+      case 'warehouse': UI.warehouse(); return;
+      case 'counter': Game.mapId === 'tavern' ? UI.tavern() : UI.shop(); return;
+      case 'podium': UI.auction(); return;
+      case 'kiosk': UI.cardShop(); return;
+      case 'computer': UI.os(); return;
+      case 'bed': Economy.sleep(); return;
+      case 'tv': UI.toast(choice(['По телевизията: „Кози на крайбрежието“ — епизод 12.', 'Реклама: Биопринадлежности „Гошо“ — актуални цени!', 'Новини: Кметът обеща пътен знак на кръстовището. Кръстовището се радва.', '„Какво става, когато две кози се съберат?“ — документален филм.', 'Прожекция: „Вълната се вдига“ — трилър за овце.']), 3500); return;
+      case 'barn': Economy.barnAction(); return;
+      case 'trough': Economy.feed(); return;
+      case 'market': UI.market(); return;
+      case 'agro': UI.agro(); return;
+      case 'hayseller': UI.haySeller(); return;
+      case 'nodesk': UI.toast('Бюрото е празно. Компютър се купува от магазина (350 лв).'); return;
+      case 'shelf': case 'supply': startChannel({ type: 'tile', tx: t.tx, ty: t.ty, kind: t.kind }); return;
+    }
+  }
+  if (t.type === 'toy') startChannel(t);
+}
+function startChannel(target) {
+  if (Economy.carriedToys() >= Economy.capacity() && (target.type === 'toy' || target.kind === 'shelf')) { UI.toast('Нямаш място за още играчки! (количката носи повече)'); SFX.play('deny'); return; }
+  Game.player.channel = { t: 0, dur: 0.8, target }; SFX.play('steal');
+}
+function completeSteal(target) {
+  let item;
+  if (target.type === 'toy') { item = target.toy.item; target.toy.taken = true; target.toy.respawn = Game.time + 90; }
+  else { Game.cooldowns[target.tx + ',' + target.ty] = Game.time + 45; item = target.kind === 'shelf' ? choice(YARD_TOYS) : choice(['marker', 'marker', 'glue', 'cardboard', 'paper', 'glue']); }
+  Economy.add(item, 1); SFX.play('steal');
+  UI.toast('Отнето: ' + Economy.itemName(item) + '  (' + choice(['не те видяха… засега', 'никой не гледа', 'мама не трябва да знае', '„Това не бях аз!“']) + ')');
+  UI.hud();
+}
+Game.puff = function (x, y, color) { if (this.particles.length < 300) this.particles.push({ x, y, vx: rand(-30, 30), vy: rand(-40, -10), life: rand(0.3, 0.7), color }); };
+Game.burst = function (x, y, color, n = 8) { for (let i = 0; i < n; i++) this.puff(x + rand(-6, 6), y + rand(-6, 6), color); };

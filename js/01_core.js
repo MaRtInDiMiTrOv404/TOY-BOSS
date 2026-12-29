@@ -1,0 +1,323 @@
+'use strict';
+/* =====================================================================
+   ИГРАЧКОВИЯТ БОС v4 — 01_core.js
+   Утилити, звук + музика, запазване, вход (клавиатура + докосване)
+   ===================================================================== */
+const TILE = 32;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+function rand(a = 1, b) { return b === undefined ? Math.random() * a : a + Math.random() * (b - a); }
+function randi(a, b) { return Math.floor(rand(a, b + 1)); }
+function choice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function weighted(pairs) { let sum = 0; for (const p of pairs) sum += p[1]; let r = Math.random() * sum; for (const p of pairs) { r -= p[1]; if (r <= 0) return p[0]; } return pairs[pairs.length - 1][0]; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function hash2(x, y) { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >> 13)) * 1274126177 | 0; return ((h ^ (h >> 16)) >>> 0) / 4294967295; }
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// ---------- звук ----------
+const SFX = {
+  ctx: null, on: true,
+  init() { if (this.ctx) return; const AC = window.AudioContext || window.webkitAudioContext; if (AC) { this.ctx = new AC(); Music.init(); Rain.init(); } },
+  tone(f0, f1, dur, type = 'sine', vol = 0.12, delay = 0) {
+    if (!this.ctx || !this.on) return; const c = this.ctx, t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  },
+  play(name) {
+    if (!this.ctx || !this.on || Save.data.sfx === false) return;
+    switch (name) {
+      case 'coin': this.tone(880, 1320, 0.12, 'triangle', 0.12); this.tone(1320, 1760, 0.15, 'triangle', 0.1, 0.08); break;
+      case 'steal': this.tone(300, 600, 0.15, 'sine', 0.1); break;
+      case 'alert': this.tone(600, 300, 0.25, 'square', 0.08); this.tone(600, 300, 0.25, 'square', 0.08, 0.3); break;
+      case 'caught': this.tone(400, 120, 0.5, 'sawtooth', 0.1); break;
+      case 'craft': this.tone(500, 900, 0.1, 'triangle', 0.1); this.tone(900, 1400, 0.15, 'triangle', 0.1, 0.1); break;
+      case 'click': this.tone(700, 500, 0.05, 'sine', 0.08); break;
+      case 'deny': this.tone(200, 150, 0.12, 'square', 0.06); break;
+      case 'pack': this.tone(200, 800, 0.3, 'triangle', 0.1); break;
+      case 'rare': this.tone(660, 990, 0.2, 'triangle', 0.12); this.tone(990, 1320, 0.3, 'triangle', 0.12, 0.15); break;
+      case 'ur': [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, f, 0.35, 'triangle', 0.12, i * 0.08)); break;
+      case 'bid': this.tone(440, 520, 0.08, 'square', 0.06); break;
+      case 'hammer': this.tone(150, 80, 0.2, 'square', 0.1); break;
+      case 'gather': this.tone(350, 450, 0.08, 'triangle', 0.08); break;
+      case 'boot': [330, 440, 660, 880].forEach((f, i) => this.tone(f, f, 0.2, 'square', 0.05, i * 0.12)); break;
+      case 'moo': this.tone(180, 120, 0.5, 'sawtooth', 0.08); break;
+      case 'horn': this.tone(440, 440, 0.25, 'square', 0.08); this.tone(554, 554, 0.25, 'square', 0.08, 0.05); break;
+      case 'engine': this.tone(90, 160, 0.4, 'sawtooth', 0.07); break;
+      case 'msg': this.tone(520, 880, 0.08, 'sine', 0.1); break;
+      case 'tg': this.tone(880, 880, 0.08, 'sine', 0.1); this.tone(1174, 1174, 0.14, 'sine', 0.1, 0.09); break;
+      case 'pop': this.tone(300, 520, 0.07, 'sine', 0.09); break;
+      case 'whoosh': this.tone(500, 120, 0.22, 'sine', 0.06); break;
+      case 'siren': for (let i = 0; i < 4; i++) this.tone(i % 2 ? 740 : 560, i % 2 ? 740 : 560, 0.22, 'square', 0.05, i * 0.22); break;
+      case 'jaildoor': this.tone(140, 60, 0.3, 'square', 0.12); this.tone(320, 150, 0.16, 'square', 0.08, 0.3); break;
+      case 'bark': this.tone(220, 150, 0.1, 'sawtooth', 0.09); this.tone(200, 130, 0.1, 'sawtooth', 0.09, 0.13); break;
+      case 'meow': this.tone(520, 760, 0.28, 'sine', 0.06); break;
+      case 'bird': this.tone(1400, 1900, 0.08, 'sine', 0.04); this.tone(1700, 1200, 0.1, 'sine', 0.04, 0.09); break;
+      case 'fail': this.tone(300, 180, 0.35, 'sawtooth', 0.09); break;
+      case 'swoosh': this.tone(200, 900, 0.18, 'triangle', 0.07); break;
+      case 'levelup': [392, 523, 659, 784].forEach((f, i) => this.tone(f, f, 0.22, 'triangle', 0.1, i * 0.1)); break;
+    }
+  }
+};
+
+// ---------- музика (лека чиптюн генерация) ----------
+const Music = {
+  on: true, _next: 0, _step: 0, _timer: null, _noise: null,
+  SCALE: [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33],
+  init() {
+    if (this._timer || !SFX.ctx) return;
+    const c = SFX.ctx, len = c.sampleRate * 0.4, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    this._noise = buf;
+    this._next = c.currentTime + 0.2;
+    this._timer = setInterval(() => this.tick(), 60);
+  },
+  note(c, f, t, dur, type, vol) {
+    const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  },
+  hat(c, t, vol) {
+    const s = c.createBufferSource(); s.buffer = this._noise;
+    const g = c.createGain(); g.gain.value = vol; const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6000;
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); s.stop(t + 0.06);
+  },
+  tick() {
+    if (!SFX.ctx || !this.on || !SFX.on || Game.state === 'menu' || Save.data.music === false) return;
+    const c = SFX.ctx;
+    while (this._next < c.currentTime + 0.2) {
+      const t = this._next, s = this._step;
+      if (s % 8 === 0) { const bass = [110, 110, 98, 87.31][Math.floor(s / 8) % 4]; this.note(c, bass, t, 0.9, 'triangle', 0.045); this.note(c, bass * 2, t, 0.4, 'sine', 0.03); }
+      if (s % 2 === 0) this.hat(c, t, 0.011);
+      if (s % 8 === 4) this.hat(c, t, 0.02);
+      if ((s * 7 + Math.floor(s / 8) * 3) % 16 < 9 && Math.random() < 0.8) {
+        const idx = (s * 5 + Math.floor(hash2(s, Math.floor(s / 8)) * 3)) % this.SCALE.length;
+        this.note(c, this.SCALE[idx] * (hash2(s, 3) > 0.8 ? 2 : 1), t, 0.24, 'square', 0.02);
+      }
+      this._next += 0.27; this._step++;
+    }
+  }
+};
+
+// ---------- дъжд (шум) ----------
+const Rain = {
+  on: false, _src: null, _g: null,
+  init() {
+    if (this._g || !SFX.ctx) return;
+    const c = SFX.ctx, len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
+    this._src = c.createBufferSource(); this._src.buffer = buf; this._src.loop = true;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+    this._g = c.createGain(); this._g.gain.value = 0;
+    this._src.connect(f); f.connect(this._g); this._g.connect(c.destination); this._src.start();
+  },
+  set(on) {
+    this.on = on && !!SFX.ctx && SFX.on && Save.data.sfx !== false;
+    if (this._g) this._g.gain.linearRampToValueAtTime(this.on ? 0.035 : 0, SFX.ctx.currentTime + 0.5);
+  }
+};
+
+// ---------- запазване: 3 слота (профила) + миграция от стария формат ----------
+const SAVE_KEY = 'toyboss_save_v4'; // стар формат (един сейф) — мигрира в слот 1 и се огледално обновява
+const SLOT_KEY = n => 'toyboss_slot_' + n;
+const META_KEY = 'toyboss_meta';
+const Save = {
+  data: null, slot: 1, meta: null, _metaT: 0,
+  defaults() {
+    return {
+      money: 5, inv: {}, cards: [], cardSeq: 1,
+      rep: 0, warnings: 0, deals: 0, packsOpened: 0, blacklistUntil: 0, setsDone: {}, duelsWon: 0, duelsLost: 0, scamsWon: 0, scamsCaught: 0,
+      owned: { bike: false, cart: false, phone: false, computer: false, car: false, van: false, barn: false, milker: false, hayloft: false, bigfence: false, alarmlink: false, warehouse: false, dairy: false, manager: false, bot: false, dropship: false, villa: false },
+      ads: { campaigns: [], summary: null }, funnel: { tofu: null, mofu: null, bofu: null }, cert: { marketing: false, web: false, logistics: false }, cn: [], wh: {}, jobsDone: [], job: null, cardgame: null,
+      site: { created: false, name: '', domain: 'mysite.bg', style: 0, items: [], sales: 0, adUntil: 0, adPower: 1, orders: [], nextOrder: 30, visits: 0, html: '', quality: 0, totalEarned: 0, recent: [], ivan: { n: 0, sum: 0 } },
+      managerPaidDay: 0,
+      farm: { animals: [], hay: 0, van: [], nextEvent: 60, escaped: 0, collected: 0 },
+      vehicles: { car: null, van: null },
+      police: { heat: 0, arrests: 0, honks: 0, jailed: 0 },
+      crimes: { bought: 0, sold: 0, lieTold: 0 },
+      olx: { list: [], inbox: [], shop: [], shopDay: 0, sold: 0, bought: 0, scammed: 0, nextBuyer: 45 },
+      bourse: { stocks: { LB: 22, PE: 8, KH: 15, KM: 30 }, own: {}, day: 1 },
+      msgs: { tg: [], msgr: [], unread: 0, nextClient: 40 },
+      quests: { day: 0, list: [] },
+      hits: {},
+      pt: { day: 0, cand: [] },
+      ledger: { day: 1, today: { earn: {}, spend: {} }, hist: [] },
+      loan: { amount: 0, takenDay: 0, repaid: 0 },
+      petsDay: 0, rain: false, music: true, sfx: true,
+      pos: { map: 'town', x: 75 * TILE, y: 40 * TILE },
+      day: 1, clock: 9 * 60, playtime: 0, allowanceDay: 0, tavernDay: 0,
+      news: [], mail: [{ from: 'Костенурка ОС', subj: 'Добре дошли!', body: 'Благодарим, че избрахте Костенурка ОС 95. За да изключите компютъра, натиснете Start. Сега с брочънер и задачник.' }]
+    };
+  },
+  // метаданни за слотовете: активен слот + име/дата/пари/ден за всеки
+  loadMeta() {
+    let m = null;
+    try { m = JSON.parse(localStorage.getItem(META_KEY) || 'null'); } catch (e) { }
+    if (!m || typeof m !== 'object') m = { active: 1, slots: {} };
+    if (!m.slots) m.slots = {};
+    if (![1, 2, 3].includes(m.active)) m.active = 1;
+    // миграция: стар един сейф (v4/v2/v1) → слот 1, без да се губи нищо
+    try {
+      if (!localStorage.getItem(SLOT_KEY(1)) && !localStorage.getItem(SLOT_KEY(2)) && !localStorage.getItem(SLOT_KEY(3))) {
+        const legacy = localStorage.getItem(SAVE_KEY) || localStorage.getItem('toyboss_save_v2') || localStorage.getItem('toyboss_save_v1');
+        if (legacy) {
+          localStorage.setItem(SLOT_KEY(1), legacy);
+          m.active = 1;
+          if (!m.slots[1]) m.slots[1] = { name: 'Тошо', ts: Date.now() };
+        }
+      }
+    } catch (e) { }
+    this.meta = m; this.slot = m.active;
+    return m;
+  },
+  saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(this.meta)); } catch (e) { } },
+  slotRaw(n) { try { return localStorage.getItem(SLOT_KEY(n)); } catch (e) { return null; } },
+  // информация за слот за менюто (без да се зарежда играта)
+  slotInfo(n) {
+    const raw = this.slotRaw(n);
+    const meta = (this.meta && this.meta.slots[n]) || {};
+    if (!raw) return { n, empty: true, name: meta.name || ('Профил ' + n) };
+    let d = null; try { d = JSON.parse(raw); } catch (e) { }
+    if (!d) return { n, empty: true, name: meta.name || ('Профил ' + n) };
+    return {
+      n, empty: false, name: meta.name || ('Профил ' + n),
+      money: Math.round(d.money || 0), day: d.day || 1,
+      playtime: d.playtime || 0, ts: meta.ts || 0,
+      site: d.site && d.site.created ? d.site.name : '',
+      title: null,
+    };
+  },
+  renameSlot(n, name) {
+    if (!this.meta) this.loadMeta();
+    this.meta.slots[n] = Object.assign({}, this.meta.slots[n], { name: String(name || '').slice(0, 24) || ('Профил ' + n) });
+    this.saveMeta();
+  },
+  deleteSlot(n) {
+    try { localStorage.removeItem(SLOT_KEY(n)); } catch (e) { }
+    if (!this.meta) this.loadMeta();
+    delete this.meta.slots[n];
+    if (this.slot === n) { this.data = this.defaults(); this._legacyCards = null; }
+    this.saveMeta();
+  },
+  // зарежда данните от суров JSON върху подразбиращите се (съвместимост със стари формати)
+  applyRaw(raw) {
+    this.data = this.defaults(); this._legacyCards = null;
+    if (!raw) return this.data;
+    try {
+      const d = JSON.parse(raw);
+      for (const k in d) if (k !== 'owned' && k !== 'cards' && k !== 'site' && k !== 'farm' && k !== 'vehicles') this.data[k] = d[k];
+      this.data.owned = Object.assign(this.defaults().owned, d.owned || {});
+      this.data.site = Object.assign(this.defaults().site, d.site || {});
+      this.data.farm = Object.assign(this.defaults().farm, d.farm || {});
+      this.data.vehicles = Object.assign(this.defaults().vehicles, d.vehicles || {});
+      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
+      for (const k of ['cn', 'wh', 'jobsDone', 'job', 'cardgame']) if (d[k] !== undefined) this.data[k] = d[k];
+      if (Array.isArray(d.cards)) this.data.cards = d.cards;
+      // предпазители за липсващи/повредени масиви от стари сейфове
+      const arr = (o, k) => { if (!Array.isArray(o[k])) o[k] = []; };
+      arr(this.data.site, 'items'); arr(this.data.site, 'orders'); arr(this.data.site, 'recent');
+      arr(this.data.farm, 'animals'); arr(this.data.farm, 'van');
+      arr(this.data.ads, 'campaigns'); arr(this.data.olx, 'list'); arr(this.data.olx, 'inbox'); arr(this.data.olx, 'shop');
+      arr(this.data.msgs, 'tg'); arr(this.data.msgs, 'msgr'); arr(this.data.quests, 'list');
+      arr(this.data, 'cn'); arr(this.data, 'news'); arr(this.data, 'mail'); arr(this.data, 'jobsDone');
+      if (!this.data.site.ivan || typeof this.data.site.ivan !== 'object') this.data.site.ivan = { n: 0, sum: 0 };
+      if (!this.data.inv || typeof this.data.inv !== 'object') this.data.inv = {};
+      if (!this.data.wh || typeof this.data.wh !== 'object') this.data.wh = {};
+      if (!this.data.pos || typeof this.data.pos.x !== 'number') this.data.pos = this.defaults().pos;
+      this.data.music = d.music !== false; this.data.sfx = d.sfx !== false;
+      this._legacyCards = d.cards && !Array.isArray(d.cards) ? d.cards : null;
+    } catch (e) { this.data = this.defaults(); }
+    return this.data;
+  },
+  load() {
+    this.loadMeta();
+    return this.applyRaw(this.slotRaw(this.slot));
+  },
+  // превключване към друг слот (текущият първо се запазва от извикващия)
+  loadSlot(n) {
+    if (!this.meta) this.loadMeta();
+    this.slot = n; this.meta.active = n; this.saveMeta();
+    return this.applyRaw(this.slotRaw(n));
+  },
+  save() {
+    try {
+      const raw = JSON.stringify(this.data);
+      localStorage.setItem(SLOT_KEY(this.slot), raw);
+      localStorage.setItem(SAVE_KEY, raw); // огледало за съвместимост със стария формат
+      const now = Date.now();
+      if (now - this._metaT > 1500) { // метаданните не е нужно да се пишат на всеки запис
+        this._metaT = now;
+        if (!this.meta) this.loadMeta();
+        const prev = this.meta.slots[this.slot] || {};
+        this.meta.slots[this.slot] = { name: prev.name || ('Профил ' + this.slot), ts: now, money: Math.round(this.data.money || 0), day: this.data.day || 1 };
+        this.meta.active = this.slot;
+        this.saveMeta();
+      }
+    } catch (e) { }
+  },
+  reset() { this.data = this.defaults(); this._legacyCards = null; this.save(); },
+  started() { const d = this.data; return d.deals > 0 || d.playtime > 5 || d.day > 1 || d.money !== 5 || (d.site && d.site.created) || Object.keys(d.inv).length > 0 || d.cards.length > 0; },
+  clockStr() { const c = Math.floor(((typeof Game !== 'undefined' && Game && Game.clock) || this.data.clock) % 1440); return String(Math.floor(c / 60)).padStart(2, '0') + ':' + String(c % 60).padStart(2, '0'); },
+  news(text) { this.data.news.unshift({ t: this.data.day + ' · ' + this.clockStr(), text }); this.data.news = this.data.news.slice(0, 14); }
+};
+
+// ---------- вход ----------
+const IS_TOUCH = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
+const Input = {
+  keys: {}, joy: { x: 0, y: 0, active: false }, action: false, bag: false, pause: false, horn: false,
+  joyPointer: null, joyOrigin: { x: 0, y: 0 }, touchMode: IS_TOUCH,
+  init() {
+    window.addEventListener('keydown', e => {
+      // не хващай клавиши, докато се пише в поле (терминал, редактор, ОЛХ и т.н.)
+      const tgt = e.target;
+      if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable)) return;
+      const k = e.code;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k)) e.preventDefault();
+      if (e.repeat) return;
+      this.keys[k] = true;
+      if (k === 'KeyE' || k === 'Space' || k === 'Enter') this.action = true;
+      if (k === 'KeyI' || k === 'Tab') { this.bag = true; e.preventDefault(); }
+      if (k === 'Escape' || k === 'KeyP') this.pause = true;
+      if (k === 'KeyH') this.horn = true;
+      if (k === 'KeyM') { Save.data.music = !Save.data.music; UI.toast(Save.data.music ? '🎵 Музиката е включена.' : '🎵 Музиката е изключена.'); }
+      SFX.init();
+    });
+    window.addEventListener('keyup', e => { this.keys[e.code] = false; });
+    window.addEventListener('blur', () => { this.keys = {}; });
+    window.addEventListener('pointerdown', () => SFX.init());
+    window.addEventListener('touchstart', () => { this.touchMode = true; UI.showTouch(true); }, { passive: true });
+    const zone = document.getElementById('joyZone');
+    zone.addEventListener('pointerdown', e => {
+      e.preventDefault(); this.joyPointer = e.pointerId; this.joyOrigin = { x: e.clientX, y: e.clientY }; this.joy.active = true; this.joy.x = 0; this.joy.y = 0;
+      try { zone.setPointerCapture(e.pointerId); } catch (_) { }
+      UI.joyVisual(e.clientX, e.clientY, 0, 0);
+    });
+    const move = e => {
+      if (e.pointerId !== this.joyPointer) return;
+      let dx = e.clientX - this.joyOrigin.x, dy = e.clientY - this.joyOrigin.y; const d = Math.hypot(dx, dy), max = 48;
+      if (d > max) { dx = dx / d * max; dy = dy / d * max; }
+      this.joy.x = dx / max; this.joy.y = dy / max; UI.joyVisual(this.joyOrigin.x, this.joyOrigin.y, dx, dy);
+    };
+    zone.addEventListener('pointermove', move);
+    const end = e => { if (e.pointerId !== this.joyPointer) return; this.joyPointer = null; this.joy.active = false; this.joy.x = 0; this.joy.y = 0; UI.joyVisual(null); };
+    zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+    const bindBtn = (id, prop) => { const b = document.getElementById(id); const dn = e => { e.preventDefault(); this[prop] = true; b.classList.add('active'); SFX.init(); }; const up = e => { b.classList.remove('active'); }; b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault()); };
+    bindBtn('btnAct', 'action'); bindBtn('btnBag', 'bag'); bindBtn('btnHorn', 'horn');
+  },
+  _axis: { x: 0, y: 0 },
+  axis() { // преизползван обект — без алокация на всеки кадър
+    let x = 0, y = 0;
+    if (this.keys['ArrowLeft'] || this.keys['KeyA']) x -= 1;
+    if (this.keys['ArrowRight'] || this.keys['KeyD']) x += 1;
+    if (this.keys['ArrowUp'] || this.keys['KeyW']) y -= 1;
+    if (this.keys['ArrowDown'] || this.keys['KeyS']) y += 1;
+    if (this.joy.active && (Math.abs(this.joy.x) > 0.15 || Math.abs(this.joy.y) > 0.15)) { x = this.joy.x; y = this.joy.y; }
+    const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; }
+    this._axis.x = x; this._axis.y = y;
+    return this._axis;
+  },
+  take(prop) { const v = this[prop]; this[prop] = false; return v; }
+};

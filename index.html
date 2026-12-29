@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d12">
+<title>ИГРАЧКОВИЯТ БОС 4 — Градът, полицията и империята</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="hudMoney" class="money">5 лв</div>
+      <div id="hudCap">🎒 0/3</div>
+      <div id="hudRep">★ Репутация 0</div>
+      <div id="hudHeat" class="warn hidden">🚨 полиция: 0%</div>
+      <div id="hudWarn" class="warn hidden">⚠ 0</div>
+      <div id="hudSite" class="chip hidden clickable"></div>
+      <div id="hudFarm" class="chip hidden clickable"></div>
+    </div>
+    <div id="hudLoc"></div>
+    <div id="hudDrive" class="chip hidden"></div>
+    <div class="hud-right">
+      <canvas id="mini" width="180" height="126"></canvas>
+      <div class="hud-row"><span id="hudClock">Ден 1 · 09:00</span></div>
+      <div class="hud-btns">
+        <button id="btnPhone" class="hbtn hidden" title="Телефон">📱</button>
+        <button id="btnPause" class="hbtn" title="Пауза">❚❚</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="prompt" class="hidden"></div>
+
+  <div id="touch" class="hidden">
+    <div id="joyZone"></div>
+    <div id="joyBase" class="hidden"><div id="joyKnob"></div></div>
+    <div class="t-right">
+      <button class="t-btn" id="btnBag" aria-label="Раница">🎒</button>
+      <button class="t-btn" id="btnHorn" aria-label="Клаксон">📯</button>
+      <button class="t-btn act" id="btnAct" aria-label="Действие">E</button>
+    </div>
+  </div>
+
+  <div id="panelWrap" class="hidden"><div id="panel"></div></div>
+
+  <div id="menu">
+    <div class="menu-inner">
+      <div class="logo"><span class="logo-main">ИГРАЧКОВИЯТ БОС 4</span><span class="logo-sub">Градът, полицията и империята</span></div>
+      <div id="slots" class="slots"></div>
+      <div class="menu-btns">
+        <button class="btn" id="btnHow">Как се играе</button>
+      </div>
+      <div class="menu-foot">Демо v4.1 · ванила уеб (HTML + CSS + JS) · 3 профила, запазва автоматично · всичко е фикционално</div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+</div>
+
+<script defer src="js/01_core.js"></script>
+<script defer src="js/02_world.js"></script>
+<script defer src="js/03_entities.js"></script>
+<script defer src="js/04_economy.js"></script>
+<script defer src="js/14_sprites.js"></script>
+<script defer src="js/05_ui.js"></script>
+<script defer src="js/06_render.js"></script>
+<script defer src="js/08_daily.js"></script>
+<script defer src="js/09_learn.js"></script>
+<script defer src="js/10_ui2.js"></script>
+<script defer src="js/11_market.js"></script>
+<script defer src="js/12_phone.js"></script>
+<script defer src="js/13_police.js"></script>
+<script defer src="js/07_main.js"></script>
+</body>
+</html>
