@@ -839,3 +839,104 @@ body.big-text .tut-text,body.big-text .intro-text{font-size:17.5px}
   .tut-title{font-size:15px}
   .tut-btn{font-size:11.5px;padding:6px 4px}
 }
+
+/* =====================================================================
+   Android / landscape телефон: ниска височина (~360–430 CSS px).
+   Компактно меню без скрол, по-нисък HUD, tutorial картата е вляво от
+   колоната с E бутона/километража/педалите, нищо не се застъпва.
+   ===================================================================== */
+@media(orientation:landscape) and (max-height:500px){
+  /* меню */
+  .menu-inner{gap:8px;padding:10px 16px;width:min(920px,98vw);border-radius:22px}
+  .logo-badge{font-size:10px;padding:2px 9px;margin-bottom:3px}
+  .logo-main{font-size:34px}
+  .logo-sub{font-size:11px;margin-top:3px}
+  .logo-tag{font-size:11.5px;margin-top:3px}
+  #menuArt{height:42px;width:auto}
+  .slots{gap:4px}
+  .slots-title{font-size:10.5px}
+  .slots-grid{grid-template-columns:repeat(3,1fr);gap:8px}
+  .slots-note{display:none}
+  .slot-card{padding:8px 11px;gap:4px;border-radius:16px}
+  .slot-head b{font-size:15px}
+  .slot-head small{font-size:11.5px}
+  .slot-info{font-size:12.5px;line-height:1.3;min-height:0}
+  .slot-card .btn.small{min-height:34px;padding:5px 11px;font-size:13px}
+  .menu-chips,.menu-foot{display:none}
+  .menu-btns{flex-direction:row;flex-wrap:wrap;justify-content:center;width:auto;gap:8px}
+  .menu-btns .btn{min-height:40px;padding:8px 15px;font-size:14.5px;border-radius:13px}
+  /* HUD */
+  #hud{padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left))}
+  .hud-left{padding:7px 11px;gap:2px;font-size:12.5px;max-width:34vw}
+  .hud-left .money{font-size:17px}
+  #hudRep{display:none}
+  .hud-left .chip{padding:2px 8px;font-size:12px}
+  .mini-bar{width:28px}
+  .hud-right{gap:4px}
+  #mini{width:118px;height:83px;border-radius:12px}
+  .hud-row{font-size:12px;padding:2px 9px}
+  .hbtn{width:38px;height:38px;border-radius:12px}
+  #hudEvent{top:calc(6px + env(safe-area-inset-top))}
+  #hudDrive{top:calc(38px + env(safe-area-inset-top))}
+  #toasts{top:calc(72px + env(safe-area-inset-top));width:min(44vw,400px)}
+  #toasts.over{top:calc(8px + env(safe-area-inset-top));width:min(70vw,480px)}
+  #notifyBadge{top:calc(120px + env(safe-area-inset-top))}
+  #prompt{bottom:16%;max-width:46vw;font-size:13.5px;padding:7px 13px}
+  body.touch.driving #prompt{top:calc(68px + env(safe-area-inset-top))}
+  /* тъч + шофиране */
+  .t-btn{width:56px;height:56px;font-size:21px}
+  .t-btn.act{width:72px;height:72px;font-size:26px}
+  .t-right{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));gap:10px}
+  .drive-btn.steer{width:64px;height:64px;font-size:26px}
+  .drive-btn.gas,.drive-btn.brake{width:64px}
+  .drive-btn.gas{height:78px}
+  .drive-btn.brake{height:68px}
+  body.touch.driving .drive-pedals{bottom:calc(12px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right));gap:10px}
+  body.touch.driving .drive-steer{bottom:calc(12px + env(safe-area-inset-bottom));left:calc(12px + env(safe-area-inset-left));gap:10px}
+  .drive-btn.hand{left:calc(12px + env(safe-area-inset-left));bottom:calc(88px + env(safe-area-inset-bottom));width:68px;height:60px;font-size:21px}
+  body.touch.driving .t-right{left:calc(92px + env(safe-area-inset-left));bottom:calc(88px + env(safe-area-inset-bottom))}
+  body.touch.driving .t-btn.act{width:64px;height:64px}
+  body.touch.driving #btnHorn{left:-80px;bottom:74px;width:56px;height:56px}
+  body.touch #speedo{width:104px;height:104px;right:calc(12px + env(safe-area-inset-right));bottom:calc(98px + env(safe-area-inset-bottom))}
+  body.touch #speedo.cart{width:92px;height:92px}
+  /* tutorial: вляво от дясната колона (E / километраж / педали) */
+  #tutCard,#tutChip{top:calc(164px + env(safe-area-inset-top));right:calc(126px + env(safe-area-inset-right))}
+  #tutCard{width:min(224px,34vw);padding:9px 12px;border-radius:16px}
+  .tut-title{font-size:14.5px;margin:2px 0}
+  .tut-text{font-size:12.5px;line-height:1.35}
+  .tut-arrow{margin-top:4px;font-size:12px}
+  .tut-bar{margin:6px 0}
+  .tut-btn{min-height:32px;font-size:11.5px;padding:4px}
+  /* увод */
+  #introOverlay{padding:10px 14px}
+  .intro-card{width:min(680px,94vw);max-height:96dvh;padding:14px 22px 12px;border-radius:24px}
+  .intro-art{width:84px;height:84px;margin:8px auto 2px}
+  .intro-art .spr.intro-spr{width:84px;height:84px;border-radius:22px}
+  .intro-emoji{font-size:32px;right:-12px;bottom:-6px}
+  .intro-title{font-size:24px;margin:5px 0 4px}
+  .intro-text{font-size:15px;line-height:1.45;min-height:0}
+  .intro-dots{margin:9px 0 10px}
+  .intro-btns .btn{min-height:40px}
+  /* панели + компютър + телефон: по-широки, главата е ниска, тялото скролва */
+  #panelWrap{padding:6px}
+  #panel{width:min(780px,97vw);max-height:calc(100dvh - 12px);border-radius:20px}
+  #panel.wide{width:min(840px,98vw)}
+  .panel-head{padding:10px 16px 6px}
+  .panel-head h2{font-size:19px}
+  .panel-close{width:38px;height:38px}
+  .panel-body{padding:10px 16px 14px;gap:9px;font-size:14.5px}
+  #panel.os{width:min(1180px,99vw);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)}
+  #panel.os .panel-head{padding:8px 14px}
+  #panel.os .panel-close{width:40px;height:40px}
+  #panel.os .panel-body{padding:12px 14px 70px;gap:10px;font-size:15px}
+  #panel.os .desktop{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+  #panel.os .dicon{min-height:104px;padding:10px 6px 8px}
+  #panel.os .dicon .dico{width:48px;height:48px;font-size:27px}
+  #panel.os .dicon .dlabel{font-size:14px}
+  #panel.os iframe.preview{height:200px}
+  #panel.os .term{height:min(46dvh,300px)}
+  #panel.phoneui{width:min(460px,94vw);height:calc(100dvh - 12px)}
+  .phone-apps{gap:8px}
+  .papp{padding:9px 4px}
+  .pico{font-size:24px}
+}
