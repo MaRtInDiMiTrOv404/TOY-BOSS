@@ -18,7 +18,7 @@
 
   section('старт и миграция');
   ok('играта се зарежда, меню състояние', Game.state === 'menu');
-  ok('сейф версия 5.5', Save.data.version === 5.5, Save.data.version);
+  ok('сейф версия 5.6', Save.data.version === 5.6, Save.data.version);
   // стар v4 сейф със сертификати и липсващи v5 полета
   const old = JSON.parse(JSON.stringify(Save.defaults()));
   delete old.academy; delete old.factory; delete old.needs; delete old.business;
@@ -413,7 +413,7 @@
   Save.applyRaw(JSON.stringify(old52));
   ok('миграция v5.3: животните се пазят като възрастни', Save.data.farm.animals.length === 3 && Save.data.farm.animals.every(a => Economy.isAdult(a)));
   ok('миграция v5.3: ферма/v53 полета', Save.data.farm.clean === 80 && !!Save.data.farm.breedNext && !!Save.data.v53.stats && Save.data.owned.scooter === false && Save.data.vehicles.motor === null);
-  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 5.5);
+  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 5.6);
 
   section('v5.3 продажба на животни');
   Save.applyRaw(JSON.stringify(Save.defaults()));
@@ -553,7 +553,7 @@
   old53.money = 7777; old53.settings.notify = 'all';
   old53.v52.tut = { step: 27, done: true, started: true, later: false, rewarded: { move: true } };
   Save.applyRaw(JSON.stringify(old53));
-  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 5.5 &&
+  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 5.6 &&
     Object.keys(Save.data.v54.weapons).length === 0 && Save.data.v54.catch.length === 0 && Save.data.v54.course.cert === false);
   ok('миграция v5.4: известията стават тихи, обучението продължава с лов', Save.data.settings.notify === 'less' &&
     Save.data.v52.tut.step === 27 && Save.data.v52.tut.done === false);
@@ -659,7 +659,7 @@
   old54.v54.weapons = { air_sparrow: true }; old54.v54.catch = [{ sp: 'fox', kg: 6, price: 22, value: 132, day: 3 }];
   old54.v52.tut = { step: 31, done: true, started: true, later: false, rewarded: {} };
   Save.applyRaw(JSON.stringify(old54));
-  ok('миграция v5.5: пари/оръжие/улов запазени, версия 5.5', Save.data.money === 4321 && Save.data.version === 5.5 &&
+  ok('миграция v5.5→v5.6: пари/оръжие/улов запазени, версия 5.6', Save.data.money === 4321 && Save.data.version === 5.6 &&
     Save.data.v54.weapons.air_sparrow && Save.data.v54.catch.length === 1 && Save.data.owned.car === true);
   ok('миграция v5.5: резервоарите започват пълни', Fuel.level('car') === 40 && Fuel.level('van') === 55 && Fuel.level('scooter') === 6 && Fuel.level('motor') === 12);
   ok('миграция v5.5: обучението продължава с гориво/риболов', Save.data.v52.tut.step === 31 && Save.data.v52.tut.done === false && TUT_STEPS.length === 34 && TUT_STAGES.length === 10);
@@ -804,6 +804,91 @@
   [Save.data.inv, Save.data.wh, Save.data.logistics.shelf].forEach(box => { for (const k in box) if (box[k] < 0) negItems++; });
   ok('без отрицателни бройки', negItems === 0);
   ok('парите са цяло число', Number.isInteger(Save.data.money), Save.data.money);
+
+
+  section('v5.6 реалистичен град: малко паркирани коли + оправени гличове');
+  // паркирани коли: малко, само върху паркинг/тротоар, без да блокират врати/колонки
+  ok('паркирани коли са малко (8, бяха 21)', PARKED_CARS.length <= 10, PARKED_CARS.length);
+  ok('паркираните коли стоят върху тротоар/паркинг (S), не върху трева/път',
+    PARKED_CARS.every(([px, py]) => MAPS.town.grid[py][px] === 'S'),
+    PARKED_CARS.filter(([px, py]) => MAPS.town.grid[py][px] !== 'S').map(c => c[0] + ',' + c[1] + '=' + MAPS.town.grid[c[1]][c[0]]).join(' '));
+  ok('паркираните коли не блокират врати и бензинови колонки',
+    PARKED_CARS.every(([px, py]) => ![[153, 62], [136, 66], [171, 67], [176, 67], [139, 35], [77, 19]].some(([dx, dy]) => Math.abs(px - dx) <= 1 && Math.abs(py - dy) <= 1)));
+  // светофар с „всички червени“ паузи
+  ok('светофар: пауза всички червени (15 и 31 сек)', Traffic.lightFor('x', 15) === 'red' && Traffic.lightFor('y', 15) === 'red' && Traffic.lightFor('x', 31) === 'red' && Traffic.lightFor('y', 31) === 'red');
+  ok('светофар: зелените фази не се застъпват', [0, 5, 11, 13, 17, 22, 27, 29].every(t => !(Traffic.lightFor('x', t) === 'green' && Traffic.lightFor('y', t) === 'green')));
+  // колизия по периметъра: твърда плочка по средата на ръба (ъглите са свободни)
+  const fakeGrid = []; for (let yy = 0; yy < 10; yy++) fakeGrid.push(new Array(10).fill('G'));
+  fakeGrid[5][5] = 'H';
+  const savedMap56 = Game.map;
+  Game.map = { id: 'fake', w: 10, h: 10, grid: fakeGrid, outdoor: true };
+  const e56 = { x: 139, y: 5 * TILE + 16 };
+  moveWithCollision(e56, 10, 0, 20);
+  ok('колизия: не се минава през стена по средата на ръба', e56.x === 139, e56.x);
+  // подстъпки: голямо преместване не тунелира през стена
+  for (let yy = 0; yy < 10; yy++) fakeGrid[yy][5] = 'H';
+  const e56b = { x: 4 * TILE, y: 5 * TILE + 16 };
+  moveWithCollision(e56b, 200, 0, 10);
+  ok('колизия: бързо движение не тунелира през стена', e56b.x > 140 && e56b.x <= 150, e56b.x);
+  Game.map = savedMap56;
+  // заклещване: без напредък -> отказ от целта
+  const stuck56 = { x: 100, y: 100 };
+  ok('заклещване се засича след ~1.2 сек без движение',
+    stuckCheck(stuck56, 0.5, 50) === false && stuckCheck(stuck56, 0.5, 50) === false && stuckCheck(stuck56, 0.5, 50) === true);
+  // пешеходец с цел в сграда не блъска стена завинаги
+  Game.map = MAPS.town; Game.mapId = 'town';
+  const walker56 = new NPC('walker', 70 * TILE - 12, 30 * TILE + 16, 'Тест', null, [66, 30, 78, 30]);
+  walker56.target = { x: 78 * TILE, y: 30 * TILE + 16 }; walker56.state = 'walk';
+  let gaveUp56 = false;
+  for (let i = 0; i < 80; i++) { walker56.update(0.05); if (walker56.state === 'idle') { gaveUp56 = true; break; } }
+  ok('пешеходец с недостижима цел се отказва (не блъска стена)', gaveUp56);
+  // трафик: сепарация в лентата + плавен визуален завой
+  Game.player = new Player(20 * TILE, 20 * TILE);
+  Game.traffic = [
+    { axis: 'x', lane: 41 * TILE + 10, dir: 1, type: 'car', color: '#888', x: 1062, y: 41 * TILE + 10, speed: 100, cruise: 100, honkT: 99, brake: false, blink: 0, turnPlan: 0, turnCd: 9, wheel: 0, weave: 0, ox: 0, oy: 0, vdir: 0 },
+    { axis: 'x', lane: 41 * TILE + 10, dir: 1, type: 'car', color: '#999', x: 1030, y: 41 * TILE + 10, speed: 100, cruise: 100, honkT: 99, brake: false, blink: 0, turnPlan: 0, turnCd: 9, wheel: 0, weave: 0, ox: 0, oy: 0, vdir: 0 },
+  ];
+  Traffic.update(0.016);
+  ok('трафик: колите в една лента не се застъпват (дистанция ≥62)', Game.traffic[0].x - Game.traffic[1].x >= 61.9, Game.traffic[0].x - Game.traffic[1].x);
+  Game.traffic = [{ axis: 'y', lane: 59 * TILE + 10, dir: 1, type: 'car', color: '#888', x: 59 * TILE + 10, y: 500, speed: 80, cruise: 80, honkT: 99, brake: false, blink: 0, turnPlan: 0, turnCd: 9, wheel: 0, weave: 0, ox: 30, oy: -20, vdir: 0 }];
+  Traffic.update(0.05);
+  ok('трафик: завоят е визуално плавен (offset затихва, посоката се върти)',
+    Math.abs(Game.traffic[0].ox) < 30 && Game.traffic[0].vdir > 0 && Game.traffic[0].vdir < Math.PI / 2,
+    Game.traffic[0].ox + '/' + Game.traffic[0].vdir);
+  // играч в твърда плочка се изважда на свободно място
+  Game.player = new Player(75 * TILE + 16, 30 * TILE + 16);
+  Game.enterMap('town', 75 * TILE + 16, 30 * TILE + 16);
+  ok('играч в сграда се премества на свободна плочка (без заклещване)', !isSolid(Game.map, Game.player.x, Game.player.y));
+  // камерата не излиза извън картата
+  Game.player.x = TILE; Game.player.y = TILE; Render.snapCam = true;
+  let frameOk56 = true;
+  try { Render.frame(0.016); } catch (err) { frameOk56 = false; }
+  ok('рендер кадър без грешка + камера в границите на картата', frameOk56 && Render.cam.x >= 0 && Render.cam.y >= 0, Render.cam.x + ',' + Render.cam.y);
+  // всички типове плочки/коли/дървета се рисуват без грешка
+  let drawOk56 = true;
+  try {
+    const c56 = document.createElement('canvas').getContext('2d');
+    for (const mid of ['town', 'othertown', 'forest', 'home', 'factory']) {
+      const mm = MAPS[mid], seen56 = {};
+      for (let yy = 0; yy < mm.h; yy++) for (let xx = 0; xx < mm.w; xx++) {
+        const ch56 = mm.grid[yy][xx];
+        if (seen56[ch56]) continue; seen56[ch56] = 1;
+        Render.ground(c56, mm, xx, yy); Render.decor(c56, mm, xx, yy);
+      }
+    }
+    Render.treeCrown(c56, 10, 10);
+    for (const vt of ['car', 'suv', 'sport', 'van', 'truck', 'bus', 'taxi', 'policecar', 'ambulance', 'firetruck', 'scooter', 'motorcycle', 'horseCart', 'pickup', 'estate', 'cabrio', 'retro', 'ev', 'jeep', 'hatch', 'limousine', 'minibus', 'moped'])
+      Render.vehicle(c56, vt, 100, 100, 0.4, false, '#7d848c', { steer: 0.3, brake: true, gas: 1, speed: 60, wheel: 1, blink: 1 });
+    Render.labels(c56, Game.npcs.slice(0, 6));
+  } catch (err) { drawOk56 = false; }
+  ok('всички плочки, дървета и превозни средства се рисуват без грешка', drawOk56);
+  // миграция v5.5 -> v5.6 пази всичко
+  const save55 = JSON.parse(JSON.stringify(Save.defaults()));
+  save55.version = 5.5; save55.money = 999; save55.v55.fuel.car = 13.5;
+  Save.applyRaw(JSON.stringify(save55));
+  ok('миграция v5.5→v5.6: пари и гориво запазени, версия 5.6',
+    Save.data.version === 5.6 && Save.data.money === 999 && Save.data.v55.fuel.car === 13.5);
+  Notify.clear();
 
   globalThis.__RESULT = { pass, fail, lines };
 })();

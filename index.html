@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#17102a">
-<meta name="description" content="ИГРАЧКОВИЯТ БОС 4 v5.5 — лов 2.0 с zoom и голям дивеч, гориво и бензиностанция, риболов с въдици и улов по килограм, по-трудна икономика, магазин за оръжия, ловен курс, видими цели, малко известия, мотори, обучение в 10 етапа, отворен град, онлайн магазин, реклами, цех, ферма, гора и академия, която учи на реален бизнес и труд.">
+<meta name="description" content="ИГРАЧКОВИЯТ БОС 4 v5.6 — реалистичен град с естествени цветове, текстури и премиум UI, малко паркирани коли, оправени гличове, лов 2.0 с zoom, гориво и бензиностанция, риболов по килограм, по-трудна икономика, магазин за оръжия, ловен курс, видими цели, малко известия, мотори, обучение в 10 етапа, отворен град, онлайн магазин, реклами, цех, ферма, гора и академия, която учи на реален бизнес и труд.">
 <meta name="application-name" content="Играчковият Бос 4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Играчковият Бос">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ИГРАЧКОВИЯТ БОС 4 — v5.5">
+<meta property="og:title" content="ИГРАЧКОВИЯТ БОС 4 — v5.6">
 <meta property="og:description" content="Изгради империя от играчки: продавай, рекламирай, произвеждай в собствен цех, учи бизнес в Академията и не забравяй да се храниш.">
 <meta property="og:locale" content="bg_BG">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="ИГРАЧКОВИЯТ БОС 4 — v5.5">
+<meta name="twitter:title" content="ИГРАЧКОВИЯТ БОС 4 — v5.6">
 <meta name="twitter:description" content="Бизнес симулатор с отворен град: магазин, реклами, цех, ферма, гора, полиция и академия.">
 <title>ИГРАЧКОВИЯТ БОС 4 — Градът, полицията и империята</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%232b1d12'/%3E%3Ccircle cx='62' cy='62' r='30' fill='%23b07a45'/%3E%3Ccircle cx='130' cy='62' r='30' fill='%23b07a45'/%3E%3Ccircle cx='96' cy='104' r='56' fill='%23c98d5a'/%3E%3Cellipse cx='96' cy='122' rx='28' ry='20' fill='%23f3ddba'/%3E%3Ccircle cx='76' cy='96' r='7' fill='%23222222'/%3E%3Ccircle cx='116' cy='96' r='7' fill='%23222222'/%3E%3Cpath d='M52 58 L72 30 L92 54 L112 28 L132 54 L146 34 L142 68 L56 68 Z' fill='%23ffcf5c'/%3E%3C/svg%3E">
@@ -82,10 +82,10 @@
 
   <div id="menu">
     <div class="menu-inner">
-      <div class="logo"><span class="logo-badge">v5.5 · ЛОВ 2.0 · ГОРИВО · РИБОЛОВ</span><span class="logo-main">ИГРАЧКОВИЯТ БОС 4</span><span class="logo-sub">Градът, полицията и империята</span><span class="logo-tag">Ловувай с zoom · зареждай гориво · лови риба · парите се изкарват с труд</span></div>
+      <div class="logo"><span class="logo-badge">v5.6 · РЕАЛИСТИЧЕН ГРАД</span><span class="logo-main">ИГРАЧКОВИЯТ БОС 4</span><span class="logo-sub">Градът, полицията и империята</span><span class="logo-tag">Реалистичен град · лов с zoom · гориво · риболов · парите се изкарват с труд</span></div>
       <canvas id="menuArt" width="720" height="118" aria-hidden="true"></canvas>
       <div id="slots" class="slots"></div>
-      <div class="menu-chips"><span>🦌 лов 2.0: голям дивеч + zoom</span><span>⛽ бензиностанция и гориво</span><span>🎣 риболов на езерото</span><span>💰 по-трудна икономика</span></div>
+      <div class="menu-chips"><span>🏙 реалистичен град, малко паркирани коли</span><span>🦌 лов 2.0: голям дивеч + zoom</span><span>⛽ бензиностанция и гориво</span><span>🎣 риболов на езерото</span></div>
       <div class="menu-btns">
         <button class="btn primary" id="btnHow">🎓 Tutorials / Как се играе</button>
         <button class="btn primary intro-cta" id="btnIntro">🎬 Увод — историята на Тошо (6 сцени)</button>
@@ -93,7 +93,7 @@
         <button class="btn" id="btnSettings">⚙️ Настройки</button>
         <button class="btn" id="btnCredits">🏆 Кредити и версия</button>
       </div>
-      <div class="menu-foot">v5.5 · ванила уеб (HTML + CSS + JS) · 3 профила + autosave · лов 2.0, гориво, риболов, по-трудна икономика, магазин за оръжия, ловен курс, видими цели, малко известия, мотори, обучение 10 етапа, Академия и цех · всичко е фикционално</div>
+      <div class="menu-foot">v5.6 · ванила уеб (HTML + CSS + JS) · 3 профила + autosave · реалистичен град, лов 2.0, гориво, риболов, по-трудна икономика, магазин за оръжия, ловен курс, видими цели, малко известия, мотори, обучение 10 етапа, Академия и цех · всичко е фикционално</div>
     </div>
   </div>
 

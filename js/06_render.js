@@ -7,28 +7,38 @@ const CH = 8; // блок 8×8 плочки
 const CHUNK_PAD = 72; // поле около блока: табели/корони на дървета, които стърчат извън блока, не се режат
 const BUILDINGS = {
   town: [
-    { x: 9, y: 6, w: 27, h: 13, roof: '#e07a5f', wall: '#f6e7c1', sign: 'ДЕТСКА ГРАДИНА „СЛЪНЦЕ“' },
-    { x: 70, y: 8, w: 15, h: 11, roof: '#c9553d', wall: '#f1e4c8', sign: 'КЪЩАТА' },
-    { x: 87, y: 8, w: 9, h: 9, roof: '#8a8f9a', wall: '#cfd3db', sign: 'ГАРАЖ' },
-    { x: 70, y: 26, w: 11, h: 9, roof: '#2a9d8f', wall: '#f4f1e0', sign: 'МАГАЗИН' },
-    { x: 96, y: 26, w: 15, h: 11, roof: '#8e5572', wall: '#eadcf0', sign: 'ТЪРГ' },
-    { x: 112, y: 26, w: 8, h: 9, roof: '#b45309', wall: '#e7d8b8', sign: 'СКЛАД' },
-    { x: 70, y: 50, w: 35, h: 17, roof: '#5b6c8f', wall: '#e3e8ef', sign: 'УЧИЛИЩЕ' },
-    { x: 152, y: 16, w: 12, h: 8, roof: '#b5382f', wall: '#d9b38c', sign: 'КОШАРАТА' },
+    { x: 9, y: 6, w: 27, h: 13, roof: '#a9604c', wall: '#e8dcc0', sign: 'ДЕТСКА ГРАДИНА „СЛЪНЦЕ“' },
+    { x: 70, y: 8, w: 15, h: 11, roof: '#96503e', wall: '#e6dbc2', sign: 'КЪЩАТА' },
+    { x: 87, y: 8, w: 9, h: 9, roof: '#6e747c', wall: '#c2c6cc', sign: 'ГАРАЖ' },
+    { x: 70, y: 26, w: 11, h: 9, roof: '#3d7a6e', wall: '#ece5d2', sign: 'МАГАЗИН' },
+    { x: 96, y: 26, w: 15, h: 11, roof: '#74566a', wall: '#ddd2da', sign: 'ТЪРГ' },
+    { x: 112, y: 26, w: 8, h: 9, roof: '#8a5a30', wall: '#dccbaa', sign: 'СКЛАД' },
+    { x: 70, y: 50, w: 35, h: 17, roof: '#55647a', wall: '#d5dae0', sign: 'УЧИЛИЩЕ' },
+    { x: 152, y: 16, w: 12, h: 8, roof: '#8c4038', wall: '#cdb08e', sign: 'КОШАРАТА' },
     { x: 184, y: 14, w: 4, h: 4, roof: '#6b7280', wall: '#e5e7eb', sign: '' },
-    { x: 110, y: 52, w: 8, h: 6, roof: '#4a3b2a', wall: '#3d3227', sign: 'ХАНЧЕ „ЛОЗАТА“' },
-    { x: 122, y: 26, w: 8, h: 8, roof: '#1d4ed8', wall: '#dbeafe', sign: 'РАЙОННО' },
-    { x: 134, y: 26, w: 10, h: 9, roof: '#475569', wall: '#e2e8f0', sign: 'МИТНИЦА 📦' },
-    { x: 124, y: 6, w: 16, h: 11, roof: '#7c2d12', wall: '#fed7aa', sign: '🏭 ЦЕХ ЗА ИГРАЧКИ' },
-    { x: 83, y: 26, w: 10, h: 9, roof: '#b91c1c', wall: '#fef3c7', sign: '🥐 БИСТРО „ТОПЛА БАНИЦА“' },
-    { x: 146, y: 52, w: 16, h: 10, roof: '#0f766e', wall: '#ccfbf1', sign: '🚗 АВТОСАЛОН „ВРУМ“' },
-    { x: 130, y: 58, w: 12, h: 8, roof: '#3f6212', wall: '#ecfccb', sign: '🔫 ОРЪЖИЯ „ТОЧЕН ИЗСТРЕЛ“' },
-    { x: 168, y: 58, w: 14, h: 8, roof: '#b91c1c', wall: '#fef3c7', sign: '⛽ БЕНЗИНОСТАНЦИЯ „ТОШО ПЕТРОЛ“' },
+    { x: 110, y: 52, w: 8, h: 6, roof: '#4a3b2a', wall: '#453a2e', sign: 'ХАНЧЕ „ЛОЗАТА“' },
+    { x: 122, y: 26, w: 8, h: 8, roof: '#3a5a8c', wall: '#ccd6e2', sign: 'РАЙОННО' },
+    { x: 134, y: 26, w: 10, h: 9, roof: '#4c565f', wall: '#d8dce0', sign: 'МИТНИЦА 📦' },
+    { x: 124, y: 6, w: 16, h: 11, roof: '#6e4530', wall: '#dec9a8', sign: '🏭 ЦЕХ ЗА ИГРАЧКИ' },
+    { x: 83, y: 26, w: 10, h: 9, roof: '#8c3a34', wall: '#eee0bc', sign: '🥐 БИСТРО „ТОПЛА БАНИЦА“' },
+    { x: 146, y: 52, w: 16, h: 10, roof: '#38665e', wall: '#d2ded6', sign: '🚗 АВТОСАЛОН „ВРУМ“' },
+    { x: 130, y: 58, w: 12, h: 8, roof: '#4e5e38', wall: '#dde2c8', sign: '🔫 ОРЪЖИЯ „ТОЧЕН ИЗСТРЕЛ“' },
+    { x: 168, y: 58, w: 14, h: 8, roof: '#8c3a34', wall: '#eee0bc', sign: '⛽ БЕНЗИНОСТАНЦИЯ „ТОШО ПЕТРОЛ“' },
   ],
-  othertown: [{ x: 36, y: 4, w: 10, h: 7, roof: '#7a5c3a', wall: '#efe0c4', sign: 'КРЪЧМА „ПРИ КОЗАТА“' }, { x: 2, y: 3, w: 10, h: 7, roof: '#2b6cb0', wall: '#f0f5ff', sign: 'ВИЛА „ТОШО“' }],
-  forest: [{ x: 43, y: 37, w: 8, h: 6, roof: '#7a4a2a', wall: '#f1e4c8', sign: 'ХИЖАТА НА ДЪРВАРЯ' }, { x: 28, y: 37, w: 6, h: 5, roof: '#8a5a33', wall: '#d9c7a8', sign: 'ОБОР 🐴' }],
+  othertown: [{ x: 36, y: 4, w: 10, h: 7, roof: '#6e5236', wall: '#e2d4ba', sign: 'КРЪЧМА „ПРИ КОЗАТА“' }, { x: 2, y: 3, w: 10, h: 7, roof: '#46688a', wall: '#dbe2ea', sign: 'ВИЛА „ТОШО“' }],
+  forest: [{ x: 43, y: 37, w: 8, h: 6, roof: '#6b452a', wall: '#e6dbc2', sign: 'ХИЖАТА НА ДЪРВАРЯ' }, { x: 28, y: 37, w: 6, h: 5, roof: '#75522f', wall: '#cfbd9c', sign: 'ОБОР 🐴' }],
 };
 const POIS = [{ x: 22, y: 19, l: 'Градина' }, { x: 75, y: 35, l: 'Магазин' }, { x: 103, y: 37, l: 'Търг' }, { x: 87, y: 67, l: 'Училище' }, { x: 91, y: 17, l: 'Бункер' }, { x: 16, y: 67, l: 'Парк' }, { x: 67, y: 60, l: 'Киоск' }, { x: 163, y: 25, l: '🐐 Кошара' }, { x: 77, y: 19, l: 'Вкъщи' }, { x: 116, y: 60, l: 'Лозата' }, { x: 126, y: 30, l: 'Районно' }, { x: 139, y: 36, l: 'Митница' }, { x: 60, y: 86, l: '🌲 Гора ↓' }, { x: 132, y: 17, l: 'Цех' }, { x: 87, y: 35, l: 'Бистро' }, { x: 153, y: 62, l: '🏍 Автосалон' }, { x: 136, y: 66, l: '🔫 Оръжия' }, { x: 175, y: 67, l: '⛽ Бензиностанция' }];
+// v5.6: паркирани коли — само 8 (бяха 21, много върху трева/тротоар и една
+// върху улична лампа), само на логични места: паркинг до гаража, пред
+// автосалона, митническия двор, бензиностанцията и магазина за оръжия.
+// Всички стоят върху тротоар/паркинг (плочка 'S'), без да блокират врати/колонки.
+const PARKED_CARS = [
+  [99, 12, 'car', '#5b6b7a', 0], [103, 12, 'suv', '#3a4149', 0],
+  [148, 63, 'sport', '#7a2e2e', 0], [158, 63, 'suv', '#4a5d4e', 0],
+  [133, 36, 'van', '#d8d8d2', 0], [143, 36, 'pickup', '#6b5a44', 0],
+  [180, 67, 'car', '#8a8f94', 0], [131, 66, 'scooter', '#44586e', 0],
+];
 const Render = {
   canvas: null, ctx: null, zoom: 1, dpr: 0, dprCap: 1, cam: { x: 0, y: 0 }, t: 0, snapCam: true,
   _ents: [], _frameMs: 16, _adaptT: 0, _miniT: 0, _vig: null, _glow: null, _winGlow: null,
@@ -38,7 +48,7 @@ const Render = {
     window.addEventListener('resize', () => this.resize()); this.resize();
     for (let i = 0; i < 6; i++) this.clouds.push({ x: rand(0, 200 * TILE), y: rand(0, 84 * TILE), r: rand(120, 260), v: rand(6, 14) });
     const anchors = [[24, 62], [36, 68], [164, 26], [76, 46], [16, 56]];
-    for (let i = 0; i < 5; i++) this.butterflies.push({ ax: anchors[i][0] * TILE, ay: anchors[i][1] * TILE, ph: rand(6.28), col: ['#ff8b94', '#7dd3fc', '#f2c14e', '#c084fc', '#5cf2a8'][i] });
+    for (let i = 0; i < 5; i++) this.butterflies.push({ ax: anchors[i][0] * TILE, ay: anchors[i][1] * TILE, ph: rand(6.28), col: ['#c98a94', '#8fb4c4', '#d9b96a', '#a08ab0', '#7fae8a'][i] });
   },
   resize() {
     const cw = window.innerWidth, ch = window.innerHeight;
@@ -56,10 +66,12 @@ const Render = {
   adapt(dt) {
     this._frameMs = this._frameMs * 0.95 + Math.min(100, dt * 1000) * 0.05;
     this._adaptT += dt;
-    if (this._adaptT < 2) return;
+    // v5.6: resize() чисти canvas-а (видимо мигане), затова адаптацията е рядка
+    // (4 сек) и с широка хистерезисна лента — без осцилация напред-назад.
+    if (this._adaptT < 4) return;
     this._adaptT = 0;
-    if (this._frameMs > 26 && this.dpr > 1) { this.dpr = Math.max(1, this.dpr - 0.25); this.resize(); }
-    else if (this._frameMs < 13 && this.dpr < this.dprCap) { this.dpr = Math.min(this.dprCap, this.dpr + 0.25); this.resize(); }
+    if (this._frameMs > 30 && this.dpr > 1) { this.dpr = Math.max(1, this.dpr - 0.25); this.resize(); }
+    else if (this._frameMs < 11 && this.dpr < this.dprCap) { this.dpr = Math.min(this.dprCap, this.dpr + 0.25); this.resize(); }
   },
   invalidate(map) { if (map) { map._chunks = {}; map._mini = null; } },
   chunk(m, cx, cy) {
@@ -90,12 +102,13 @@ const Render = {
     const ctx = this.ctx, G = Game, z = this.zoom;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const sw = this.canvas.width / this.dpr, sh = this.canvas.height / this.dpr;
-    ctx.fillStyle = G.map && G.map.outdoor ? '#5fa544' : '#3b2a1e'; ctx.fillRect(0, 0, sw, sh);
+    ctx.fillStyle = G.map && G.map.outdoor ? '#4e7a3e' : '#2e2118'; ctx.fillRect(0, 0, sw, sh);
     if (!G.map || !G.player) return;
     const vw = sw / z, vh = sh / z, m = G.map;
     let tx = G.player.x - vw / 2, ty = G.player.y - vh / 2;
-    if (m.w * TILE > vw) tx = clamp(tx, -40, m.w * TILE - vw + 40); else tx = (m.w * TILE - vw) / 2;
-    if (m.h * TILE > vh) ty = clamp(ty, -40, m.h * TILE - vh + 40); else ty = (m.h * TILE - vh) / 2;
+    // v5.6: камерата не излиза извън картата (преди показваше плосък фон отвъд ръба)
+    if (m.w * TILE > vw) tx = clamp(tx, 0, m.w * TILE - vw); else tx = (m.w * TILE - vw) / 2;
+    if (m.h * TILE > vh) ty = clamp(ty, 0, m.h * TILE - vh); else ty = (m.h * TILE - vh) / 2;
     if (this.snapCam) { this.cam.x = tx; this.cam.y = ty; this.snapCam = false; }
     else { const k = 1 - Math.pow(0.001, dt); this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k); }
     const shakeX = G.shake > 0 ? rand(-G.shake, G.shake) : 0, shakeY = G.shake > 0 ? rand(-G.shake, G.shake) : 0; G.shake = Math.max(0, G.shake - dt * 20);
@@ -125,11 +138,14 @@ const Render = {
       ctx.globalAlpha = 1;
     }
     this.water(ctx, m, x0, x1, y0, y1);
-    if (m.id === 'town') { // паркирани коли (декор, без колизия — на паркинги/тротоари)
-      const parked = [[99,12,'car','#3b82f6',0],[103,12,'suv','#334155',0],[107,12,'hatch','#eab308',0],[111,12,'cabrio','#ec4899',0],[115,12,'ev','#e2e8f0',0],[72,37,'estate','#22c55e',0],[78,37,'car','#ec4899',0],[84,37,'retro','#0f766e',0],[98,37,'pickup','#f97316',0],[118,37,'car','#e2e8f0',0],[148,63,'sport','#ef4444',0],[152,63,'suv','#8b5cf6',0],[156,63,'car','#14b8a6',0],[160,63,'jeep','#65a30d',0],[64,52,'hatch','#f8fafc',Math.PI/2],[64,57,'car','#0ea5e9',Math.PI/2],[64,62,'scooter','#f43f5e',Math.PI/2],[136,37,'van','#f1f5f9',0],[140,37,'minibus','#facc15',0],[168,47,'pickup','#84cc16',0],[172,47,'retro','#b91c1c',0]];
-      for (const [px,py,pt,pc,pd] of parked) { const wx=px*TILE+16, wy=py*TILE+16; if (wx>(x0-3)*TILE&&wx<(x1+3)*TILE&&wy>(y0-3)*TILE&&wy<(y1+3)*TILE) this.vehicle(ctx, pt, wx, wy, pd, false, pc, null); }
+    // v5.6: паркинг места (асфалт + бели линии) под малкото паркирани коли
+    if (m.id === 'town') for (const [px, py] of PARKED_CARS) {
+      if (px < x0 - 3 || px > x1 + 3 || py < y0 - 3 || py > y1 + 3) continue;
+      const bx = px * TILE - 14, by = py * TILE - 2;
+      ctx.fillStyle = '#43464c'; rr(ctx, bx, by, 60, 36, 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(235,235,230,0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx + 3, by + 3); ctx.lineTo(bx + 3, by + 33); ctx.moveTo(bx + 57, by + 3); ctx.lineTo(bx + 57, by + 33); ctx.stroke(); ctx.lineWidth = 1;
     }
-    for (const c of G.traffic) { if (c.x < (x0 - 3) * TILE || c.x > (x1 + 3) * TILE || c.y < (y0 - 3) * TILE || c.y > (y1 + 3) * TILE) continue; this.vehicle(ctx, c.type, c.x, c.y, c.axis === 'x' ? (c.dir > 0 ? 0 : Math.PI) : (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2), false, c.color, c); } // culling: извън екрана не се рисува
     for (const b of G.birds) { if (b.x < (x0 - 2) * TILE || b.x > (x1 + 2) * TILE || b.y < (y0 - 2) * TILE || b.y > (y1 + 2) * TILE) continue;
       const wing = Math.sin(this.t * 9 + b.t) * 3;
       ctx.strokeStyle = 'rgba(30,30,40,0.7)'; ctx.lineWidth = 1.6;
@@ -138,14 +154,34 @@ const Render = {
     }
     this.cones(ctx, x0, x1, y0, y1);
     this.toys(ctx);
-    for (const v of G.vehiclesHere()) { if (v.x < (x0 - 3) * TILE || v.x > (x1 + 3) * TILE || v.y < (y0 - 3) * TILE || v.y > (y1 + 3) * TILE) continue; this.vehicle(ctx, v.v, v.x, v.y, v.dir || 0); }
     this.v51World(ctx, x0, x1, y0, y1, nightNow);
+    // v5.6: един y-сортиран списък за всичко с височина — хора, животни, играч,
+    // паркирани и движещи се коли, собствените превозни средства и короните на
+    // дърветата. Преди колите винаги бяха под хората, а короните — под всички.
     const ents = this._ents; ents.length = 0;
     const ex0 = (x0 - 2) * TILE, ex1 = (x1 + 2) * TILE, ey0 = (y0 - 2) * TILE, ey1 = (y1 + 2) * TILE;
     for (const n of G.npcs) if (n.x > ex0 && n.x < ex1 && n.y > ey0 && n.y < ey1) ents.push(n);
     for (const a of G.animals) if (a.x > ex0 && a.x < ex1 && a.y > ey0 && a.y < ey1) ents.push(a);
+    if (m.id === 'town') for (const [px, py, pt, pc, pd] of PARKED_CARS) {
+      const wx = px * TILE + 16, wy = py * TILE + 16;
+      if (wx > ex0 - TILE && wx < ex1 + TILE && wy > ey0 - TILE && wy < ey1 + TILE) ents.push({ _veh: pt, x: wx, y: wy + 8, _dir: pd, _col: pc, _state: null });
+    }
+    for (const c of G.traffic) {
+      const vx = c.x + (c.ox || 0), vy = c.y + (c.oy || 0);
+      if (vx < ex0 - TILE || vx > ex1 + TILE || vy < ey0 - TILE || vy > ey1 + TILE) continue;
+      ents.push({ _veh: c.type, x: vx, y: vy + 8, _dir: c.vdir !== undefined ? c.vdir : (c.axis === 'x' ? (c.dir > 0 ? 0 : Math.PI) : (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2)), _col: c.color, _state: c });
+    }
+    for (const v of G.vehiclesHere()) if (v.x > ex0 - TILE && v.x < ex1 + TILE && v.y > ey0 - TILE && v.y < ey1 + TILE) ents.push({ _veh: v.v, x: v.x, y: v.y + 8, _dir: v.dir || 0, _col: null, _state: null });
+    if (m.outdoor) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++)
+      if (m.grid[ty] && m.grid[ty][tx] === 'T') ents.push({ _tree: true, x: tx * TILE + 16, y: ty * TILE + 27, _tx: tx, _ty: ty });
     ents.push(G.player); ents.sort((a, b) => a.y - b.y);
-    for (const e of ents) { if (e === G.player) { if (G.driving) this.vehicle(ctx, G.driving, e.x, e.y, e.dir, true, null, e); else this.player(ctx, e); } else if (e instanceof Animal) this.animal(ctx, e); else this.npc(ctx, e); }
+    for (const e of ents) {
+      if (e === G.player) { if (G.driving) this.vehicle(ctx, G.driving, e.x, e.y, e.dir, true, null, e); else this.player(ctx, e); }
+      else if (e._tree) this.treeCrown(ctx, e._tx, e._ty);
+      else if (e._veh) this.vehicle(ctx, e._veh, e.x, e.y - 8, e._dir, false, e._col, e._state);
+      else if (e instanceof Animal) this.animal(ctx, e);
+      else this.npc(ctx, e);
+    }
     this.labels(ctx, ents);
     if (m.outdoor) this.ambient(ctx, dt, x0, x1, y0, y1, nightNow);
     this.particles(ctx, dt);
@@ -163,7 +199,7 @@ const Render = {
     }
     const night = m.outdoor ? nightNow : 0;
     if (night > 0) {
-      ctx.fillStyle = 'rgba(10,14,48,' + (night * 0.55) + ')'; ctx.fillRect(0, 0, sw, sh);
+      ctx.fillStyle = 'rgba(9,13,34,' + (night * 0.52) + ')'; ctx.fillRect(0, 0, sw, sh);
       ctx.setTransform(this.dpr * z, 0, 0, this.dpr * z, 0, 0); ctx.translate(-this.cam.x + shakeX, -this.cam.y + shakeY);
       if (!this._glow) this._glow = this.glowSprite(256, 'rgba(255,220,140,0.55)', 'rgba(255,220,140,0)');
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = night;
@@ -176,7 +212,7 @@ const Render = {
       const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(sw / 2)); c.height = Math.max(2, Math.round(sh / 2));
       const x = c.getContext('2d');
       const vg = x.createRadialGradient(c.width / 2, c.height / 2, Math.min(c.width, c.height) * 0.45, c.width / 2, c.height / 2, Math.max(c.width, c.height) * 0.75);
-      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.28)');
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,10,14,0.24)');
       x.fillStyle = vg; x.fillRect(0, 0, c.width, c.height);
       this._vig = c;
     }
@@ -241,7 +277,7 @@ const Render = {
       this._leafT = 0.5;
       const lx = randi(x0, x1), ly = randi(y0, y1);
       if (G.map.grid[ly] && G.map.grid[ly][lx] === 'T' && G.particles.length < 280)
-        G.particles.push({ x: lx * TILE + rand(6, 26), y: ly * TILE + rand(2, 12), vx: rand(-14, 14), vy: rand(8, 18), life: rand(1.2, 2), color: choice(['#5ab84f', '#8ecf5a', '#f2c14e']), g: 12, s: 2.2 });
+        G.particles.push({ x: lx * TILE + rand(6, 26), y: ly * TILE + rand(2, 12), vx: rand(-14, 14), vy: rand(8, 18), life: rand(1.2, 2), color: choice(['#557d42', '#7a9a52', '#c8a24d']), g: 12, s: 2.2 });
     }
   },
   fireflies(ctx, night) {
@@ -262,47 +298,91 @@ const Render = {
   ground(ctx, m, tx, ty) {
     let ch = m.grid[ty][tx]; const x = tx * TILE, y = ty * TILE, h = hash2(tx, ty);
     const P = m.pasture; if (ch === 'G' && P && tx >= P[0] && tx <= P[2] && ty >= P[1] && ty <= P[3]) ch = 'p';
+    const nb = (dx, dy) => (m.grid[ty + dy] && m.grid[ty + dy][tx + dx]) || '';
+    // v5.6: всяка плочка има фон. Преди дървета/огради/лампи/пейки нямаха
+    // ground и стояха върху плоския цвят на екрана (видими „квадрати“ + двойни сенки).
+    if (m.outdoor) {
+      const big = hash2(tx >> 2, ty >> 2); // едромащабна вариация — поляни, не шахмат
+      ctx.fillStyle = big > 0.66 ? '#5f8f4b' : big > 0.33 ? '#59884a' : '#538046';
+      ctx.fillRect(x, y, TILE, TILE);
+      if (h > 0.9) { ctx.fillStyle = 'rgba(122,102,64,0.20)'; ctx.beginPath(); ctx.ellipse(x + 8 + h * 16, y + 10 + h * 12, 7, 4, h, 0, 6.28); ctx.fill(); } // суха земя
+    } else { ctx.fillStyle = '#a87c52'; ctx.fillRect(x, y, TILE, TILE); }
     switch (ch) {
-      case 'p': { ctx.fillStyle = h > 0.5 ? '#8ecf5a' : '#88ca55'; ctx.fillRect(x, y, TILE, TILE); ctx.strokeStyle = 'rgba(70,140,40,0.35)'; ctx.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const bx = x + 4 + hash2(tx * 5 + i, ty) * 24, by = y + 6 + hash2(tx, ty * 4 + i) * 22; ctx.beginPath(); ctx.moveTo(bx, by + 4); ctx.lineTo(bx + 2, by); ctx.stroke(); } break; }
+      case 'p': { ctx.fillStyle = h > 0.5 ? 'rgba(126,168,84,0.55)' : 'rgba(116,158,78,0.55)'; ctx.fillRect(x, y, TILE, TILE); ctx.strokeStyle = 'rgba(74,116,52,0.5)'; ctx.lineWidth = 1.4; for (let i = 0; i < 4; i++) { const bx = x + 4 + hash2(tx * 5 + i, ty) * 24, by = y + 7 + hash2(tx, ty * 4 + i) * 20; ctx.beginPath(); ctx.moveTo(bx, by + 4); ctx.lineTo(bx + 2, by); ctx.stroke(); } if (h > 0.93) { ctx.fillStyle = 'rgba(110,88,58,0.35)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 18, 8, 4, 0, 0, 6.28); ctx.fill(); } break; }
       case 'G': case 'C': {
-        ctx.fillStyle = h > 0.5 ? '#6dbb4f' : '#68b64b'; ctx.fillRect(x, y, TILE, TILE);
-        ctx.strokeStyle = 'rgba(40,110,30,0.35)'; ctx.lineWidth = 1.5;
-        for (let i = 0; i < 4; i++) { const hx = hash2(tx * 7 + i, ty), hy = hash2(tx, ty * 5 + i); const bx = x + 4 + hx * 24, by = y + 6 + hy * 22; ctx.beginPath(); ctx.moveTo(bx, by + 4); ctx.lineTo(bx + (i % 2 ? 2 : -2), by); ctx.stroke(); }
-        if (h > 0.92) { ctx.fillStyle = '#9aa58a'; ctx.beginPath(); ctx.arc(x + 10 + h * 10, y + 18, 2.5, 0, 6.28); ctx.fill(); }
-        if (h > 0.80 && h <= 0.86) { // храст с ягодки
-          ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.beginPath(); ctx.ellipse(x + 17, y + 25, 11, 4, 0, 0, 6.28); ctx.fill();
-          ctx.fillStyle = '#2f7a2c'; ctx.beginPath(); ctx.arc(x + 12, y + 19, 8, 0, 6.28); ctx.arc(x + 21, y + 17, 9, 0, 6.28); ctx.fill();
-          ctx.fillStyle = '#3f9a3a'; ctx.beginPath(); ctx.arc(x + 16, y + 13, 7, 0, 6.28); ctx.fill();
-          ctx.fillStyle = '#e11d48'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + 9 + hash2(tx + i, ty + 2) * 16, y + 12 + hash2(tx, ty + i) * 10, 1.6, 0, 6.28); ctx.fill(); }
+        ctx.strokeStyle = 'rgba(46,92,40,0.45)'; ctx.lineWidth = 1.4;
+        for (let i = 0; i < 5; i++) { const hx = hash2(tx * 7 + i, ty), hy = hash2(tx, ty * 5 + i); const bx = x + 4 + hx * 24, by = y + 7 + hy * 20; ctx.beginPath(); ctx.moveTo(bx, by + 4); ctx.lineTo(bx + (i % 2 ? 2 : -2), by); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(150,180,105,0.35)';
+        for (let i = 0; i < 3; i++) { const bx = x + 6 + hash2(tx * 3 + i, ty + 9) * 20, by = y + 8 + hash2(tx + 4, ty * 3 + i) * 18; ctx.beginPath(); ctx.moveTo(bx, by + 3); ctx.lineTo(bx + 1, by); ctx.stroke(); }
+        if (h > 0.94) { ctx.fillStyle = '#8d9284'; ctx.beginPath(); ctx.arc(x + 10 + h * 10, y + 18, 2.4, 0, 6.28); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.arc(x + 9 + h * 10, y + 17, 1, 0, 6.28); ctx.fill(); }
+        if (h > 0.80 && h <= 0.86) { // храст
+          ctx.fillStyle = 'rgba(20,40,18,0.28)'; ctx.beginPath(); ctx.ellipse(x + 17, y + 25, 11, 4, 0, 0, 6.28); ctx.fill();
+          ctx.fillStyle = '#33582e'; ctx.beginPath(); ctx.arc(x + 12, y + 19, 8, 0, 6.28); ctx.arc(x + 21, y + 17, 9, 0, 6.28); ctx.fill();
+          ctx.fillStyle = '#40693a'; ctx.beginPath(); ctx.arc(x + 16, y + 13, 7, 0, 6.28); ctx.fill();
+          ctx.fillStyle = '#557f47'; ctx.beginPath(); ctx.arc(x + 13, y + 11, 3.4, 0, 6.28); ctx.arc(x + 20, y + 14, 2.8, 0, 6.28); ctx.fill();
         }
-        if (ch === 'C') { const cols = ['#ff7eb6', '#ffd166', '#ffffff', '#ff9f43']; for (let i = 0; i < 3; i++) { const fx = x + 6 + hash2(tx + i, ty) * 20, fy = y + 6 + hash2(tx, ty + i) * 20; ctx.strokeStyle = '#3f8f3a'; ctx.beginPath(); ctx.moveTo(fx, fy + 6); ctx.lineTo(fx, fy); ctx.stroke(); ctx.fillStyle = cols[Math.floor(hash2(tx * 3 + i, ty * 2) * 4)]; ctx.beginPath(); ctx.arc(fx, fy, 3, 0, 6.28); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(fx, fy, 1.2, 0, 6.28); ctx.fill(); } }
+        if (ch === 'C') { const cols = ['#c98a9a', '#d9b96a', '#e8e4d8', '#c98a5e']; for (let i = 0; i < 3; i++) { const fx = x + 6 + hash2(tx + i, ty) * 20, fy = y + 6 + hash2(tx, ty + i) * 20; ctx.strokeStyle = '#40693a'; ctx.beginPath(); ctx.moveTo(fx, fy + 5); ctx.lineTo(fx, fy); ctx.stroke(); ctx.fillStyle = cols[Math.floor(hash2(tx * 3 + i, ty * 2) * 4)]; ctx.beginPath(); ctx.arc(fx, fy, 2.4, 0, 6.28); ctx.fill(); ctx.fillStyle = '#f2e6c8'; ctx.beginPath(); ctx.arc(fx, fy, 0.9, 0, 6.28); ctx.fill(); } }
         break;
       }
       case 'R': {
-        ctx.fillStyle = '#4b4d57'; ctx.fillRect(x, y, TILE, TILE);
-        ctx.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < 5; i++) ctx.fillRect(x + hash2(tx * 9 + i, ty) * 30, y + hash2(tx, ty * 9 + i) * 30, 2, 2);
-        // пунктирана средна линия (долният ръб на горния ред на пътя)
-        if (m.grid[ty + 1] && m.grid[ty + 1][tx] === 'R' && !(m.grid[ty - 1] && m.grid[ty - 1][tx] === 'R')) { ctx.fillStyle = '#f2d16b'; if (tx % 2 === 0) ctx.fillRect(x + 6, y + TILE - 2, 14, 3); }
-        if (m.grid[ty][tx + 1] === 'R' && m.grid[ty][tx - 1] !== 'R' && !(m.grid[ty - 1] && m.grid[ty - 1][tx] === 'R')) { ctx.fillStyle = '#f2d16b'; if (ty % 2 === 0) ctx.fillRect(x + TILE - 2, y + 6, 3, 14); }
-        if (h > 0.965) { ctx.fillStyle = '#3a3c44'; ctx.beginPath(); ctx.arc(x + 16, y + 16, 7, 0, 6.28); ctx.fill(); ctx.strokeStyle = '#565a64'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x + 16, y + 16, 4.5, 0, 6.28); ctx.stroke(); } // шахта
-        // пешеходни пътеки при кръстовището на града
-        if (m.id === 'town' && (tx === 54 || tx === 55 || tx === 64 || tx === 65) && ty >= 40 && ty <= 43) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(x + 3, y + 4, 5, 24); ctx.fillRect(x + 13, y + 4, 5, 24); ctx.fillRect(x + 23, y + 4, 5, 24); }
-        if (m.id === 'town' && (ty === 36 || ty === 37 || ty === 46 || ty === 47) && tx >= 58 && tx <= 61) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(x + 4, y + 3, 24, 5); ctx.fillRect(x + 4, y + 13, 24, 5); ctx.fillRect(x + 4, y + 23, 24, 5); }
+        ctx.fillStyle = h > 0.5 ? '#41444a' : '#3e4147'; ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = 'rgba(255,255,255,0.045)'; for (let i = 0; i < 6; i++) ctx.fillRect(x + hash2(tx * 9 + i, ty) * 30, y + hash2(tx, ty * 9 + i) * 30, 2, 1.6);
+        ctx.fillStyle = 'rgba(0,0,0,0.16)'; for (let i = 0; i < 4; i++) ctx.fillRect(x + hash2(tx * 4 + i, ty + 6) * 28, y + hash2(tx + 8, ty * 4 + i) * 28, 3, 2);
+        if (h > 0.93) { ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + 4, y + 8 + h * 14); ctx.lineTo(x + 14, y + 14 + h * 8); ctx.lineTo(x + 24, y + 10 + h * 12); ctx.stroke(); } // пукнатина
+        if (h > 0.86 && h <= 0.90) { ctx.fillStyle = 'rgba(28,28,32,0.5)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 9, 6, h * 3, 0, 6.28); ctx.fill(); } // кръпка
+        // износени ръбни линии към тротоара
+        ctx.fillStyle = 'rgba(232,232,226,0.5)';
+        if (nb(0, -1) !== 'R') ctx.fillRect(x, y + 1, TILE, 2);
+        if (nb(0, 1) !== 'R') ctx.fillRect(x, y + TILE - 3, TILE, 2);
+        if (nb(-1, 0) !== 'R') ctx.fillRect(x + 1, y, 2, TILE);
+        if (nb(1, 0) !== 'R') ctx.fillRect(x + TILE - 3, y, 2, TILE);
+        // пунктирана средна линия
+        ctx.fillStyle = 'rgba(216,194,106,0.85)';
+        if (nb(0, 1) === 'R' && nb(0, -1) !== 'R' && tx % 2 === 0) ctx.fillRect(x + 6, y + TILE - 2, 14, 3);
+        if (nb(1, 0) === 'R' && nb(-1, 0) !== 'R' && nb(0, -1) !== 'R' && ty % 2 === 0) ctx.fillRect(x + TILE - 2, y + 6, 3, 14);
+        if (h > 0.965) { ctx.fillStyle = '#33363d'; ctx.beginPath(); ctx.arc(x + 16, y + 16, 7, 0, 6.28); ctx.fill(); ctx.strokeStyle = '#4c5058'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x + 16, y + 16, 4.5, 0, 6.28); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 10, y + 16); ctx.lineTo(x + 22, y + 16); ctx.stroke(); } // шахта
+        if (m.id === 'town' && (tx === 54 || tx === 55 || tx === 64 || tx === 65) && ty >= 40 && ty <= 43) { ctx.fillStyle = 'rgba(238,238,232,0.55)'; ctx.fillRect(x + 3, y + 4, 5, 24); ctx.fillRect(x + 13, y + 4, 5, 24); ctx.fillRect(x + 23, y + 4, 5, 24); }
+        if (m.id === 'town' && (ty === 36 || ty === 37 || ty === 46 || ty === 47) && tx >= 58 && tx <= 61) { ctx.fillStyle = 'rgba(238,238,232,0.55)'; ctx.fillRect(x + 4, y + 3, 24, 5); ctx.fillRect(x + 4, y + 13, 24, 5); ctx.fillRect(x + 4, y + 23, 24, 5); }
         break;
       }
-      case 'g': { ctx.fillStyle = h > 0.5 ? '#b08954' : '#a87f4e'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = 'rgba(90,60,30,0.25)'; for (let i = 0; i < 5; i++) ctx.fillRect(x + hash2(tx * 3 + i, ty) * 28, y + hash2(tx, ty * 3 + i) * 28, 3, 2); ctx.fillStyle = 'rgba(70,45,20,0.18)'; ctx.fillRect(x + 5, y, 4, TILE); ctx.fillRect(x + TILE - 9, y, 4, TILE); break; }
-      case 'o': { ctx.fillStyle = '#5d8a45'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(x + 17, y + 24, 11, 4, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = '#8a5a33'; ctx.beginPath(); ctx.ellipse(x + 16, y + 18, 9, 7, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = '#d9b38c'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 7, 5, 0, 0, 6.28); ctx.fill(); ctx.strokeStyle = '#b08954'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 4, 2.6, 0, 0, 6.28); ctx.stroke(); break; }
-      case 'S': ctx.fillStyle = '#d8d1c2'; ctx.fillRect(x, y, TILE, TILE); ctx.strokeStyle = 'rgba(0,0,0,0.1)'; ctx.strokeRect(x + 0.5, y + 0.5, TILE, TILE); if (h > 0.9) { ctx.fillStyle = '#b7ae9a'; ctx.beginPath(); ctx.arc(x + 16, y + 16, 6, 0, 6.28); ctx.fill(); } break;
-      case 'A': ctx.fillStyle = '#f0d9a4'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = '#e3c78a'; for (let i = 0; i < 6; i++) ctx.fillRect(x + hash2(tx + i, ty) * 30, y + hash2(tx, ty + i) * 30, 2, 2); break;
-      case 'P': ctx.fillStyle = (tx + ty) % 2 ? '#e8734f' : '#e57e5c'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = 'rgba(0,0,0,0.06)'; ctx.beginPath(); ctx.arc(x + 16, y + 16, 9, 0, 6.28); ctx.fill(); break;
-      case 'W': ctx.fillStyle = '#4faee6'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x, y, TILE, 4); break;
-      case 'Y': ctx.fillStyle = '#9bcf4a'; ctx.fillRect(x, y, TILE, TILE); ctx.strokeStyle = '#7fb53a'; ctx.lineWidth = 2; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x + 4 + i * 8, y + 26); ctx.lineTo(x + 6 + i * 8, y + 8); ctx.stroke(); } break;
-      case 'r': ctx.fillStyle = '#7c5cbf'; ctx.fillRect(x, y, TILE, TILE); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(x + 16, y + 16, 7, 0, 6.28); ctx.fill(); break;
-      case '.': ctx.fillStyle = (tx + ty) % 2 ? '#c99b6a' : '#c4965f'; ctx.fillRect(x, y, TILE, TILE); ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.beginPath(); ctx.moveTo(x, y + 16); ctx.lineTo(x + TILE, y + 16); ctx.stroke(); break;
-      case 'd': ctx.fillStyle = '#c4965f'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = '#5a3a22'; ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6); ctx.fillStyle = '#8a5a33'; ctx.fillRect(x + 6, y + 6, TILE - 12, TILE - 12); ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(x + 24, y + 16, 2, 0, 6.28); ctx.fill(); break;
-      case 'D': ctx.fillStyle = '#5a3a22'; ctx.fillRect(x + 3, y, TILE - 6, TILE); ctx.fillStyle = '#8a5a33'; ctx.fillRect(x + 7, y + 4, TILE - 14, TILE - 8); ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(x + 23, y + 16, 2, 0, 6.28); ctx.fill(); break;
-      case 'X': ctx.fillStyle = '#3a3a44'; ctx.fillRect(x + 4, y, TILE - 8, TILE); ctx.fillStyle = '#666'; ctx.fillRect(x + 8, y + 4, TILE - 16, TILE - 8); ctx.fillStyle = '#f2c14e'; ctx.fillRect(x + 12, y + 12, 8, 3); break;
-      case 'U': ctx.fillStyle = '#b5382f'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = '#7a1f1a'; ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4); ctx.fillStyle = '#f6e7c1'; ctx.beginPath(); ctx.moveTo(x + 16, y + 4); ctx.lineTo(x + 28, y + 28); ctx.moveTo(x + 16, y + 4); ctx.lineTo(x + 4, y + 28); ctx.lineWidth = 2; ctx.strokeStyle = '#f6e7c1'; ctx.stroke(); break;
+      case 'S': {
+        ctx.fillStyle = h > 0.5 ? '#b3ac9c' : '#aca492'; ctx.fillRect(x, y, TILE, TILE);
+        ctx.strokeStyle = 'rgba(70,64,52,0.28)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x + 16, y); ctx.lineTo(x + 16, y + TILE); ctx.moveTo(x, y + 16); ctx.lineTo(x + TILE, y + 16); ctx.stroke();
+        ctx.strokeStyle = 'rgba(70,64,52,0.4)'; ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+        if (h > 0.9) { ctx.fillStyle = 'rgba(90,82,66,0.25)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 7, 4, h * 2, 0, 6.28); ctx.fill(); }
+        // бордюр към пътя
+        ctx.fillStyle = '#8a8474';
+        if (nb(0, 1) === 'R') ctx.fillRect(x, y + TILE - 4, TILE, 4);
+        if (nb(0, -1) === 'R') ctx.fillRect(x, y, TILE, 4);
+        if (nb(1, 0) === 'R') ctx.fillRect(x + TILE - 4, y, 4, TILE);
+        if (nb(-1, 0) === 'R') ctx.fillRect(x, y, 4, TILE);
+        break;
+      }
+      case 'W': {
+        ctx.fillStyle = h > 0.5 ? '#3a7496' : '#356e90'; ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = 'rgba(20,50,74,0.35)'; ctx.fillRect(x, y + TILE - 9, TILE, 9); // дълбочина
+        ctx.fillStyle = 'rgba(190,220,235,0.16)'; ctx.fillRect(x, y, TILE, 5);
+        // пяна/бряг към сушата
+        ctx.fillStyle = 'rgba(226,238,240,0.75)';
+        if (nb(0, -1) !== 'W') ctx.fillRect(x, y, TILE, 3);
+        if (nb(0, 1) !== 'W') ctx.fillRect(x, y + TILE - 3, TILE, 3);
+        if (nb(-1, 0) !== 'W') ctx.fillRect(x, y, 3, TILE);
+        if (nb(1, 0) !== 'W') ctx.fillRect(x + TILE - 3, y, 3, TILE);
+        if (h > 0.88) { ctx.strokeStyle = 'rgba(84,110,64,0.8)'; ctx.lineWidth = 1.6; for (let i = 0; i < 3; i++) { const rx = x + 6 + i * 9 + h * 4; ctx.beginPath(); ctx.moveTo(rx, y + TILE - 2); ctx.quadraticCurveTo(rx + 2, y + 16, rx + (i - 1) * 3, y + 8); ctx.stroke(); } } // тръстика
+        break;
+      }
+      case 'g': { ctx.fillStyle = h > 0.5 ? '#9a7a52' : '#93744e'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = 'rgba(80,58,34,0.3)'; for (let i = 0; i < 6; i++) ctx.fillRect(x + hash2(tx * 3 + i, ty) * 28, y + hash2(tx, ty * 3 + i) * 28, 3, 2); ctx.fillStyle = 'rgba(70,50,28,0.22)'; ctx.fillRect(x + 5, y, 4, TILE); ctx.fillRect(x + TILE - 9, y, 4, TILE); ctx.fillStyle = 'rgba(200,180,140,0.25)'; ctx.fillRect(x + 14, y, 4, TILE); break; }
+      case 'o': { ctx.fillStyle = 'rgba(20,40,18,0.25)'; ctx.beginPath(); ctx.ellipse(x + 17, y + 24, 11, 4, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = '#7a5230'; ctx.beginPath(); ctx.ellipse(x + 16, y + 18, 9, 7, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = '#c8a878'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 7, 5, 0, 0, 6.28); ctx.fill(); ctx.strokeStyle = '#9a7a52'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 4, 2.6, 0, 0, 6.28); ctx.stroke(); break; }
+      case 'A': ctx.fillStyle = '#dcc294'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = '#cdb182'; for (let i = 0; i < 6; i++) ctx.fillRect(x + hash2(tx + i, ty) * 30, y + hash2(tx, ty + i) * 30, 2, 2); ctx.strokeStyle = 'rgba(150,124,84,0.5)'; ctx.strokeRect(x + 1.5, y + 1.5, TILE - 3, TILE - 3); break;
+      case 'P': ctx.fillStyle = (tx + ty) % 2 ? '#a96a58' : '#9f6350'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = 'rgba(0,0,0,0.07)'; ctx.beginPath(); ctx.arc(x + 16, y + 16, 9, 0, 6.28); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1); break;
+      case 'Y': ctx.fillStyle = '#8fa653'; ctx.fillRect(x, y, TILE, TILE); ctx.strokeStyle = '#748a42'; ctx.lineWidth = 2; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x + 4 + i * 8, y + 26); ctx.lineTo(x + 6 + i * 8, y + 8); ctx.stroke(); } break;
+      case 'r': ctx.fillStyle = '#6e4a5e'; ctx.fillRect(x, y, TILE, TILE); ctx.strokeStyle = 'rgba(232,220,200,0.35)'; ctx.strokeRect(x + 3.5, y + 3.5, TILE - 7, TILE - 7); ctx.fillStyle = 'rgba(232,220,200,0.10)'; ctx.beginPath(); ctx.arc(x + 16, y + 16, 6, 0, 6.28); ctx.fill(); break;
+      case '.': ctx.fillStyle = (tx + ty) % 2 ? '#b08256' : '#a87c52'; ctx.fillRect(x, y, TILE, TILE); ctx.strokeStyle = 'rgba(70,45,24,0.35)'; ctx.beginPath(); ctx.moveTo(x, y + 16); ctx.lineTo(x + TILE, y + 16); ctx.stroke(); ctx.strokeStyle = 'rgba(70,45,24,0.16)'; ctx.beginPath(); ctx.moveTo(x + 6 + h * 18, y + 3); ctx.lineTo(x + 8 + h * 16, y + 13); ctx.moveTo(x + 4 + h * 14, y + 20); ctx.lineTo(x + 10 + h * 14, y + 29); ctx.stroke(); break;
+      case 'd': ctx.fillStyle = '#a87c52'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = '#4e3520'; ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6); ctx.fillStyle = '#7a5230'; ctx.fillRect(x + 6, y + 6, TILE - 12, TILE - 12); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.strokeRect(x + 9.5, y + 9.5, TILE - 19, TILE - 19); ctx.fillStyle = '#c8a24d'; ctx.beginPath(); ctx.arc(x + 24, y + 16, 2, 0, 6.28); ctx.fill(); break;
+      case 'D': ctx.fillStyle = '#4e3520'; ctx.fillRect(x + 3, y, TILE - 6, TILE); ctx.fillStyle = '#7a5230'; ctx.fillRect(x + 7, y + 4, TILE - 14, TILE - 8); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.strokeRect(x + 10.5, y + 7.5, TILE - 21, TILE - 15); ctx.fillStyle = '#c8a24d'; ctx.beginPath(); ctx.arc(x + 23, y + 16, 2, 0, 6.28); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x + 3, y + TILE - 3, TILE - 6, 3); break;
+      case 'X': ctx.fillStyle = '#33363d'; ctx.fillRect(x + 4, y, TILE - 8, TILE); ctx.fillStyle = '#565b63'; ctx.fillRect(x + 8, y + 4, TILE - 16, TILE - 8); ctx.fillStyle = '#c8a24d'; ctx.fillRect(x + 12, y + 12, 8, 3); break;
+      case 'U': ctx.fillStyle = '#7e3a32'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = '#5e2a24'; ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4); ctx.strokeStyle = '#e2d4ba'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 16, y + 4); ctx.lineTo(x + 28, y + 28); ctx.moveTo(x + 16, y + 4); ctx.lineTo(x + 4, y + 28); ctx.stroke(); ctx.lineWidth = 1; break;
     }
   },
   decor(ctx, m, tx, ty) {
@@ -310,25 +390,86 @@ const Render = {
     switch (ch) {
       case 'H': {
         const b = (BUILDINGS[m.id] || []).find(b => tx >= b.x && tx < b.x + b.w && ty >= b.y && ty < b.y + b.h);
-        if (!b) { ctx.fillStyle = '#7a5a44'; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = '#5e4332'; ctx.fillRect(x, y + TILE - 6, TILE, 6); break; }
+        if (!b) { // интериорна стена: мазилка с цокъл и сянка
+          ctx.fillStyle = '#8a7358'; ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(x, y, TILE, 5);
+          ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x, y + TILE - 7, TILE, 7);
+          ctx.fillStyle = '#6e5a44'; ctx.fillRect(x, y + TILE - 3, TILE, 3);
+          break;
+        }
         const bottom = ty === b.y + b.h - 1, top = ty === b.y, left = tx === b.x, right = tx === b.x + b.w - 1;
-        ctx.fillStyle = bottom ? b.wall : b.roof; ctx.fillRect(x, y, TILE, TILE);
-        if (!bottom) { ctx.fillStyle = 'rgba(0,0,0,0.07)'; if ((tx + ty) % 2) ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x, y, TILE, 3); ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x, y + TILE - 3, TILE, 3); }
-        if (top) { ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x, y, TILE, 4); }
-        if (left) { ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(x, y, 3, TILE); }
-        if (right) { ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(x + TILE - 3, y, 3, TILE); }
-        if (bottom) {
-          if (m.grid[ty][tx] === 'H' && tx > b.x && tx < b.x + b.w - 1 && tx % 3 === 1) { ctx.fillStyle = '#6fa8dc'; rr(ctx, x + 7, y + 8, 18, 16, 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(x + 7, y + 8, 18, 3); ctx.strokeStyle = '#8a6a4a'; ctx.strokeRect(x + 7.5, y + 8.5, 17, 15); ctx.beginPath(); ctx.moveTo(x + 16, y + 8); ctx.lineTo(x + 16, y + 24); ctx.stroke(); }
-          if (/БИСТРО|ЦЕХ|АВТОСАЛОН|МАГАЗИН/.test(b.sign || '')) { for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#fff' : (b.sign.includes('БИСТРО') ? '#dc2626' : b.sign.includes('ЦЕХ') ? '#ea580c' : '#0f766e'); ctx.beginPath(); ctx.moveTo(x + i * 8, y); ctx.lineTo(x + i * 8 + 8, y); ctx.lineTo(x + i * 8 + 6, y + 7); ctx.lineTo(x + i * 8 + 2, y + 7); ctx.fill(); } ctx.fillStyle = 'rgba(125,211,252,0.55)'; ctx.fillRect(x + 3, y + 10, TILE - 6, 13); ctx.strokeStyle = 'rgba(60,40,20,0.4)'; ctx.strokeRect(x + 3.5, y + 10.5, TILE - 7, 12); }
-          ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(x, y + TILE - 4, TILE, 4);
-          ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(x, y + TILE, TILE, 7); // мека сянка под фасадата
-          if (tx === Math.floor((b.x + b.x + b.w - 1) / 2) && b.sign) { ctx.font = 'bold 9px "Trebuchet MS", sans-serif'; const w = ctx.measureText(b.sign).width + 14; ctx.fillStyle = 'rgba(40,25,15,0.85)'; rr(ctx, x + 16 - w / 2, y - 15, w, 13, 3); ctx.fill(); ctx.fillStyle = '#ffe9b0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.sign, x + 16, y - 8); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }
+        if (!bottom) {
+          // покрив: керемиди на редове с разместване, билото свети, стрехата тъмнее
+          ctx.fillStyle = b.roof; ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillStyle = 'rgba(0,0,0,0.13)';
+          for (let ry = 0; ry < 4; ry++) ctx.fillRect(x, y + ry * 8 + 6, TILE, 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.10)';
+          for (let ry = 0; ry < 4; ry++) ctx.fillRect(x, y + ry * 8, TILE, 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.10)';
+          const off = (ty % 2) * 8;
+          for (let vx = 0; vx < 3; vx++) ctx.fillRect(x + ((vx * 16 + off) % TILE), y, 2, TILE);
+          if (h > 0.9) { ctx.fillStyle = 'rgba(60,70,50,0.25)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 8, 5, h * 2, 0, 6.28); ctx.fill(); } // мъх/петно
+          if (top) { ctx.fillStyle = 'rgba(255,255,255,0.30)'; ctx.fillRect(x, y, TILE, 4); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x, y + 4, TILE, 2); }
+          if (ty === b.y + b.h - 2) { ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(x, y + TILE - 5, TILE, 5); } // стреха
+          if (left) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x, y, 4, TILE); }
+          if (right) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x + TILE - 4, y, 4, TILE); }
+          // комин/вентилация на някои покриви
+          if (h > 0.965 && b.w > 7) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x + 11, y + 13, 12, 6); ctx.fillStyle = '#7a6a5c'; ctx.fillRect(x + 10, y + 6, 11, 12); ctx.fillStyle = '#5e5044'; ctx.fillRect(x + 9, y + 4, 13, 4); }
+        } else {
+          // фасада: мазилка с лек градиент, цокъл, ambient occlusion долу
+          ctx.fillStyle = b.wall; ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x, y, TILE, 6);
+          ctx.fillStyle = 'rgba(90,70,45,0.10)'; for (let i = 0; i < 3; i++) ctx.fillRect(x + hash2(tx * 6 + i, ty) * 28, y + 8 + hash2(tx, ty * 6 + i) * 18, 3, 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.14)'; ctx.fillRect(x, y + TILE - 9, TILE, 4);
+          ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.fillRect(x, y + TILE - 5, TILE, 5);
+          ctx.fillStyle = 'rgba(0,0,0,0.20)'; ctx.fillRect(x, y + TILE, TILE, 8); // сянка пред фасадата
+          ctx.fillStyle = 'rgba(0,0,0,0.10)'; ctx.fillRect(x, y + TILE + 8, TILE, 5);
+          if (left) { ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(x, y, 4, TILE); }
+          if (right) { ctx.fillStyle = 'rgba(0,0,0,0.20)'; ctx.fillRect(x + TILE - 4, y, 4, TILE); }
+          const shop = /БИСТРО|ЦЕХ|АВТОСАЛОН|МАГАЗИН|ОРЪЖИЯ|БЕНЗИНО/.test(b.sign || '');
+          if (shop) {
+            // витрина: тъмно стъкло с диагонален отблясък и рамка
+            ctx.fillStyle = '#2e404c'; ctx.fillRect(x + 3, y + 11, TILE - 6, 15);
+            ctx.fillStyle = 'rgba(190,220,235,0.35)';
+            ctx.beginPath(); ctx.moveTo(x + 8, y + 26); ctx.lineTo(x + 16, y + 11); ctx.lineTo(x + 21, y + 11); ctx.lineTo(x + 13, y + 26); ctx.fill();
+            ctx.strokeStyle = 'rgba(40,32,24,0.7)'; ctx.lineWidth = 1.6; ctx.strokeRect(x + 3.5, y + 11.5, TILE - 7, 14); ctx.lineWidth = 1;
+            ctx.fillStyle = 'rgba(40,32,24,0.7)'; ctx.fillRect(x + 15, y + 11, 2, 15);
+            // тента на ивици (приглушена)
+            for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#e6ddca' : (b.sign.includes('БИСТРО') ? '#9c4438' : b.sign.includes('ЦЕХ') ? '#a05a34' : b.sign.includes('БЕНЗИНО') ? '#8c3a34' : '#3d6a5e'); ctx.beginPath(); ctx.moveTo(x + i * 8, y); ctx.lineTo(x + i * 8 + 8, y); ctx.lineTo(x + i * 8 + 6, y + 8); ctx.lineTo(x + i * 8 + 2, y + 8); ctx.fill(); }
+            ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x, y + 8, TILE, 3);
+          } else if (tx > b.x && tx < b.x + b.w - 1 && tx % 3 === 1) {
+            // прозорец: рамка, тъмно стъкло, отблясък, перваз; някои топло осветени
+            const lit = hash2(tx, b.y + 31) > 0.72;
+            ctx.fillStyle = '#e8e0cc'; ctx.fillRect(x + 6, y + 7, 20, 18);
+            ctx.fillStyle = lit ? '#c9a45c' : '#33454f'; ctx.fillRect(x + 8, y + 9, 16, 14);
+            ctx.fillStyle = 'rgba(200,226,240,0.4)';
+            ctx.beginPath(); ctx.moveTo(x + 11, y + 23); ctx.lineTo(x + 17, y + 9); ctx.lineTo(x + 20, y + 9); ctx.lineTo(x + 14, y + 23); ctx.fill();
+            ctx.fillStyle = '#e8e0cc'; ctx.fillRect(x + 15, y + 9, 2, 14); ctx.fillRect(x + 8, y + 15, 16, 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x + 5, y + 25, 22, 3); // перваз със сянка
+            if (hash2(tx + 17, b.y) > 0.82) { // климатик под прозореца
+              ctx.fillStyle = '#c9ccd0'; ctx.fillRect(x + 9, y + 27, 13, 5);
+              ctx.fillStyle = 'rgba(0,0,0,0.3)'; for (let i = 0; i < 3; i++) ctx.fillRect(x + 10, y + 28 + i * 1.6, 11, 1);
+            }
+          }
+          if (tx === Math.floor((b.x + b.x + b.w - 1) / 2) && b.sign) {
+            ctx.font = 'bold 9px "Trebuchet MS", sans-serif'; const w = ctx.measureText(b.sign).width + 16;
+            ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, x + 17 - w / 2, y - 13, w, 14, 3); ctx.fill();
+            ctx.fillStyle = '#2c241c'; rr(ctx, x + 16 - w / 2, y - 15, w, 14, 3); ctx.fill();
+            ctx.strokeStyle = 'rgba(216,194,140,0.55)'; rr(ctx, x + 16 - w / 2, y - 15, w, 14, 3); ctx.stroke();
+            ctx.fillStyle = '#ecd9a8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.sign, x + 16, y - 7.5); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+          }
         }
         break;
       }
-      case 'F': ctx.fillStyle = '#a8622a'; ctx.fillRect(x, y + 10, TILE, 5); ctx.fillRect(x, y + 22, TILE, 5); ctx.fillStyle = '#c97b3a'; ctx.fillRect(x + 12, y + 4, 8, TILE - 6); ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(x + 12, y + 26, 8, 2); break;
-      case 'T': ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x + 18, y + 27, 15, 7, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = '#6b3f1f'; ctx.fillRect(x + 13, y + 14, 7, 16); ctx.fillStyle = '#2f7a2c'; ctx.beginPath(); ctx.arc(x + 16, y + 11, 15, 0, 6.28); ctx.fill(); ctx.fillStyle = '#3f9a3a'; ctx.beginPath(); ctx.arc(x + 10, y + 7, 9, 0, 6.28); ctx.arc(x + 22, y + 9, 8, 0, 6.28); ctx.fill(); ctx.fillStyle = '#5ab84f'; ctx.beginPath(); ctx.arc(x + 9, y + 4, 4, 0, 6.28); ctx.arc(x + 20, y + 5, 3, 0, 6.28); ctx.fill(); break;
-      case 'B': ctx.fillStyle = '#8a5a33'; rr(ctx, x + 2, y + 9, TILE - 4, 12, 2); ctx.fill(); ctx.fillStyle = '#a86b3d'; ctx.fillRect(x + 2, y + 11, TILE - 4, 2); ctx.fillRect(x + 2, y + 15, TILE - 4, 2); ctx.fillStyle = '#5e3d22'; ctx.fillRect(x + 4, y + 21, 4, 8); ctx.fillRect(x + 24, y + 21, 4, 8); break;
+      case 'F': ctx.fillStyle = '#8a5f36'; ctx.fillRect(x, y + 10, TILE, 5); ctx.fillRect(x, y + 22, TILE, 5); ctx.fillStyle = '#a06a3c'; ctx.fillRect(x + 12, y + 4, 8, TILE - 6); ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x, y + 28, TILE, 3); ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(x + 12, y + 26, 8, 2); break;
+      case 'T': { // v5.6: сянка + ствол в кеша; короната се рисува динамично (treeCrown) в y-ред
+        ctx.fillStyle = 'rgba(18,36,16,0.30)'; ctx.beginPath(); ctx.ellipse(x + 19, y + 28, 15, 6, 0, 0, 6.28); ctx.fill();
+        ctx.fillStyle = '#5d3d24'; ctx.fillRect(x + 13, y + 15, 7, 15);
+        ctx.fillStyle = '#6e4a2c'; ctx.fillRect(x + 14, y + 15, 2, 15);
+        ctx.strokeStyle = 'rgba(40,24,12,0.6)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + 16, y + 18); ctx.lineTo(x + 10, y + 11); ctx.moveTo(x + 17, y + 17); ctx.lineTo(x + 23, y + 10); ctx.stroke();
+        ctx.fillStyle = '#4e3520'; ctx.beginPath(); ctx.ellipse(x + 16, y + 30, 7, 2.6, 0, 0, 6.28); ctx.fill(); // корени
+        break; }
+      case 'B': ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 29, 13, 3.4, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = '#7a5230'; rr(ctx, x + 2, y + 9, TILE - 4, 12, 2); ctx.fill(); ctx.fillStyle = '#a86b3d'; ctx.fillRect(x + 2, y + 11, TILE - 4, 2); ctx.fillRect(x + 2, y + 15, TILE - 4, 2); ctx.fillStyle = '#5e3d22'; ctx.fillRect(x + 4, y + 21, 4, 8); ctx.fillRect(x + 24, y + 21, 4, 8); break;
       case 'N': ctx.fillStyle = '#3f4a5a'; rr(ctx, x + 7, y + 6, 18, 22, 3); ctx.fill(); ctx.fillStyle = '#2c3543'; ctx.fillRect(x + 5, y + 3, 22, 5); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 10, y + 10, 2, 14); break;
       case 'K': ctx.fillStyle = '#d64545'; ctx.fillRect(x, y + 6, TILE, TILE - 6); for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#d64545'; ctx.fillRect(x + i * 8, y, 8, 8); } ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('K', x + 16, y + 24); ctx.textAlign = 'left'; break;
       case 'i': { // текстова табела — нов играч да намира гората/фермата/салона
@@ -345,7 +486,7 @@ const Render = {
       case 'u': ctx.fillStyle = '#334155'; ctx.fillRect(x + 2, y, TILE - 4, TILE); ctx.fillStyle = '#f59e0b'; for (let i = 0; i < 4; i++) ctx.fillRect(x + 4, y + 4 + i * 7, TILE - 8, 3); ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📦', x + 16, y + 22); ctx.textAlign = 'left'; break;
       case 's': ctx.fillStyle = '#6b4426'; ctx.fillRect(x, y + 3, TILE, TILE - 6); ctx.fillStyle = '#a86b3d'; ctx.fillRect(x + 2, y + 7, TILE - 4, 4); ctx.fillRect(x + 2, y + 19, TILE - 4, 4); ['#ffcf5c', '#4ecdc4', '#ff8b94'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x + 4 + i * 9, y + 11, 7, 7); }); ctx.fillStyle = '#fff'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('РАФТ', x + 16, y + 30); ctx.textAlign = 'left'; break;
       case 'w': ctx.fillStyle = '#8a5a33'; [0, 1, 2].forEach(r => { for (let i = 0; i < 3 - (r === 2 ? 1 : 0); i++) { ctx.beginPath(); ctx.arc(x + 8 + i * 9 + r * 4, y + 24 - r * 7, 4.5, 0, 6.28); ctx.fill(); ctx.fillStyle = '#d9b38c'; ctx.beginPath(); ctx.arc(x + 8 + i * 9 + r * 4, y + 24 - r * 7, 2.6, 0, 6.28); ctx.fill(); ctx.fillStyle = '#8a5a33'; } }); break;
-      case 'L': ctx.fillStyle = '#555'; ctx.fillRect(x + 15, y + 6, 3, 24); ctx.fillStyle = '#f2d16b'; ctx.beginPath(); ctx.arc(x + 16, y + 6, 4, 0, 6.28); ctx.fill(); ctx.fillStyle = '#333'; ctx.fillRect(x + 11, y + 2, 11, 3); break;
+      case 'L': ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x + 17, y + 30, 6, 2.4, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = '#3f444b'; ctx.fillRect(x + 15, y + 6, 3, 24); ctx.fillRect(x + 12, y + 28, 9, 3); ctx.fillStyle = '#e8d9a0'; ctx.beginPath(); ctx.arc(x + 16, y + 6, 4, 0, 6.28); ctx.fill(); ctx.fillStyle = '#333'; ctx.fillRect(x + 11, y + 2, 11, 3); break;
       case 'O': ctx.fillStyle = '#8a5a33'; rr(ctx, x + 2, y + 8, TILE - 4, 18, 3); ctx.fill(); ctx.fillStyle = '#e7c55a'; ctx.fillRect(x + 5, y + 10, TILE - 10, 7); ctx.fillStyle = '#c9a23a'; for (let i = 0; i < 5; i++) ctx.fillRect(x + 6 + i * 5, y + 11, 1, 5); break;
       case 'm': ctx.fillStyle = '#8a5a33'; ctx.fillRect(x, y + 4, TILE, TILE - 4); for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#ff8b94' : '#fff'; ctx.fillRect(x + i * 8, y, 8, 8); } ctx.fillStyle = '#f8f8f8'; ctx.beginPath(); ctx.arc(x + 14, y + 20, 6, 0, 6.28); ctx.arc(x + 19, y + 18, 5, 0, 6.28); ctx.fill(); ctx.fillStyle = '#333'; ctx.beginPath(); ctx.ellipse(x + 22, y + 19, 3, 2.5, 0, 0, 6.28); ctx.fill(); break;
       case 'a': ctx.fillStyle = '#6b8e23'; ctx.fillRect(x, y + 4, TILE, TILE - 4); ctx.fillStyle = '#9acd32'; ctx.fillRect(x, y, TILE, 8); if (tx === 21) { ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('АГРО', x + 16, y + 25); ctx.textAlign = 'left'; } break;
@@ -365,9 +506,30 @@ const Render = {
       case 'k': ctx.fillStyle = '#9ca3af'; ctx.fillRect(x, y + 4, TILE, TILE - 4); ctx.fillStyle = '#d1d5db'; ctx.fillRect(x + 2, y + 6, TILE - 4, 6); ctx.fillStyle = '#374151'; ctx.fillRect(x + 8, y + 16, 16, 10); break;
     }
   },
+  // v5.6: слоеста корона с вариации по дърво (тъмна основа, среден слой,
+  // светли върхове отгоре-вляво) — рисува се в y-ред с героите и колите.
+  treeCrown(ctx, tx, ty) {
+    const x = tx * TILE, y = ty * TILE, h = hash2(tx * 3 + 11, ty * 5 + 7);
+    const pal = h > 0.66 ? ['#2c4f2a', '#3a6334', '#4f7d42', '#6b9a55']
+      : h > 0.33 ? ['#2a4a30', '#375c3a', '#4a7348', '#64905c']
+      : ['#314f28', '#406334', '#557d42', '#759a54'];
+    const r = 14 + h * 4;
+    ctx.fillStyle = pal[0];
+    ctx.beginPath(); ctx.arc(x + 16, y + 12, r, 0, 6.28); ctx.arc(x + 7, y + 16, r * 0.62, 0, 6.28); ctx.arc(x + 25, y + 16, r * 0.62, 0, 6.28); ctx.fill();
+    ctx.fillStyle = pal[1];
+    ctx.beginPath(); ctx.arc(x + 13, y + 8, r * 0.78, 0, 6.28); ctx.arc(x + 22, y + 11, r * 0.6, 0, 6.28); ctx.fill();
+    ctx.fillStyle = pal[2];
+    ctx.beginPath(); ctx.arc(x + 11, y + 5, r * 0.52, 0, 6.28); ctx.arc(x + 19, y + 7, r * 0.42, 0, 6.28); ctx.fill();
+    ctx.fillStyle = pal[3];
+    ctx.beginPath(); ctx.arc(x + 9, y + 3, r * 0.3, 0, 6.28); ctx.arc(x + 16, y + 4, r * 0.24, 0, 6.28); ctx.fill();
+    if (h > 0.9) { ctx.fillStyle = '#a84a3e'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + 8 + hash2(tx + i, ty) * 16, y + 4 + hash2(tx, ty + i) * 12, 1.7, 0, 6.28); ctx.fill(); } } // плодове
+  },
   water(ctx, m, x0, x1, y0, y1) {
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (m.grid[ty] && m.grid[ty][tx] === 'W') { const w = Math.sin(this.t * 2 + tx * 1.3 + ty) * 5; ctx.fillRect(tx * TILE + 8 + w, ty * TILE + 14, 10, 2); }
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (m.grid[ty] && m.grid[ty][tx] === 'W') {
+      const w = Math.sin(this.t * 1.6 + tx * 1.3 + ty * 2.1) * 5;
+      ctx.fillStyle = 'rgba(214,236,244,0.34)'; ctx.fillRect(tx * TILE + 8 + w, ty * TILE + 12, 11, 1.8);
+      ctx.fillStyle = 'rgba(214,236,244,0.18)'; ctx.fillRect(tx * TILE + 12 - w, ty * TILE + 21, 8, 1.6);
+    }
   },
   cones(ctx, x0, x1, y0, y1) {
     for (const n of Game.npcs) {
@@ -409,7 +571,7 @@ const Render = {
   human(ctx, e, o) {
     const moving = o.moving, bob = Math.sin(e.bob) * (moving ? 1.6 : 0.4), x = e.x, y = e.y;
     const walk = moving ? Math.sin(e.bob * 2.2) : 0;
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(x, y + 12, o.r + 3, 5, 0, 0, 6.28); ctx.fill();
+    ctx.fillStyle = 'rgba(16,24,16,0.30)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 13, o.r + 3, 4.6, 0, 0, 6.28); ctx.fill();
     if (o.bike) { ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(x - 10, y + 10, 5, 0, 6.28); ctx.arc(x + 10, y + 10, 5, 0, 6.28); ctx.fill(); ctx.strokeStyle = '#777'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 10, y + 10); ctx.lineTo(x + 10, y + 10); ctx.stroke(); }
     // крака + обувки
     if (moving) {
@@ -428,8 +590,10 @@ const Render = {
     // качулка (худито на дилъра)
     if (o.hood) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.arc(x, y - 8 + bob, o.head + 4, Math.PI * 0.9, Math.PI * 2.1); ctx.fill(); }
     // тяло: основа + подгъв + отблясък
-    ctx.fillStyle = o.body; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.2; rr(ctx, x - o.r, y - 4 + bob * 0.3, o.r * 2, (o.tall ? 18 : 14) + bob * 0.3, 5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(x - o.r + 1.5, y - 3 + bob * 0.3, o.r * 2 - 3, 3);
+    ctx.fillStyle = o.skin; ctx.fillRect(x - 2.5, y - 6 + bob * 0.3, 5, 4); // врат
+    ctx.fillStyle = o.body; ctx.strokeStyle = 'rgba(20,16,12,0.4)'; ctx.lineWidth = 1.1; rr(ctx, x - o.r, y - 4 + bob * 0.3, o.r * 2, (o.tall ? 18 : 14) + bob * 0.3, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.13)'; rr(ctx, x - o.r + 1.5, y - 3 + bob * 0.3, o.r * 0.9, (o.tall ? 15 : 11), 4); ctx.fill(); // светлина отляво
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; rr(ctx, x + o.r * 0.25, y - 3 + bob * 0.3, o.r * 0.65, (o.tall ? 15 : 11), 4); ctx.fill(); // сянка отдясно
     ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(x - o.r + 1.5, y + (o.tall ? 10 : 7) + bob * 0.3, o.r * 2 - 3, 3);
     if (o.apron) { ctx.fillStyle = '#fff'; rr(ctx, x - 5, y - 1 + bob * 0.3, 10, 10, 2); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(x - 5, y + 3 + bob * 0.3, 10, 1.5); }
     if (o.pack) { ctx.fillStyle = '#f59e0b'; rr(ctx, x - o.r - 4, y - 2 + bob * 0.3, 6, 11, 2); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(x - o.r - 4, y + 2 + bob * 0.3, 6, 1.5); }
@@ -439,6 +603,7 @@ const Render = {
     ctx.fillStyle = o.skin; ctx.beginPath(); ctx.arc(x - o.head + 1, hy, 2, 0, 6.28); ctx.arc(x + o.head - 1, hy, 2, 0, 6.28); ctx.fill(); // уши
     ctx.beginPath(); ctx.arc(x, hy, o.head, 0, 6.28); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.stroke();
     ctx.fillStyle = o.hair; ctx.beginPath(); ctx.arc(x, hy - 1, o.head + 0.5, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.arc(x - o.head * 0.35, hy - o.head * 0.55, o.head * 0.38, Math.PI, Math.PI * 1.7); ctx.fill(); // отблясък в косата
     ctx.fillRect(x - o.head + 1, hy - o.head - 1, o.head * 2 - 2, 2); // коса отзад
     if (o.bun) { ctx.beginPath(); ctx.arc(x, hy - o.head - 2, 4, 0, 6.28); ctx.fill(); }
     if (o.cap) { ctx.fillStyle = o.cap; ctx.beginPath(); ctx.arc(x, hy - 2, o.head + 1, Math.PI, Math.PI * 2); ctx.fill(); ctx.fillRect(x + (Math.cos(e.dir) > 0 ? 0 : -o.head - 5), hy - 3, o.head + 5, 3); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.arc(x, hy - 3, o.head * 0.6, Math.PI, Math.PI * 2); ctx.fill(); if (o.badge) { ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(x + (Math.cos(e.dir) > 0 ? 3 : -3), hy - 6, 1.5, 0, 6.28); ctx.fill(); } }
@@ -450,26 +615,26 @@ const Render = {
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x - 1.5 + ex, hy + 4 + ey, 3, 1);
     if (o.mark) { ctx.fillStyle = '#ff3b3b'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(o.mark, x, hy - o.head - 4); ctx.textAlign = 'left'; }
   },
-  player(ctx, p) { this.human(ctx, p, { r: 9, head: 7, body: '#ff4d4d', skin: '#ffd9b3', hair: '#4a2c12', bike: p.bike && Game.map.outdoor, moving: p.moving, cap: '#ffcf5c', pants: '#2b3a55', pack: Economy.carriedToys() > 0 }); },
+  player(ctx, p) { this.human(ctx, p, { r: 9, head: 7, body: '#b04038', skin: '#eec39a', hair: '#4a2c12', bike: p.bike && Game.map.outdoor, moving: p.moving, cap: '#c8a24d', pants: '#33404f', pack: Economy.carriedToys() > 0 }); },
   npc(ctx, n) {
     const o = { moving: n.state === 'walk' || n.state === 'patrol' || n.state === 'chase' || n.state === 'return' };
-    if (n.kind === 'teacher') this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: n.state === 'chase' ? '#c2410c' : '#7c3aed', skin: '#ffd9b3', hair: '#2a1a0a', bun: true, glasses: true, mark: n.state === 'chase' ? '!' : n.detection > 35 ? '?' : '' }));
+    if (n.kind === 'teacher') this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: n.state === 'chase' ? '#a04a28' : '#5e4a7a', skin: '#ffd9b3', hair: '#2a1a0a', bun: true, glasses: true, mark: n.state === 'chase' ? '!' : n.detection > 35 ? '?' : '' }));
     else if (n.kind === 'kid') { this.human(ctx, n, Object.assign(o, { r: 9, head: 7, body: n.color, skin: '#ffd9b3', hair: n.hair, pants: '#2b3a55' })); this.bubble(ctx, n, n.bub || '$'); }
-    else if (n.kind === 'older') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#2563eb', skin: '#f1c9a5', hair: '#1f2937', pack: true })); this.bubble(ctx, n, '🃏'); }
-    else if (n.kind === 'mom') this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#e11d48', skin: '#ffd9b3', hair: '#5a2d0c', bun: true, apron: true }));
+    else if (n.kind === 'older') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#3a5a8c', skin: '#e8bd94', hair: '#1f2937', pack: true })); this.bubble(ctx, n, '🃏'); }
+    else if (n.kind === 'mom') this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#a03a4e', skin: '#eec39a', hair: '#5a2d0c', bun: true, apron: true }));
     else if (n.kind === 'shady') this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#374151', skin: '#d9b38c', hair: '#111', hat: true, shades: true }));
-    else if (n.kind === 'vendor') this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#0f766e', skin: '#f1c9a5', hair: '#374151', apron: true }));
-    else if (n.kind === 'police') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: n.state === 'chase' ? '#1d4ed8' : '#1e40af', skin: '#f1c9a5', hair: '#1f2937', cap: '#0f172a', badge: true, shades: true, mark: n.state === 'chase' ? '🚨' : '' })); if (n.state === 'chase') this.siren(ctx, n); }
+    else if (n.kind === 'vendor') this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#38665e', skin: '#e8bd94', hair: '#374151', apron: true }));
+    else if (n.kind === 'police') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: n.state === 'chase' ? '#2c4a8c' : '#2a4478', skin: '#f1c9a5', hair: '#1f2937', cap: '#0f172a', badge: true, shades: true, mark: n.state === 'chase' ? '🚨' : '' })); if (n.state === 'chase') this.siren(ctx, n); }
     else if (n.kind === 'dealer') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#292524', skin: '#d9b38c', hair: '#111', hood: true, shades: true })); this.bubble(ctx, n, '🌫️'); }
     else if (n.kind === 'buyer') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#57534e', skin: '#d9b38c', hair: '#292524', shades: true, bag: true })); this.bubble(ctx, n, '💸'); }
     else if (n.kind === 'walker') { this.human(ctx, n, Object.assign(o, { r: 10, head: 7.5, tall: true, body: n.color, skin: n.skin || '#ffd9b3', hair: n.hair, cap: n.hat, bag: n.bag, pants: '#374151' })); if (Save.data.rain) { ctx.fillStyle = 'rgba(37,99,235,0.9)'; ctx.beginPath(); ctx.arc(n.x, n.y - 16, 15, Math.PI, 6.29); ctx.fill(); ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(n.x, n.y - 16); ctx.lineTo(n.x, n.y - 2); ctx.stroke(); } else if (dist(n.x, n.y, Game.player.x, Game.player.y) < 3.4 * TILE && Math.sin(this.t * 0.7 + n.bob) > 0.86) this.bubble(ctx, n, '💬'); }
     else if (n.kind === 'pet') this.pet(ctx, n);
-    else if (n.kind === 'ivan') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#0f766e', skin: '#f1c9a5', hair: '#374151', cap: '#f59e0b', apron: true, bag: true })); this.bubble(ctx, n, n.bub || '🧑‍🌾'); }
+    else if (n.kind === 'ivan') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#38665e', skin: '#e8bd94', hair: '#374151', cap: '#f59e0b', apron: true, bag: true })); this.bubble(ctx, n, n.bub || '🧑‍🌾'); }
     else if (n.kind === 'customs') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#334155', skin: '#f1c9a5', hair: '#1f2937', cap: '#f59e0b', badge: true, bag: true })); this.bubble(ctx, n, '📦'); }
-    else if (n.kind === 'woodtrader') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#b45309', skin: '#e8b98a', hair: '#4a2c12', hat: true, apron: true })); this.bubble(ctx, n, '🪵'); }
-    else if (n.kind === 'farmtrader') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#65a30d', skin: '#e8b98a', hair: '#6b4426', hat: true, apron: true })); this.bubble(ctx, n, '🐐'); }
+    else if (n.kind === 'woodtrader') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#8a5a30', skin: '#e0af82', hair: '#4a2c12', hat: true, apron: true })); this.bubble(ctx, n, '🪵'); }
+    else if (n.kind === 'farmtrader') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#5d7434', skin: '#e0af82', hair: '#6b4426', hat: true, apron: true })); this.bubble(ctx, n, '🐐'); }
     else if (n.kind === 'huntbuyer') { this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#365314', skin: '#e8b98a', hair: '#3a2a16', hat: true, apron: true })); this.bubble(ctx, n, '🦌'); }
-    else this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#0f766e', skin: '#f1c9a5', hair: '#374151' }));
+    else this.human(ctx, n, Object.assign(o, { r: 11, head: 8, tall: true, body: '#38665e', skin: '#e8bd94', hair: '#374151' }));
   },
   pet(ctx, n) {
     const dog = n.petKind === 'dog', x = n.x, y = n.y, flip = Math.cos(n.dir) < 0 ? -1 : 1, bob = Math.sin(n.bob) * 1.2;
@@ -608,38 +773,42 @@ const Render = {
     };
     wheel(L / 2 - 11, -W / 2 - 1, true); wheel(L / 2 - 11, W / 2 + 1, true);
     wheel(-L / 2 + 11, -W / 2 - 1, false); wheel(-L / 2 + 11, W / 2 + 1, false);
-    // купе с градиент и контур
-    const gKey = body + '|' + W;
+    // купе с обем: основен цвят + светлина отгоре / сянка отдолу (кеширан overlay)
+    ctx.fillStyle = body; ctx.strokeStyle = 'rgba(18,22,28,0.6)'; ctx.lineWidth = 1.5;
+    rr(ctx, -L / 2, -W / 2, L, W, isVan ? 6 : 9); ctx.fill();
+    const gKey = 'ov|' + W;
     let grad = this._gradCache[gKey];
-    if (!grad) { grad = ctx.createLinearGradient(0, -W / 2, 0, W / 2); grad.addColorStop(0, body); grad.addColorStop(0.5, body); grad.addColorStop(1, 'rgba(0,0,0,0.28)'); this._gradCache[gKey] = grad; }
-    ctx.fillStyle = grad; ctx.strokeStyle = 'rgba(15,20,30,0.55)'; ctx.lineWidth = 1.5;
-    rr(ctx, -L / 2, -W / 2, L, W, isVan ? 6 : 9); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.28)'; rr(ctx, -L / 2 + 3, -W / 2 + 2, L - 6, 4.5, 3); ctx.fill();
+    if (!grad) { grad = ctx.createLinearGradient(0, -W / 2, 0, W / 2); grad.addColorStop(0, 'rgba(255,255,255,0.30)'); grad.addColorStop(0.38, 'rgba(255,255,255,0.04)'); grad.addColorStop(0.72, 'rgba(0,0,0,0.10)'); grad.addColorStop(1, 'rgba(0,0,0,0.34)'); this._gradCache[gKey] = grad; }
+    ctx.fillStyle = grad; rr(ctx, -L / 2, -W / 2, L, W, isVan ? 6 : 9); ctx.fill(); ctx.stroke();
+    // прагове и арки на колелата
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(-L / 2 + 8, -W / 2, L - 16, 2.4); ctx.fillRect(-L / 2 + 8, W / 2 - 2.4, L - 16, 2.4);
+    ctx.fillStyle = 'rgba(12,14,18,0.55)';
+    for (const wx of [L / 2 - 11, -L / 2 + 11]) { ctx.beginPath(); ctx.arc(wx, -W / 2, 8, 0, Math.PI); ctx.fill(); ctx.beginPath(); ctx.arc(wx, W / 2, 8, Math.PI, 6.29); ctx.fill(); }
     if (type === 'truck') {
       ctx.fillStyle = '#e2e8f0'; rr(ctx, -L / 2 + 2, -W / 2 + 2, L * 0.58, W - 4, 3); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.stroke();
       ctx.fillStyle = '#64748b'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ТОВАР', -L / 4, 3); ctx.textAlign = 'left';
-      ctx.fillStyle = '#bfe3f5'; rr(ctx, L / 2 - 15, -W / 2 + 3, 11, W - 6, 3); ctx.fill();
+      ctx.fillStyle = '#425c6e'; rr(ctx, L / 2 - 15, -W / 2 + 3, 11, W - 6, 3); ctx.fill();
     } else if (isVan) {
       ctx.fillStyle = '#1d4ed8'; ctx.fillRect(-L / 2 + 2, 3, L - 4, 5);
-      ctx.fillStyle = '#bfe3f5'; rr(ctx, L / 2 - 16, -W / 2 + 3, 12, W - 6, 3); ctx.fill();
+      ctx.fillStyle = '#425c6e'; rr(ctx, L / 2 - 16, -W / 2 + 3, 12, W - 6, 3); ctx.fill();
       ctx.strokeStyle = 'rgba(15,40,80,0.35)'; ctx.beginPath(); ctx.moveTo(-8, -W / 2 + 2); ctx.lineTo(-8, W / 2 - 2); ctx.moveTo(L / 2 - 18, -W / 2 + 2); ctx.lineTo(L / 2 - 18, W / 2 - 2); ctx.stroke();
       ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ТОШО ЕКСПРЕС', -12, -3); ctx.textAlign = 'left';
       ctx.fillStyle = '#8b929c'; ctx.fillRect(-15, 0, 5, 2);
       if (type === 'ambulance') { ctx.fillStyle = '#dc2626'; ctx.fillRect(-16, -3, 16, 6); ctx.fillRect(-11, -8, 6, 16); ctx.fillStyle = '#dc2626'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ЛИНЕЙКА', -8, 11); ctx.textAlign = 'left'; const ph = Math.floor(this.t * 6) % 2; ctx.fillStyle = ph ? '#38bdf8' : '#2563eb'; ctx.beginPath(); ctx.arc(8, 0, 4.4, 0, 6.29); ctx.fill(); }
       if (type === 'firetruck') { ctx.fillStyle = '#f8fafc'; ctx.fillRect(-L / 2 + 3, -3, L - 20, 6); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-L / 2 + 5, -7); ctx.lineTo(L / 2 - 18, -7); ctx.moveTo(-L / 2 + 5, 7); ctx.lineTo(L / 2 - 18, 7); ctx.stroke(); ctx.lineWidth = 1.6; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-L / 2 + 8 + i * 6, -7); ctx.lineTo(-L / 2 + 8 + i * 6, 7); ctx.stroke(); } const ph = Math.floor(this.t * 6) % 2; ctx.fillStyle = ph ? '#38bdf8' : '#facc15'; ctx.beginPath(); ctx.arc(L / 2 - 10, 0, 4.4, 0, 6.29); ctx.fill(); }
-      if (type === 'bus') { ctx.fillStyle = '#bfe3f5'; for (let i = 0; i < 6; i++) ctx.fillRect(-L / 2 + 4 + i * 8, -W / 2 + 3, 6.5, 7); ctx.fillStyle = '#0369a1'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ГРАДСКИ ТРАНСПОРТ', -6, 9); ctx.textAlign = 'left'; }
-      if (type === 'minibus') { ctx.fillStyle = '#bfe3f5'; for (let i = 0; i < 4; i++) ctx.fillRect(-L / 2 + 5 + i * 9, -W / 2 + 3, 7, 6); }
+      if (type === 'bus') { ctx.fillStyle = '#425c6e'; for (let i = 0; i < 6; i++) ctx.fillRect(-L / 2 + 4 + i * 8, -W / 2 + 3, 6.5, 7); ctx.fillStyle = '#0369a1'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ГРАДСКИ ТРАНСПОРТ', -6, 9); ctx.textAlign = 'left'; }
+      if (type === 'minibus') { ctx.fillStyle = '#425c6e'; for (let i = 0; i < 4; i++) ctx.fillRect(-L / 2 + 5 + i * 9, -W / 2 + 3, 7, 6); }
     } else {
       // стъкла / покрив / стълбове
       const cabinX = type === 'hatch' ? -13 : -11, cabinL = type === 'sport' ? 22 : 25;
-      ctx.fillStyle = '#9fd8f2'; rr(ctx, cabinX, -W / 2 + 3.5, cabinL, W - 7, 5); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.moveTo(cabinX + 4, W / 2 - 5); ctx.lineTo(cabinX + 11, -W / 2 + 5); ctx.lineTo(cabinX + 16, -W / 2 + 5); ctx.lineTo(cabinX + 9, W / 2 - 5); ctx.fill();
+      ctx.fillStyle = '#3d5566'; rr(ctx, cabinX, -W / 2 + 3.5, cabinL, W - 7, 5); ctx.fill();
+      ctx.fillStyle = 'rgba(210,232,242,0.45)'; ctx.beginPath(); ctx.moveTo(cabinX + 4, W / 2 - 5); ctx.lineTo(cabinX + 11, -W / 2 + 5); ctx.lineTo(cabinX + 16, -W / 2 + 5); ctx.lineTo(cabinX + 9, W / 2 - 5); ctx.fill();
       ctx.fillStyle = body; rr(ctx, cabinX + 6, -W / 2 + 5, cabinL - 12, W - 10, 4); ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,0.25)'; rr(ctx, cabinX + 6, -W / 2 + 5, cabinL - 12, W - 10, 4); ctx.stroke();
       if (type === 'sport') { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-L / 2 + 1, -W / 2 + 2, 5, W - 4); ctx.fillStyle = '#fff'; ctx.fillRect(-L / 2 + 8, -2, L - 14, 4); }
       if (type === 'taxi') { ctx.fillStyle = '#111'; rr(ctx, -5, -6, 12, 12, 3); ctx.fill(); ctx.fillStyle = '#facc15'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('TAXI', 1, 2.5); ctx.textAlign = 'left'; }
       if (type === 'suv') { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(cabinX + 2, -W / 2 + 1, cabinL - 2, 3); ctx.fillRect(cabinX + 2, W / 2 - 4, cabinL - 2, 3); }
-      if (type === 'estate') { ctx.fillStyle = '#9fd8f2'; rr(ctx, -L / 2 + 3, -W / 2 + 4, 9, W - 8, 3); ctx.fill(); }
+      if (type === 'estate') { ctx.fillStyle = '#3d5566'; rr(ctx, -L / 2 + 3, -W / 2 + 4, 9, W - 8, 3); ctx.fill(); }
       if (type === 'pickup') { ctx.fillStyle = 'rgba(0,0,0,0.4)'; rr(ctx, -L / 2 + 3, -W / 2 + 3, 16, W - 6, 3); ctx.fill(); ctx.fillStyle = '#a86b3d'; ctx.fillRect(-L / 2 + 6, -5, 10, 4); ctx.fillRect(-L / 2 + 6, 2, 10, 4); }
       if (type === 'policecar') { ctx.fillStyle = '#1d4ed8'; ctx.fillRect(-L / 2 + 4, -4, L - 8, 8); ctx.fillStyle = '#fff'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ПОЛИЦИЯ', 0, 2.5); ctx.textAlign = 'left'; const ph = Math.floor(this.t * 5) % 2; ctx.fillStyle = ph ? '#ff4040' : '#4f83ff'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 6.28); ctx.fill(); }
       if (type === 'cabrio') { ctx.fillStyle = '#3b2a1e'; rr(ctx, cabinX + 3, -W / 2 + 5, cabinL - 6, W - 10, 4); ctx.fill(); ctx.fillStyle = '#ffd9b3'; ctx.beginPath(); ctx.arc(cabinX + 10, -3, 3.6, 0, 6.29); ctx.fill(); ctx.fillStyle = '#7c2d12'; rr(ctx, cabinX + 4, -W / 2 + 6, 7, 6, 2); ctx.fill(); rr(ctx, cabinX + 4, W / 2 - 12, 7, 6, 2); ctx.fill(); }
@@ -647,6 +816,12 @@ const Render = {
       if (type === 'retro') { ctx.fillStyle = '#f8fafc'; rr(ctx, cabinX + 5, -W / 2 + 5, cabinL - 10, W - 10, 6); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillRect(-L / 2 + 4, -1.4, L - 8, 2.8); }
       if (type === 'limousine') { ctx.fillStyle = '#111827'; rr(ctx, cabinX - 6, -W / 2 + 4, cabinL + 14, W - 8, 5); ctx.fill(); ctx.fillStyle = '#facc15'; ctx.fillRect(-L / 2 + 4, -1.2, L - 8, 2.4); ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('VIP', 0, 2.5); ctx.textAlign = 'left'; }
       if (type === 'ev') { ctx.fillStyle = '#0ea5e9'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚡', 0, 4.5); ctx.textAlign = 'left'; ctx.strokeStyle = 'rgba(14,165,233,0.8)'; ctx.lineWidth = 2; rr(ctx, -L / 2 + 3, -W / 2 + 3, L - 6, W - 6, 8); ctx.stroke(); }
+      // шевове на вратите и дръжки
+      ctx.strokeStyle = 'rgba(15,20,26,0.35)'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(cabinX + 5, -W / 2 + 1); ctx.lineTo(cabinX + 5, -W / 2 + 6); ctx.moveTo(cabinX + 5, W / 2 - 1); ctx.lineTo(cabinX + 5, W / 2 - 6);
+      ctx.moveTo(cabinX + cabinL - 4, -W / 2 + 1); ctx.lineTo(cabinX + cabinL - 4, -W / 2 + 6); ctx.moveTo(cabinX + cabinL - 4, W / 2 - 1); ctx.lineTo(cabinX + cabinL - 4, W / 2 - 6); ctx.stroke();
+      ctx.fillStyle = 'rgba(15,20,26,0.5)';
+      ctx.fillRect(cabinX + 8, -W / 2 + 2, 5, 1.8); ctx.fillRect(cabinX + 8, W / 2 - 3.8, 5, 1.8);
       // огледала
       ctx.fillStyle = body; ctx.strokeStyle = 'rgba(0,0,0,0.4)';
       rr(ctx, cabinX + cabinL - 3, -W / 2 - 4, 7, 4, 2); ctx.fill(); ctx.stroke();
@@ -787,13 +962,23 @@ const Render = {
   labels(ctx, ents) {
     ctx.font = '600 11px "Trebuchet MS", system-ui, sans-serif'; ctx.textAlign = 'center';
     const px = Game.player.x, py = Game.player.y, maxD2 = 25 * TILE * TILE;
+    const near = [];
     for (const e of ents) {
-      if (e === Game.player) continue;
-      const dx = e.x - px, dy = e.y - py;
-      if (dx * dx + dy * dy > maxD2) continue;
-      const y = e.y + 28, name = e instanceof Animal ? e.name : e.name;
-      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillText(name, e.x + 1, y + 1);
-      ctx.fillStyle = e.kind === 'teacher' ? '#ffd6d6' : e instanceof Animal ? '#fff8d6' : '#fff'; ctx.fillText(name, e.x, y);
+      if (e === Game.player || e._veh || e._tree || !e.name) continue;
+      const dx = e.x - px, dy = e.y - py, d2 = dx * dx + dy * dy;
+      if (d2 <= maxD2) near.push([d2, e]);
+    }
+    near.sort((a, b) => a[0] - b[0]);
+    const drawn = [];
+    for (const [, e] of near) {
+      const y = e.y + 28;
+      // v5.6: етикетите не се застъпват — по-далечният се скрива при сблъсък
+      if (drawn.some(d => Math.abs(d[0] - e.x) < 56 && Math.abs(d[1] - y) < 15)) continue;
+      drawn.push([e.x, y]);
+      const w = ctx.measureText(e.name).width + 10;
+      ctx.fillStyle = 'rgba(14,16,20,0.52)'; rr(ctx, e.x - w / 2, y - 10, w, 15, 7); ctx.fill();
+      ctx.fillStyle = e.kind === 'teacher' ? '#f0c8c8' : e instanceof Animal ? '#efe3bc' : '#f2efe8';
+      ctx.fillText(e.name, e.x, y + 1.5);
     }
     ctx.textAlign = 'left';
   },
@@ -817,7 +1002,7 @@ const Render = {
     const m = Game.map, c = this._miniCtx, sx = cv.width / m.w, sy = cv.height / m.h;
     if (!m._mini) {
       const off = document.createElement('canvas'); off.width = m.w; off.height = m.h; const o = off.getContext('2d');
-      for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const ch = m.grid[y][x]; o.fillStyle = ch === 'G' || ch === 'C' ? '#6cbb4f' : ch === 'R' ? '#4b4d57' : ch === 'S' ? '#d8d1c2' : ch === 'H' ? '#8e5572' : ch === 'W' ? '#5bb6e8' : ch === 'F' ? '#c97b3a' : ch === 'T' ? '#2f7a2c' : ch === 'g' ? '#b08954' : ch === 'o' ? '#8a5a33' : ch === 'u' ? '#f59e0b' : ch === 'P' ? '#e8734f' : ch === 'A' ? '#f0d9a4' : ch === 'Y' ? '#9bcf4a' : ch === '.' || ch === 'r' ? '#c4965f' : '#888'; o.fillRect(x, y, 1, 1); }
+      for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const ch = m.grid[y][x]; o.fillStyle = ch === 'G' || ch === 'C' ? '#59884a' : ch === 'R' ? '#41444a' : ch === 'S' ? '#b3ac9c' : ch === 'H' ? '#7a5a4a' : ch === 'W' ? '#3a7496' : ch === 'F' ? '#8a5f36' : ch === 'T' ? '#33582e' : ch === 'g' ? '#9a7a52' : ch === 'o' ? '#7a5230' : ch === 'u' ? '#c8a24d' : ch === 'P' ? '#a96a58' : ch === 'A' ? '#dcc294' : ch === 'Y' ? '#8fa653' : ch === '.' || ch === 'r' ? '#a87c52' : '#6e747c'; o.fillRect(x, y, 1, 1); }
       m._mini = off;
     }
     c.imageSmoothingEnabled = false; c.drawImage(m._mini, 0, 0, cv.width, cv.height);

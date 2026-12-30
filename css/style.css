@@ -997,3 +997,61 @@ body.big-text .tut-text,body.big-text .intro-text{font-size:17.5px}
   .hunt-msg{bottom:calc(76px + env(safe-area-inset-bottom))}
   .hunt-info{font-size:11.5px}
 }
+
+/* =====================================================================
+   v5.6 „Реалистичен град“ — премиум UI: стъкло, фини граници, меки сенки,
+   приглушена палитра. Поправен и prompt-ът: дългите етикети вече се
+   пренасят на нов ред вместо да излизат извън телефона.
+   ===================================================================== */
+:root{--gold:#d9b96a;--muted:#b8ab94;--line:rgba(255,255,255,.14)}
+html,body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Trebuchet MS",sans-serif}
+#prompt{white-space:normal;max-width:min(92vw,560px);text-align:center;line-height:1.35;
+  background:linear-gradient(160deg,rgba(30,34,40,.88),rgba(18,20,26,.88));
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 14px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);
+  backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2)}
+.hud-left{background:linear-gradient(160deg,rgba(26,30,36,.78),rgba(16,18,24,.78));
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.13);
+  backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);border-radius:16px}
+.hud-row,#hudLoc{background:rgba(18,20,26,.72);border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#mini{border:1px solid rgba(255,255,255,.22);box-shadow:0 14px 36px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.35);border-radius:14px}
+.hbtn{background:linear-gradient(160deg,rgba(38,42,50,.85),rgba(20,22,28,.85));border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.16)}
+.chip{background:rgba(20,22,28,.66);border:1px solid rgba(255,255,255,.14);color:#e8dfc8}
+#menu{background:radial-gradient(ellipse at 50% 26%,rgba(90,74,48,.34),rgba(12,12,16,.92) 72%)}
+.menu-inner{background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:26px 30px;
+  box-shadow:0 34px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16);
+  backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);
+  max-height:calc(100dvh - 20px);overflow:auto}
+.logo-main{background:linear-gradient(180deg,#f6efdd 0%,#d9b96a 55%,#b98a44 100%);
+  -webkit-background-clip:text;background-clip:text}
+.btn{background:linear-gradient(165deg,rgba(255,255,255,.11),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.14)}
+.btn:hover{background:linear-gradient(165deg,rgba(255,255,255,.17),rgba(255,255,255,.08))}
+.btn.primary{background:linear-gradient(150deg,#d9b96a,#b98a44);color:#211806;
+  box-shadow:0 10px 28px rgba(185,138,68,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+#panel{background:linear-gradient(170deg,rgba(34,36,42,.97),rgba(22,23,29,.97));
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.13);
+  max-height:calc(100dvh - 24px)}
+#panelWrap{background:rgba(8,9,12,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.item,.craft-row,.shop-row,.client,.how-row,.animal,.news-row,.lot,.trow{
+  background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+  border:1px solid rgba(255,255,255,.11)}
+.tab{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13)}
+.tab.on{background:linear-gradient(150deg,#d9b96a,#b98a44);color:#211806}
+.t-btn{background:linear-gradient(160deg,rgba(40,44,52,.72),rgba(20,22,28,.72));
+  border:1.5px solid rgba(255,255,255,.28);box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.t-btn.act{background:linear-gradient(160deg,rgba(217,185,106,.42),rgba(185,138,68,.34));border-color:rgba(217,185,106,.75)}
+#joyBase{background:rgba(24,26,32,.4);border:2px solid rgba(255,255,255,.3);
+  box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+#joyKnob{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(200,204,210,.75));
+  box-shadow:0 8px 22px rgba(0,0,0,.45)}
+button:focus-visible{outline:2px solid rgba(217,185,106,.85);outline-offset:2px}
+#panel::-webkit-scrollbar,.menu-inner::-webkit-scrollbar{width:8px}
+#panel::-webkit-scrollbar-thumb,.menu-inner::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:99px}
+@media(max-width:700px){
+  .menu-inner{padding:18px 16px;border-radius:22px;width:min(94vw,560px)}
+  .hud-left{max-width:56vw}
+}

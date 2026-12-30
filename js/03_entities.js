@@ -6,7 +6,7 @@
 const KID_NAMES = ['Митко', 'Иванка', 'Боби', 'Теодора', 'Калин', 'Вики', 'Гошо', 'Ради', 'Елица', 'Дани', 'Сиена', 'Пацо', 'Лора', 'Мартин', 'Николета', 'Жорко'];
 const OLD_NAMES = ['Стефан (7. клас)', 'Виктор (6. клас)', 'Борислав (7. клас)', 'Александър (6. клас)', 'Кристина (7. клас)', 'Филип (8. клас)'];
 const BUYER_NAMES = ['Сивият Васко', 'Бай Две-Бира', 'Кирила', 'Чичо Стефчо', 'Розката', 'Македонския', 'Бай Тодор', 'Сметката'];
-const SHIRTS = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a8e6cf', '#ff8b94', '#95e1d3', '#f38181', '#aa96da', '#fcbad3', '#d4a5a5'];
+const SHIRTS = ['#b85450', '#4a7d7a', '#c2a24d', '#7d9b76', '#b07a7a', '#6b8a99', '#a86a5e', '#7a7290', '#b58a94', '#8a7a68']; // v5.6: приглушени, естествени тонове
 const ANIMAL_NAMES = ['Зорница', 'Пешо', 'Кира', 'Гошо', 'Мими', 'Чоча', 'Борис', 'Пухльо', 'Кекса', 'Лакти', 'Тошо Jr.', 'Буба', 'Крум', 'Пипи', 'Жоро', 'Нака', 'Бинка', 'Карамел', 'Дъга', 'Мъндо'];
 const YARD_TOYS = ['ball', 'car', 'dino', 'plush', 'blocks', 'duck', 'hoop', 'bucket', 'robot', 'puzzle'];
 const VEHICLE_SPEED = { car: 340, van: 285, horseCart: 155, scooter: 260, motor: 385 };
@@ -18,7 +18,8 @@ const VEHICLE_SPEC = {
   motor: { max: 385, accel: 345, brake: 470, reverse: 80, turn: 3.05, label: 'мотора', kmhMax: 140 },
 };
 const KMH_FACTOR = 0.32; // px/s -> км/ч за километража (кола ~109, бус ~91, каруца ~50)
-const TRAFFIC_COLORS = ['#3b82f6', '#22c55e', '#eab308', '#ec4899', '#f97316', '#e2e8f0', '#ef4444', '#8b5cf6', '#14b8a6', '#f8fafc', '#334155', '#0ea5e9', '#84cc16', '#f43f5e', '#a16207', '#475569', '#ffffff', '#111827', '#0f766e', '#b91c1c', '#1d4ed8', '#65a30d', '#c026d3', '#78716c'];
+// v5.6: реалистична автопарк палитра — повечето коли са сиви/сребристи/бели/черни, цветните са приглушени
+const TRAFFIC_COLORS = ['#c8ccd0', '#9aa0a6', '#e8e8e6', '#2b2e33', '#5b6068', '#7d848c', '#d4d7da', '#3a3f46', '#8a929c', '#f0f0ee', '#44586e', '#6e7f8d', '#7a2e2e', '#5d6e4e', '#8a6d3b', '#4a5d6e', '#6b4a3a', '#374151', '#a8adb3', '#1f2937', '#7d3b3b', '#3f5a52', '#b8bcc0', '#565d66'];
 // тегловен списък: обикновените са чести, линейка/пожарна — рядко
 const TRAFFIC_TYPES = ['car', 'car', 'car', 'hatch', 'hatch', 'taxi', 'sport', 'suv', 'suv', 'jeep', 'pickup', 'estate', 'cabrio', 'retro', 'ev', 'ev', 'scooter', 'scooter', 'motorcycle', 'motorcycle', 'moped', 'van', 'minibus', 'bus', 'truck', 'limousine', 'policecar', 'ambulance', 'firetruck'];
 const WALKER_NAMES = ['Баба Пена', 'Дядо Кольо', 'Леля Мария', 'Чичо Гошо', 'Кака Вики', 'Бате Сашо', 'Леля Руска', 'Дядо Стойчо', 'Кака Ели', 'Чичо Мишо', 'Баба Донка', 'Бате Иво'];
@@ -113,7 +114,18 @@ const Game = {
       }
       Traffic.build(this); Birds.build(this);
     }
-    if (this.player) { this.player.x = px; this.player.y = py; this.player.channel = null; }
+    if (this.player) {
+      this.player.x = px; this.player.y = py; this.player.channel = null;
+      // v5.6: сейф/преход в твърда плочка (сграда/вода) не заклещва играча —
+      // търсим най-близката свободна плочка наоколо (спирала до 7 плочки).
+      if (isSolid(this.map, px, py)) {
+        outer: for (let rad = 1; rad <= 7; rad++) for (let oy = -rad; oy <= rad; oy++) for (let ox = -rad; ox <= rad; ox++) {
+          if (Math.max(Math.abs(ox), Math.abs(oy)) !== rad) continue;
+          const cx = px + ox * TILE, cy = py + oy * TILE;
+          if (!isSolid(this.map, cx, cy)) { this.player.x = cx; this.player.y = cy; break outer; }
+        }
+      }
+    }
   },
   goMap(id, px, py) { this.pendingMap = [id, px, py]; this.fadeDir = 1; },
   spawnMeetingNpc(m) {
@@ -141,11 +153,33 @@ function canSee(npc, px, py, range = 7.5 * TILE, fov = 0.9) {
   for (let t = 14; t < d - 8; t += 10) if (isSolid(Game.map, npc.x + Math.cos(a) * t, npc.y + Math.sin(a) * t)) return false;
   return true;
 }
+// v5.6: колизия по целия периметър (не само 4 ъгъла — ъглите пропускаха
+// твърда плочка по средата на ръба и героят „минаваше“ през ъгли на сгради)
+// + подстъпки при голямо преместване (нисък FPS / бърза кола), за да няма тунелиране.
+function _freeAt(m, x, y, r) {
+  const step = 9;
+  for (let ox = -r; ox <= r; ox += step) if (isSolid(m, x + ox, y - r) || isSolid(m, x + ox, y + r)) return false;
+  for (let oy = -r; oy <= r; oy += step) if (isSolid(m, x - r, y + oy) || isSolid(m, x + r, y + oy)) return false;
+  return !isSolid(m, x + r, y + r) && !isSolid(m, x - r, y - r) && !isSolid(m, x + r, y - r) && !isSolid(m, x - r, y + r);
+}
 function moveWithCollision(e, dx, dy, r) {
-  const m = Game.map; const nx = e.x + dx;
-  if (!isSolid(m, nx - r, e.y - r) && !isSolid(m, nx + r, e.y - r) && !isSolid(m, nx - r, e.y + r) && !isSolid(m, nx + r, e.y + r)) e.x = nx;
-  const ny = e.y + dy;
-  if (!isSolid(m, e.x - r, ny - r) && !isSolid(m, e.x + r, ny - r) && !isSolid(m, e.x - r, ny + r) && !isSolid(m, e.x + r, ny + r)) e.y = ny;
+  const m = Game.map;
+  const distMove = Math.hypot(dx, dy), steps = Math.max(1, Math.ceil(distMove / 10));
+  for (let i = 0; i < steps; i++) {
+    const nx = e.x + dx / steps;
+    if (_freeAt(m, nx, e.y, r)) e.x = nx;
+    const ny = e.y + dy / steps;
+    if (_freeAt(m, e.x, ny, r)) e.y = ny;
+  }
+}
+// v5.6: ако целта е недостижима (в сграда/ограда/езеро), NPC/животното не
+// блъска стена завинаги — след ~1.2 сек без напредък се отказва от целта.
+function stuckCheck(e, dt, wantSpeed) {
+  const moved = Math.hypot(e.x - (e._lx === undefined ? e.x : e._lx), e.y - (e._ly === undefined ? e.y : e._ly));
+  e._lx = e.x; e._ly = e.y;
+  if (moved < wantSpeed * dt * 0.25) e._stuckT = (e._stuckT || 0) + dt; else e._stuckT = 0;
+  if (e._stuckT > 1.2) { e._stuckT = 0; return true; }
+  return false;
 }
 
 class Player {
@@ -293,7 +327,7 @@ class NPC {
       }
       const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy);
       this.state = d > 10 ? 'walk' : 'idle';
-      if (d > 10) { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 82 * dt, dy / d * 82 * dt, 10); }
+      if (d > 10) { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 82 * dt, dy / d * 82 * dt, 10); if (stuckCheck(this, dt, 82)) { this.taskIdx = ((this.taskIdx || 0) + 1); this.taskT = 4; } }
       return;
     }
     if (this.kind === 'pet') return this.updatePet(dt);
@@ -310,20 +344,21 @@ class NPC {
           // отстъпва, ако играчът (особено с кола) е наблизо
           if (p && dist(p.x, p.y, this.x, this.y) < 1.6 * TILE) { const away = Math.atan2(this.y - p.y, this.x - p.x); vx += Math.cos(away) * 46; vy += Math.sin(away) * 46; if (Game.driving && Math.abs(p.speed || 0) > 120 && this.talkCd <= 0) { this.talkCd = 9; UI.toast('🚶 ' + this.name + ': „Ей, внимавай с тая кола!“', 2000); } }
           moveWithCollision(this, vx * dt, vy * dt, 10);
+          if (stuckCheck(this, dt, this.speedWalk)) { this.state = 'idle'; this.idle = rand(0.5, 2); }
         }
       }
       return;
     }
     if (this.kind === 'kid' || this.kind === 'buyer') {
       if (this.state === 'idle') { this.idle -= dt; if (this.idle <= 0) { const a = this.area; this.target = { x: rand(a[0], a[2]) * TILE, y: rand(a[1], a[3]) * TILE }; this.state = 'walk'; } }
-      else { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 6) { this.state = 'idle'; this.idle = rand(1.5, 5); } else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 48 * dt, dy / d * 48 * dt, 10); } }
+      else { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 6) { this.state = 'idle'; this.idle = rand(1.5, 5); } else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 48 * dt, dy / d * 48 * dt, 10); if (stuckCheck(this, dt, 48)) { this.state = 'idle'; this.idle = rand(0.5, 2); } } }
       return;
     }
     const p = Game.player; if (p && dist(p.x, p.y, this.x, this.y) < 3 * TILE) this.dir = Math.atan2(p.y - this.y, p.x - this.x);
   }
   updatePet(dt) {
     if (this.state === 'idle') { this.idle -= dt; if (this.idle <= 0) { const a = this.area; this.target = { x: rand(a[0], a[2]) * TILE, y: rand(a[1], a[3]) * TILE }; this.state = 'walk'; } }
-    else { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 6) { this.state = 'idle'; this.idle = rand(2, 6); } else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 34 * dt, dy / d * 34 * dt, 8); } }
+    else { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 6) { this.state = 'idle'; this.idle = rand(2, 6); } else { this.dir = Math.atan2(dy, dx); moveWithCollision(this, dx / d * 34 * dt, dy / d * 34 * dt, 8); if (stuckCheck(this, dt, 34)) { this.state = 'idle'; this.idle = rand(0.5, 2); } } }
     const p = Game.player;
     if (p && dist(p.x, p.y, this.x, this.y) < 4 * TILE && Math.random() < 0.005) { SFX.play(this.petKind === 'dog' ? 'bark' : 'meow'); }
   }
@@ -369,7 +404,7 @@ class Animal {
     this.petT = Math.max(0, this.petT - dt);
     // разходка из пасището
     const P = Game.map.pasture || [0, 0, 1, 1];
-    if (this.state === 'walk') { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 5) { this.state = 'idle'; this.idle = rand(2, 6); } else { this.dir = Math.atan2(dy, dx); const sp = Economy.isAdult(this) ? 22 : 30; moveWithCollision(this, dx / d * sp * dt, dy / d * sp * dt, 9); } }
+    if (this.state === 'walk') { const dx = this.target.x - this.x, dy = this.target.y - this.y, d = Math.hypot(dx, dy); if (d < 5) { this.state = 'idle'; this.idle = rand(2, 6); } else { this.dir = Math.atan2(dy, dx); const sp = Economy.isAdult(this) ? 22 : 30; moveWithCollision(this, dx / d * sp * dt, dy / d * sp * dt, 9); if (stuckCheck(this, dt, sp)) { this.state = 'idle'; this.idle = rand(1, 3); } } }
     else { this.idle -= dt; if (this.idle <= 0) { this.state = 'walk'; this.target = { x: rand(P[0] + 1, P[2] - 1) * TILE, y: rand(P[1] + 1, P[3] - 1) * TILE }; } }
   }
 }
@@ -377,11 +412,12 @@ class Animal {
 // ---------- трафик по пътищата (хоризонтални + вертикални ленти, светофар, завои) ----------
 const Traffic = {
   // светофар на кръстовището в града: 14 сек зелено + 2 сек жълто за всяка посока
+  // v5.6: цикъл с „всички червени“ паузи (14–16 и 30–32) — кръстовището се
+  // изпразва, преди другата посока да тръгне (преди коли се застъпваха в средата).
   lightFor(axis, t) {
     const ph = (t === undefined ? Game.time : t) % 32;
-    const horizGreen = ph < 14, horizYellow = ph >= 14 && ph < 16;
-    if (axis === 'x') return horizGreen ? 'green' : horizYellow ? 'yellow' : 'red';
-    return ph >= 16 && ph < 30 ? 'green' : ph >= 30 ? 'yellow' : 'red';
+    if (axis === 'x') return ph < 12 ? 'green' : ph < 14 ? 'yellow' : 'red';
+    return ph >= 16 && ph < 28 ? 'green' : ph >= 28 && ph < 30 ? 'yellow' : 'red';
   },
   build(G) {
     const m = G.map; if (!m || !m.outdoor || m.id === 'forest') return;
@@ -396,6 +432,7 @@ const Traffic = {
         x: axis === 'x' ? pos : lane, y: axis === 'x' ? lane : pos,
         speed: rand(95, 175), cruise: type === 'motorcycle' ? rand(195, 250) : fast ? rand(185, 235) : slow ? rand(95, 145) : rand(125, 205),
         honkT: rand(4, 20), brake: false, blink: 0, turnPlan: 0, turnCd: rand(2, 8), wheel: rand(6), weave: rand(6.28),
+        ox: 0, oy: 0, vdir: axis === 'x' ? (dir > 0 ? 0 : Math.PI) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2), // v5.6: плавен визуален завой без телепорт
       });
     };
     if (m.id === 'town') {
@@ -441,11 +478,20 @@ const Traffic = {
             if (light === 'red') { target = Math.min(target, distToIx < 86 ? 0 : 55); c.brake = true; }
             else if (light === 'yellow') { target = Math.min(target, 72); c.brake = true; }
           }
-          // самият завой в центъра на кръстовището
+          // v5.6: не влизай в заето кръстовище (кола от напречната посока е вътре)
+          if (distToIx > 56 && distToIx < 200) {
+            for (const o of G.traffic) {
+              if (o === c || o.axis === c.axis) continue;
+              if (Math.abs(o.x - ix) < 78 && Math.abs(o.y - iy) < 78) { target = Math.min(target, distToIx < 96 ? 0 : 48); c.brake = true; break; }
+            }
+          }
+          // самият завой в центъра на кръстовището — визуално плавен (ox/oy + vdir),
+          // логическата позиция сменя лентата, но спрайтът не „телепортира“.
           if (c.turnPlan && Math.abs(distToIx) < 14 && c.speed > 30) {
-            const newDir = c.turnPlan;
+            const newDir = c.turnPlan, oldX = c.x, oldY = c.y;
             if (c.axis === 'x') { c.axis = 'y'; c.dir = newDir; c.lane = newDir > 0 ? 59 * TILE + 10 : 60 * TILE + 22; c.x = c.lane; c.y = iy; }
             else { c.axis = 'x'; c.dir = newDir; c.lane = newDir > 0 ? 41 * TILE + 10 : 42 * TILE + 22; c.y = c.lane; c.x = ix; }
+            c.ox = oldX - c.x; c.oy = oldY - c.y;
             c.turnPlan = 0; c.turnCd = rand(10, 22); c.speed = Math.min(c.speed, 95);
           }
         } else if (distToIx < -3 * TILE) c.turnPlan = 0;
@@ -466,10 +512,26 @@ const Traffic = {
         if (c.y > m.h * TILE + 4 * TILE) { c.y = -3 * TILE; c.turnPlan = 0; }
         if (c.y < -4 * TILE) { c.y = m.h * TILE + 3 * TILE; c.turnPlan = 0; }
       }
+      // v5.6: визуалният завой затихва плавно; посоката на спрайта се върти, не скача
+      if (c.ox || c.oy) { const k = Math.max(0, 1 - dt * 3.2); c.ox *= k; c.oy *= k; if (Math.abs(c.ox) < 0.5) c.ox = 0; if (Math.abs(c.oy) < 0.5) c.oy = 0; }
+      const wantDir = c.axis === 'x' ? (c.dir > 0 ? 0 : Math.PI) : (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+      if (c.vdir === undefined) c.vdir = wantDir;
+      c.vdir += clamp(angleDiff(wantDir, c.vdir), -dt * 2.6, dt * 2.6);
       c.honkT -= dt;
       if (p && c.honkT <= 0 && dist(p.x, p.y, c.x, c.y) < 3.2 * TILE) {
         c.honkT = rand(7, 20); SFX.play((c.type === 'motorcycle' || c.type === 'moped' || c.type === 'scooter') ? 'motohorn' : 'horn'); G.shake = Math.max(G.shake, 1.6);
         if (Math.random() < 0.35) UI.toast(choice(['Внимание на пътя! Шофьорът ти маха с юмрук. Дружелюбно.', '„Биип!“ — трафикът е жив днес.', 'Шофьорът: „ДЕЦА! НЯМА ЛИ ТУК ПЛАЦ ДЕЦА?!“']), 2200);
+      }
+    }
+    // v5.6: твърда сепарация в една лента — колите никога не се застъпват,
+    // дори след завой/спиране на светофар (следващият се връща зад предния).
+    for (const c of G.traffic) for (const o of G.traffic) {
+      if (o === c || o.axis !== c.axis || o.dir !== c.dir || Math.abs(o.lane - c.lane) > 8) continue;
+      const ahead = c.axis === 'x' ? (o.x - c.x) * c.dir : (o.y - c.y) * c.dir;
+      if (ahead > 0 && ahead < 62) {
+        const push = 62 - ahead;
+        if (c.axis === 'x') c.x -= c.dir * push; else c.y -= c.dir * push;
+        c.speed = Math.min(c.speed, o.speed);
       }
     }
   }
