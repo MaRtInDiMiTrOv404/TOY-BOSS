@@ -951,3 +951,34 @@ body.big-text .tut-text,body.big-text .intro-text{font-size:17.5px}
 .tut-progress .tut-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
 .tut-progress .tut-bar i{display:block;height:100%;background:linear-gradient(90deg,#5cf2a8,#ffcf5c);border-radius:99px;transition:width .3s}
 @media (max-width:640px){.sell-acts{max-width:100%;justify-content:flex-start}.btn.intro-cta{font-size:16.5px;padding:14px 18px}}
+
+/* v5.4: видима малка цел (и на телефон, без да пречи) + first-person лов */
+#hudGoal{font-size:13px;padding:5px 11px;opacity:.94}
+@media(max-width:700px){
+  #hudGoal{display:block;max-width:58vw;font-size:11.5px;padding:4px 9px;line-height:1.25;white-space:normal}
+}
+.hunt{position:fixed;inset:0;z-index:80;background:#0a1408;touch-action:none;user-select:none;-webkit-user-select:none}
+.hunt.hidden{display:none}
+.hunt-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hunt-top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.hunt-info{display:flex;flex-direction:column;gap:2px;background:rgba(10,20,12,.72);color:#eaffea;border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 12px;font-size:13.5px;line-height:1.35;max-width:62vw}
+.hunt-weapons{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;pointer-events:auto;max-width:38vw}
+.hunt-chip{background:rgba(10,20,12,.72);color:#eaffea;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 11px;font-size:12.5px;font-weight:700;min-height:38px}
+.hunt-chip.on{background:#65a30d;color:#fff;border-color:#d9f99d}
+.hunt-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));max-width:min(92vw,560px);background:rgba(10,20,12,.82);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:9px 14px;font-size:14.5px;font-weight:700;text-align:center;line-height:1.4;pointer-events:none}
+.hunt-msg.hidden{display:none}
+.hunt-controls{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:10px}
+.hunt-btn{background:rgba(15,30,18,.85);color:#fff;border:1.5px solid rgba(255,255,255,.4);border-radius:18px;min-width:64px;min-height:60px;padding:10px 14px;font-size:17px;font-weight:900}
+.hunt-btn.look{min-width:72px;font-size:24px}
+.hunt-btn.fire{background:linear-gradient(180deg,#dc2626,#991b1b);border-color:#fecaca;min-width:118px;font-size:19px}
+.hunt-btn.exit{background:rgba(51,65,85,.9)}
+.hunt-btn:active{transform:scale(.95)}
+@media(max-width:700px){
+  .hunt-info{font-size:12px;max-width:56vw;padding:6px 9px}
+  .hunt-weapons{max-width:42vw}
+  .hunt-chip{font-size:11px;padding:5px 8px;min-height:34px}
+  .hunt-btn{min-width:52px;min-height:56px;padding:8px 10px;font-size:15px}
+  .hunt-btn.fire{min-width:96px}
+  .hunt-msg{bottom:calc(92px + env(safe-area-inset-bottom));font-size:13.5px}
+}
+.row-wrap{display:flex;flex-wrap:wrap;gap:8px}

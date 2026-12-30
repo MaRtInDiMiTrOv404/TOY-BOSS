@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   ИГРАЧКОВИЯТ БОС v5.3 — 01_core.js
+   ИГРАЧКОВИЯТ БОС v5.4 — 01_core.js
    Утилити, звук + музика, запазване, вход (клавиатура + докосване)
    ===================================================================== */
 const TILE = 32;
@@ -162,8 +162,8 @@ const Save = {
       loan: { amount: 0, takenDay: 0, repaid: 0 },
       petsDay: 0, rain: false, music: true, sfx: true,
       // ---- v5.0: академия, цех, храна, бизнес, tutorial (мигрират се за стари сейфове) ----
-      version: 5.3,
-      settings: { quality: 'auto', mentor: true, bigText: false, showFps: false, reduceMotion: false, notify: 'all' },
+      version: 5.4,
+      settings: { quality: 'auto', mentor: true, bigText: false, showFps: false, reduceMotion: false, notify: 'less' },
       needs: { hunger: 100, energy: 100, meals: 0, warned30: false, warned15: false },
       academy: { tracks: { marketing: { level: 0, lessons: {}, best: {} }, shop: { level: 0, lessons: {}, best: {} }, production: { level: 0, lessons: {}, best: {} }, finance: { level: 0, lessons: {}, best: {} } }, certs: [] },
       factory: { owned: false, rented: false, rentDay: 0, machines: {}, queue: [], workers: 0, raw: { raw_plastic: 0, raw_fabric: 0, raw_electronics: 0, raw_packaging: 0, raw_paint: 0 }, produced: 0, defects: 0, soldMade: 0, lastTick: 0 },
@@ -180,6 +180,8 @@ const Save = {
       v52: { introSeen: false, tut: { step: 0, done: false, started: false, later: false, rewarded: {} }, seen: {}, chapters: {} },
       // ---- v5.3: продажба/раждане на животни, мотори, пълно обучение ----
       v53: { stats: { animalsBought: 0, animalsSold: 0, animalsBorn: 0, ivanServed: 0, motoKm: 0, bizSeen: 0 } },
+      // ---- v5.4: магазин за оръжия, ловен курс, first-person лов, улов по кг ----
+      v54: { weapons: {}, ammo: { pellets: 0, shells: 0, bullets22: 0, bullets308: 0 }, course: { enrolled: false, lessons: {}, cert: false, best: 0 }, catch: [], stats: { shots: 0, hits: 0, caught: 0, soldKg: 0, soldValue: 0, hunts: 0 } },
       stats: { sales: 0, ads: 0, lessons: 0, meals: 0, produced: 0, woodSold: 0, stockBought: 0, earnTotal: 0, spendTotal: 0 },
       lastSeen: 0,
       pos: { map: 'town', x: 75 * TILE, y: 40 * TILE },
@@ -251,7 +253,7 @@ const Save = {
       this.data.logistics = Object.assign(this.defaults().logistics, d.logistics || {});
       this.data.ivanFarm = Object.assign(this.defaults().ivanFarm, d.ivanFarm || {});
       this.data.forest = Object.assign(this.defaults().forest, d.forest || {});
-      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats', 'v51', 'vehiclePaint', 'v52', 'v53']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
+      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats', 'v51', 'vehiclePaint', 'v52', 'v53', 'v54']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
       for (const k of ['cn', 'wh', 'jobsDone', 'job', 'cardgame']) if (d[k] !== undefined) this.data[k] = d[k];
       if (Array.isArray(d.cards)) this.data.cards = d.cards;
       // предпазители за липсващи/повредени масиви от стари сейфове
@@ -334,7 +336,7 @@ const Save = {
       for (const k of ['car', 'van', 'scooter', 'motor']) if (!PAINTS.includes(this.data.vehiclePaint[k])) this.data.vehiclePaint[k] = D.vehiclePaint[k];
       this.data.settings.showFps = !!this.data.settings.showFps;
       this.data.settings.reduceMotion = !!this.data.settings.reduceMotion;
-      if (!['all', 'less', 'off'].includes(this.data.settings.notify)) this.data.settings.notify = 'all';
+      if (!['all', 'less', 'off'].includes(this.data.settings.notify)) this.data.settings.notify = 'less';
       // v5.2 предпазители + миграция: стар сейф НЕ вижда увода при продължаване,
       // а старият 5-стъпков tutorial се пренася в новия без загуба на награди
       const hadV52 = !!(d.v52 && typeof d.v52 === 'object');
@@ -342,7 +344,7 @@ const Save = {
       if (!this.data.v52.tut.rewarded || typeof this.data.v52.tut.rewarded !== 'object') this.data.v52.tut.rewarded = {};
       if (!this.data.v52.seen || typeof this.data.v52.seen !== 'object' || Array.isArray(this.data.v52.seen)) this.data.v52.seen = {};
       if (!this.data.v52.chapters || typeof this.data.v52.chapters !== 'object' || Array.isArray(this.data.v52.chapters)) this.data.v52.chapters = {};
-      this.data.v52.tut.step = clamp(Math.round(this.data.v52.tut.step || 0), 0, 27);
+      this.data.v52.tut.step = clamp(Math.round(this.data.v52.tut.step || 0), 0, 31);
       this.data.v52.tut.done = !!this.data.v52.tut.done;
       this.data.v52.tut.started = !!this.data.v52.tut.started;
       this.data.v52.tut.later = !!this.data.v52.tut.later;
@@ -363,7 +365,29 @@ const Save = {
           this.data.v52.tut.step = 9; this.data.v52.tut.done = false; this.data.v52.tut.started = true; this.data.v52.tut.later = false;
         } else if (!this.data.v52.tut.done) this.data.v52.tut.started = true;
       }
-      this.data.version = 5.3;
+      // v5.4: оръжия/лов (празни за стар сейф), тих режим на известията по подразбиране,
+      // обучението продължава с етап „Лов и оръжия“ за завършилите 27-те стъпки
+      const hadV54 = !!(d.v54 && typeof d.v54 === 'object');
+      const V54 = this.data.v54;
+      if (!V54.weapons || typeof V54.weapons !== 'object' || Array.isArray(V54.weapons)) V54.weapons = {};
+      if (!V54.ammo || typeof V54.ammo !== 'object') V54.ammo = {};
+      for (const k of ['pellets', 'shells', 'bullets22', 'bullets308']) V54.ammo[k] = Math.max(0, Math.floor(+V54.ammo[k] || 0));
+      if (!V54.course || typeof V54.course !== 'object') V54.course = { enrolled: false, lessons: {}, cert: false, best: 0 };
+      if (!V54.course.lessons || typeof V54.course.lessons !== 'object') V54.course.lessons = {};
+      V54.course.enrolled = !!V54.course.enrolled; V54.course.cert = !!V54.course.cert;
+      V54.course.best = clamp(Math.round(+V54.course.best || 0), 0, 100);
+      if (!Array.isArray(V54.catch)) V54.catch = [];
+      V54.catch = V54.catch.filter(c => c && c.sp && isFinite(+c.kg) && +c.kg > 0).slice(0, 80)
+        .map(c => ({ sp: String(c.sp), kg: Math.round(+c.kg * 100) / 100, price: Math.max(0, Math.round(+c.price || 0)), value: Math.max(0, Math.round(+c.value || 0)), day: Math.max(1, Math.floor(+c.day || 1)) }));
+      if (!V54.stats || typeof V54.stats !== 'object') V54.stats = {};
+      for (const k of ['shots', 'hits', 'caught', 'soldKg', 'soldValue', 'hunts']) V54.stats[k] = Math.max(0, +V54.stats[k] || 0);
+      if (!hadV54) {
+        if (this.data.settings.notify === 'all') this.data.settings.notify = 'less'; // v5.4: по-малко известия (настройката остава)
+        if (this.data.v52.tut.done && this.data.v52.tut.step >= 27 && this.data.v52.tut.step < 31) {
+          this.data.v52.tut.step = 27; this.data.v52.tut.done = false; this.data.v52.tut.started = true; this.data.v52.tut.later = false;
+        }
+      }
+      this.data.version = 5.4;
       if (!this.data.site.ivan || typeof this.data.site.ivan !== 'object') this.data.site.ivan = { n: 0, sum: 0 };
       if (!this.data.inv || typeof this.data.inv !== 'object') this.data.inv = {};
       if (!this.data.wh || typeof this.data.wh !== 'object') this.data.wh = {};
@@ -425,7 +449,7 @@ const Input = {
       if (k === 'KeyI' || k === 'Tab') { this.bag = true; e.preventDefault(); }
       if (k === 'Escape' || k === 'KeyP') this.pause = true;
       if (k === 'KeyH') this.horn = true;
-      if (k === 'KeyM') { Save.data.music = !Save.data.music; UI.toast(Save.data.music ? '🎵 Музиката е включена.' : '🎵 Музиката е изключена.'); }
+      if (k === 'KeyM') { Save.data.music = !Save.data.music; SFX.play('pop'); } // v5.4: без известие за музика
       SFX.init();
     });
     window.addEventListener('keyup', e => { this.keys[e.code] = false; });

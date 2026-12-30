@@ -43,6 +43,8 @@ function buildTown() {
   rect(g, 124, 6, 16, 11, 'H'); g[16][132] = 'D'; rect(g, 126, 17, 13, 2, 'S');
   rect(g, 83, 26, 10, 9, 'H'); g[34][87] = 'D';
   rect(g, 146, 52, 16, 10, 'H'); g[61][153] = 'D'; rect(g, 144, 62, 20, 3, 'S');
+  // Магазин за оръжия „Точен изстрел“ (югоизток, до автосалона) — v5.4
+  rect(g, 130, 58, 12, 8, 'H'); g[65][136] = 'D'; rect(g, 129, 66, 14, 2, 'S'); g[67][129] = 'i'; // табела „🔫 ОРЪЖИЯ“
   // Квартал „Лозата“ — съмнителната част на града
   outline(g, 108, 50, 19, 15, 'F');
   g[50][114] = 'G'; g[50][115] = 'G'; g[50][116] = 'G'; g[64][114] = 'G'; g[64][115] = 'G'; g[64][116] = 'G';
@@ -113,6 +115,7 @@ function buildForest() {
   rect(g, 28, 37, 6, 5, 'H'); // обор за коня
   rect(g, 38, 43, 4, 1, 'w'); // склад за дърва / дървен материал
   g[44][32] = 'i'; g[44][40] = 'i';
+  g[32][39] = 'i'; // табела „🦌 ЛОВ“ при поляната (v5.4)
   [[33, 35], [39, 35], [33, 10], [39, 18]].forEach(([x, y]) => g[y][x] = 'L');
   [[31, 34], [41, 34], [14, 21], [58, 21], [36, 6]].forEach(([x, y]) => g[y][x] = 'B');
   outline(g, 0, 0, W, H, 'T');
@@ -147,7 +150,7 @@ function buildMaps() {
   MAPS.tavern = buildInterior(12, 8, 'tavern', 'Кръчма „При козата“ (безалкохолна)', g => { rect(g, 2, 2, 8, 1, 'Q'); g[7][6] = 'd'; });
   MAPS.warehouse = buildInterior(14, 9, 'warehouse', 'Складът', g => { rect(g, 2, 2, 10, 1, 'v'); rect(g, 2, 4, 10, 1, 'v'); g[8][7] = 'd'; });
   MAPS.warehouse.doors = { '7,8': ['town', 116, 35] };
-  MAPS.town.doors = { '22,18': ['kinder', 14, 13], '75,34': ['shop', 7, 7], '103,36': ['auction', 8, 8], '87,66': ['school', 11, 9], '91,16': ['hideout', 7, 7], '77,18': ['home', 8, 9], '116,34': ['warehouse', 7, 7], '132,16': ['factory', 9, 9], '87,34': ['bistro', 7, 7], '153,61': ['salon', 8, 8] };
+  MAPS.town.doors = { '22,18': ['kinder', 14, 13], '75,34': ['shop', 7, 7], '103,36': ['auction', 8, 8], '87,66': ['school', 11, 9], '91,16': ['hideout', 7, 7], '77,18': ['home', 8, 9], '116,34': ['warehouse', 7, 7], '132,16': ['factory', 9, 9], '87,34': ['bistro', 7, 7], '153,61': ['salon', 8, 8], '136,65': ['gunshop', 8, 8] };
   MAPS.kinder.doors = { '22,15': ['town', 22, 19] };
   MAPS.shop.doors = { '7,8': ['town', 75, 35] };
   MAPS.auction.doors = { '8,9': ['town', 103, 37] };
@@ -166,6 +169,8 @@ function buildMaps() {
   MAPS.bistro.doors = { '7,9': ['town', 87, 35] };
   MAPS.salon = buildInterior(16, 11, 'salon', 'Автосалон „Врум & Сие“', g => { rect(g, 2, 2, 12, 1, 'Q'); rect(g, 3, 5, 4, 3, 'P'); rect(g, 10, 5, 4, 3, 'P'); g[10][8] = 'd'; });
   MAPS.salon.doors = { '8,10': ['town', 153, 62] };
+  MAPS.gunshop = buildInterior(16, 11, 'gunshop', 'Магазин за оръжия „Точен изстрел“', g => { rect(g, 2, 2, 12, 1, 'Q'); rect(g, 2, 5, 3, 2, 'v'); rect(g, 11, 5, 3, 2, 'v'); rect(g, 6, 8, 4, 2, 'r'); g[10][8] = 'd'; });
+  MAPS.gunshop.doors = { '8,10': ['town', 136, 66] };
 }
 
 const NPC_DEFS = {
@@ -193,11 +198,12 @@ const NPC_DEFS = {
     police: [{ x: 10, y: 13, wp: [[4, 13], [50, 13], [50, 20], [4, 20]], name: 'Офицер Пешо' }],
     pets: [{ kind: 'dog', area: [20, 21, 40, 30], name: 'Барон' }],
   },
-  forest: { woodtrader: { x: 40, y: 42, name: 'Дърварят бай Кольо' }, pets: [{ kind: 'dog', area: [28, 34, 45, 45], name: 'Балкан' }] },
+  forest: { woodtrader: { x: 40, y: 42, name: 'Дърварят бай Кольо' }, huntbuyer: { x: 31, y: 44, name: 'Изкупувачът на дивеч бай Ловчо' }, pets: [{ kind: 'dog', area: [28, 34, 45, 45], name: 'Балкан' }] },
   villa: {},
   factory: { keeper: { x: 9, y: 3, name: 'Майсторът бай Станчо (цеха)' } },
   bistro: { keeper: { x: 7, y: 3, name: 'Готвачката леля Руска' } },
   salon: { keeper: { x: 8, y: 3, name: 'Продавачът на коли Врумчо' } },
+  gunshop: { keeper: { x: 8, y: 3, name: 'Продавачът бай Пушка' } },
   tavern: { keeper: { x: 6, y: 1, name: 'Кръчмарят Кольо' } },
 };
 

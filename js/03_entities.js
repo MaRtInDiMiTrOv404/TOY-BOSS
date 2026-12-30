@@ -84,6 +84,7 @@ const Game = {
     if (def.farmtrader) this.npcs.push(new NPC('farmtrader', def.farmtrader.x * TILE + 16, def.farmtrader.y * TILE + 16, def.farmtrader.name));
     if (def.customs) this.npcs.push(new NPC('customs', def.customs.x * TILE + 16, def.customs.y * TILE + 16, def.customs.name));
     if (def.woodtrader) this.npcs.push(new NPC('woodtrader', def.woodtrader.x * TILE + 16, def.woodtrader.y * TILE + 16, def.woodtrader.name));
+    if (def.huntbuyer) this.npcs.push(new NPC('huntbuyer', def.huntbuyer.x * TILE + 16, def.huntbuyer.y * TILE + 16, def.huntbuyer.name));
     // Иван е видим в света, когато е нает — върти се край кошарата/къщата
     if (id === 'town' && Save.data.owned.manager) {
       // Иван е ПРИ животните: влиза през портата и обикаля всяко едно (виж NPC.update)
@@ -512,7 +513,7 @@ function findTarget() {
   }
   for (const n of Game.npcs) {
     if (n.kind === 'teacher') continue; const d = dist(p.x, p.y, n.x, n.y); if (d < 1.8 * TILE) {
-      const L = { kid: 'Говори с ' + n.name, older: 'Говори с ' + n.name + ' (карти)', keeper: 'Говори с ' + n.name, auctioneer: 'Говори с ' + n.name, mom: 'Говори с мама', vendor: n.name, shady: 'Говори с ' + n.name + ' (тихо)', police: 'Говори с ' + n.name, dealer: 'Говори тихо с ' + n.name, buyer: 'Продай на ' + n.name, pet: n.name + ' 🐾', farmtrader: '🐐 Бай Мишо — купи/продай животни + сено (фермата)', customs: '📦 Митница — вземи вноса с буса', woodtrader: '🪵 Дърварят бай Кольо — резачка, кон с каруца, продажба на дърва', ivan: '🧑‍🌾 Говори с Иван (отчет: поръчки + всички животни)', walker: 'Говори с ' + n.name };
+      const L = { kid: 'Говори с ' + n.name, older: 'Говори с ' + n.name + ' (карти)', keeper: 'Говори с ' + n.name, auctioneer: 'Говори с ' + n.name, mom: 'Говори с мама', vendor: n.name, shady: 'Говори с ' + n.name + ' (тихо)', police: 'Говори с ' + n.name, dealer: 'Говори тихо с ' + n.name, buyer: 'Продай на ' + n.name, pet: n.name + ' 🐾', farmtrader: '🐐 Бай Мишо — купи/продай животни + сено (фермата)', customs: '📦 Митница — вземи вноса с буса', woodtrader: '🪵 Дърварят бай Кольо — резачка, кон с каруца, продажба на дърва', huntbuyer: '🦌 Бай Ловчо — лов (first person) + изкупува дивеч по килограм', ivan: '🧑‍🌾 Говори с Иван (отчет: поръчки + всички животни)', walker: 'Говори с ' + n.name };
       consider(d, { type: 'npc', npc: n, label: L[n.kind] || n.name });
     }
   }
@@ -547,7 +548,7 @@ function doInteract(t) {
     const n = t.npc;
     if (n.kind === 'kid') UI.negotiate(n.want, n.name, sold => { n.want = Economy.newWant(); if (n.meetId) Phone.finishMeeting(n.meetId, sold); });
     else if (n.kind === 'older') UI.sellCards(n);
-    else if (n.kind === 'keeper') { if (Game.mapId === 'factory') UI.factory(); else if (Game.mapId === 'bistro') UI.bistro(); else if (Game.mapId === 'salon') UI.salon(); else UI.shop(); }
+    else if (n.kind === 'keeper') { if (Game.mapId === 'factory') UI.factory(); else if (Game.mapId === 'bistro') UI.bistro(); else if (Game.mapId === 'salon') UI.salon(); else if (Game.mapId === 'gunshop') UI.gunshop(); else UI.shop(); }
     else if (n.kind === 'auctioneer') UI.auction();
     else if (n.kind === 'mom') UI.mom();
     else if (n.kind === 'vendor') { if (n.x < 15 * TILE) UI.market(); else if (n.x < 25 * TILE) UI.agro(); else if (n.x < 32 * TILE) UI.haySeller(); else UI.tavern(); }
@@ -559,6 +560,7 @@ function doInteract(t) {
     else if (n.kind === 'farmtrader') UI.farmTrader();
     else if (n.kind === 'customs') UI.customs();
     else if (n.kind === 'woodtrader') UI.woodTrader();
+    else if (n.kind === 'huntbuyer') UI.huntHub();
     else if (n.kind === 'ivan') UI.ivanReport();
     else if (n.kind === 'walker') { n.state = 'idle'; n.idle = Math.max(n.idle, 2.5); n.dir = Math.atan2(Game.player.y - n.y, Game.player.x - n.x); UI.toast('💬 ' + n.name + ': „' + n.line + '“', 3400); SFX.play('pop'); }
     return;
@@ -574,7 +576,7 @@ function doInteract(t) {
       case 'homeshelf': UI.homeShelf(); return;
       case 'customs': UI.customs(); return;
       case 'woodpile': UI.woodTrader(); return;
-      case 'counter': if (Game.mapId === 'tavern') UI.tavern(); else if (Game.mapId === 'factory') UI.factory(); else if (Game.mapId === 'bistro') UI.bistro(); else if (Game.mapId === 'salon') UI.salon(); else UI.shop(); return;
+      case 'counter': if (Game.mapId === 'tavern') UI.tavern(); else if (Game.mapId === 'factory') UI.factory(); else if (Game.mapId === 'bistro') UI.bistro(); else if (Game.mapId === 'salon') UI.salon(); else if (Game.mapId === 'gunshop') UI.gunshop(); else UI.shop(); return;
       case 'kitchen': UI.kitchen(); return;
       case 'podium': UI.auction(); return;
       case 'kiosk': UI.cardShop(); return;

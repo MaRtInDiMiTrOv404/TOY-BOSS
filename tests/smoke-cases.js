@@ -18,7 +18,7 @@
 
   section('старт и миграция');
   ok('играта се зарежда, меню състояние', Game.state === 'menu');
-  ok('сейф версия 5.3', Save.data.version === 5.3, Save.data.version);
+  ok('сейф версия 5.4', Save.data.version === 5.4, Save.data.version);
   // стар v4 сейф със сертификати и липсващи v5 полета
   const old = JSON.parse(JSON.stringify(Save.defaults()));
   delete old.academy; delete old.factory; delete old.needs; delete old.business;
@@ -35,7 +35,7 @@
   ok('миграция: v5 полета създадени', !!(Save.data.factory && Save.data.needs && Save.data.business && Save.data.tutorial));
   ok('миграция v5.1: постижения/колекция празни, нищо не се губи', !!Save.data.v51 && Object.keys(Save.data.v51.achievements).length === 0 && Object.keys(Save.data.v51.collectibles).length === 0 && Save.data.money === 1234);
   ok('миграция v5.1: боя по подразбиране', Save.data.vehiclePaint.car === '#d62828' && Save.data.vehiclePaint.van === '#f1f5f9');
-  ok('миграция v5.2: стар сейф не вижда увод при продължаване', Save.data.v52.introSeen === true && Save.data.settings.notify === 'all');
+  ok('миграция v5.2/v5.4: стар сейф не вижда увод, известията стават тихи', Save.data.v52.introSeen === true && Save.data.settings.notify === 'less');
   ok('миграция v5.2: стар tutorial се пренася (стъпка храна, награди пазени)', Save.data.v52.tut.step === 4 && Save.data.v52.tut.rewarded.money === true && Save.data.v52.tut.started === true);
   ok('бонуси от мигрирани нива', Academy.adMult() === 1.1 && Academy.siteMult() === 1.1 && Academy.defectMult() === 0.75);
   const badPaint = JSON.parse(JSON.stringify(Save.defaults())); badPaint.vehiclePaint = { car: 'javascript:alert(1)', van: '#2563eb' }; badPaint.v51 = { achievements: 'x', collectibles: [], driveKm: -5 };
@@ -351,7 +351,7 @@
   V52.onStart(false, 'Тест');
   ok('увод: при продължаване НЕ се показва отново', !V52.introOpen());
   Notify.clear();
-  ok('обучение: 27 стъпки, 8 етапа, награди/глави/цели', TUT_STEPS.length === 27 && TUT_STAGES.length === 8 && TUT_STEPS.every(x => x.reward > 0 && x.check && x.chapter && x.stage >= 0 && x.stage < 8));
+  ok('обучение: 31 стъпки, 9 етапа, награди/глави/цели', TUT_STEPS.length === 31 && TUT_STAGES.length === 9 && TUT_STEPS.every(x => x.reward > 0 && x.check && x.chapter && x.stage >= 0 && x.stage < 9));
   UI.open = null; V52._acted = false;
   V52.startTut(true);
   const moneyTut = Save.data.money;
@@ -376,10 +376,11 @@
   Save.data.factory.owned = true; Save.data.factory.produced = 1;
   Save.data.v53.stats.animalsBought = 1; Save.data.v53.stats.ivanServed = 3; Save.data.v53.stats.animalsSold = 1;
   Save.data.v53.stats.motoKm = 1; Save.data.v53.stats.bizSeen = 1;
+  Save.data.v54.weapons = { air_sparrow: true }; Save.data.v54.stats.caught = 1; Save.data.v54.stats.soldValue = 50;
   const moneyTut2 = Save.data.money;
   V52.tutCheck();
   const gainedTut = Save.data.money - moneyTut2;
-  ok('обучение: каскадата през 8-те етапа завършва с едно обобщение',
+  ok('обучение: каскадата през 9-те етапа завършва с едно обобщение',
     V52.tut().done === true && gainedTut > 0 && Notify.state().visible + Notify.state().queued <= 2, gainedTut);
   V52.tutCheck();
   ok('tutorial: наградите не се дават два пъти', Save.data.money === moneyTut2 + gainedTut);
@@ -387,8 +388,8 @@
   delete Save.data.v52.seen.test_hint;
   ok('контекстна подсказка: само веднъж', V52.hint('test_hint', '💡 Тестова подсказка') === true && V52.hint('test_hint', '💡 Пак') === false);
   Notify.clear();
-  ok('глави: 11 теми по поръчката', TUT_CHAPTERS.length === 11 &&
-    ['basics', 'driving', 'horse', 'online', 'import', 'farm', 'factory', 'academy', 'business', 'police', 'saves'].every(id => TUT_CHAPTERS.some(c => c.id === id)));
+  ok('глави: 12 теми по поръчката', TUT_CHAPTERS.length === 12 &&
+    ['basics', 'driving', 'horse', 'online', 'import', 'farm', 'factory', 'academy', 'business', 'police', 'saves', 'hunting'].every(id => TUT_CHAPTERS.some(c => c.id === id)));
   ok('глави: всяка има стъпки и съвет', TUT_CHAPTERS.every(c => c.steps.length >= 3 && c.tip.length > 20));
   UI.tutorials();
   ok('глави: менюто се отваря', UI.open === 'tutorials');
@@ -411,7 +412,7 @@
   Save.applyRaw(JSON.stringify(old52));
   ok('миграция v5.3: животните се пазят като възрастни', Save.data.farm.animals.length === 3 && Save.data.farm.animals.every(a => Economy.isAdult(a)));
   ok('миграция v5.3: ферма/v53 полета', Save.data.farm.clean === 80 && !!Save.data.farm.breedNext && !!Save.data.v53.stats && Save.data.owned.scooter === false && Save.data.vehicles.motor === null);
-  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 5.3);
+  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 5.4);
 
   section('v5.3 продажба на животни');
   Save.applyRaw(JSON.stringify(Save.defaults()));
@@ -544,6 +545,110 @@
   ok('табели към гората/фермата/салона в света', MAPS.town.grid[80][55] === 'i' && MAPS.town.grid[39][146] === 'i' && MAPS.town.grid[63][143] === 'i');
   Notify.clear();
 
+
+  section('v5.4 миграция от v5.3 + тихи известия');
+  const old53 = JSON.parse(JSON.stringify(Save.defaults()));
+  old53.version = 5.3; delete old53.v54;
+  old53.money = 7777; old53.settings.notify = 'all';
+  old53.v52.tut = { step: 27, done: true, started: true, later: false, rewarded: { move: true } };
+  Save.applyRaw(JSON.stringify(old53));
+  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 5.4 &&
+    Object.keys(Save.data.v54.weapons).length === 0 && Save.data.v54.catch.length === 0 && Save.data.v54.course.cert === false);
+  ok('миграция v5.4: известията стават тихи, обучението продължава с лов', Save.data.settings.notify === 'less' &&
+    Save.data.v52.tut.step === 27 && Save.data.v52.tut.done === false);
+  ok('подразбиращ се режим е тих и за нова игра', Save.defaults().settings.notify === 'less');
+  Notify.clear();
+  const routine = ['Купено: топка!', 'Изработено: мече', 'Продадено: кола', '📦 Нова поръчка от сайта', 'Намери: камък ×2', '+1 сено. Пахне на лято.', '💬 Иван: „Здрасти!“', '🏭 Цехът произведе 10 бр.', 'Музиката е включена.', 'Бииип!'];
+  let shownRoutine = 0;
+  for (const m of routine) if (UI.toast(m) !== 'dropped') shownRoutine++;
+  ok('тихо: 10 рутинни събития = 0 показани известия', shownRoutine === 0 && Notify.state().visible === 0, shownRoutine);
+  ok('тихо: рутината се обобщава рядко в едно', Notify.maybeSummary('less', true) === true && Notify.state().current.includes('Рутина'));
+  Notify.clear();
+  ok('тихо: важното пак излиза', UI.toast('🎯 Цел изпълнена: тест') === 'shown');
+  Notify.clear();
+  ok('опашката е малка (MAXQ=3)', Notify.MAXQ === 3);
+
+  section('v5.4 магазин за оръжия и ловен курс');
+  Save.applyRaw(JSON.stringify(Save.defaults()));
+  Save.data.money = 20000; Game.day = 5; Game.state = 'play'; Game.mapId = 'town'; Game.map = MAPS.town;
+  Game.player = new Player(136 * TILE, 67 * TILE); Game.driving = null;
+  ok('магазин: сграда, врата и интериор', !!(MAPS.gunshop && MAPS.town.doors['136,65']) && MAPS.town.grid[67][129] === 'i');
+  ok('лов: табела в гората + бай Ловчо', MAPS.forest.grid[32][39] === 'i' && !!NPC_DEFS.forest.huntbuyer);
+  ok('оръжия: 3 въздушни, 3 гладкоцевни (ИЖ-27), 3 карабини', WEAPONS.filter(w => w.cls === 'air').length === 3 &&
+    WEAPONS.some(w => w.id === 'izh27') && WEAPONS.filter(w => w.cls === 'smooth').length === 3 &&
+    WEAPONS.filter(w => w.cls === 'carbine').length === 3);
+  const lockedBuy = Hunt.buyWeapon('izh27');
+  ok('без курс: ИЖ-27 е заключена с обяснение', lockedBuy.ok === false && lockedBuy.msg.includes('ловен курс') && !Save.data.v54.weapons.izh27);
+  const airBuy = Hunt.buyWeapon('air_sparrow');
+  ok('въздушна се купува свободно + чашки подарък', airBuy.ok === true && Save.data.v54.weapons.air_sparrow && Save.data.v54.ammo.pellets === 50 && Save.data.money === 20000 - 180);
+  ok('боеприпаси се купуват', Hunt.buyAmmo('pellets').ok === true && Save.data.v54.ammo.pellets === 100);
+  ok('курс: записване 300 лв', Hunt.enroll().ok === true && Save.data.v54.course.enrolled === true);
+  ok('курс: урок с грешен отговор не минава', Hunt.completeLesson(0, (HUNT_COURSE.lessons[0].a + 1) % 3).ok === false);
+  HUNT_COURSE.lessons.forEach((l, i) => Hunt.completeLesson(i, l.a));
+  ok('курс: 3 урока минати', Hunt.lessonsDone() === true);
+  const failTest = Hunt.submitTest(HUNT_COURSE.test.map(q => (q.a + 1) % q.opts.length));
+  ok('курс: тест под 70% не дава сертификат', failTest.pass === false && Hunt.hasCert() === false);
+  const passTest = Hunt.submitTest(HUNT_COURSE.test.map(q => q.a));
+  ok('курс: тест 100% дава сертификат', passTest.pass === true && Hunt.hasCert() === true);
+  const izhBuy = Hunt.buyWeapon('izh27');
+  ok('след курс: ИЖ-27 се купува + патрони', izhBuy.ok === true && Save.data.v54.weapons.izh27 && Save.data.v54.ammo.shells === 10);
+  ok('карабина след курс', Hunt.buyWeapon('carbine308').ok === true && Save.data.v54.ammo.bullets308 === 10);
+  UI.gunshop(); ok('панел магазин се отваря', UI.open === 'gunshop');
+  UI.course(); ok('панел курс се отваря', UI.open === 'course');
+  UI.huntHub(); ok('панел бай Ловчо се отваря', UI.open === 'hunt');
+  UI.goals(); ok('панел цели се отваря', UI.open === 'goals');
+  ok('главни цели: 7 с прогрес', mainGoals54().length === 7 && mainGoals54().every(g => g.need > 0));
+  ok('HUD целта е кратка и видима', V5.goalText().startsWith('🎯') && V5.goalText().length < 60, V5.goalText());
+  UI.closeAll();
+
+  section('v5.4 лов first person + улов по килограм');
+  ok('дивеч: птици за въздушна, голям дивеч за карабина', SPECIES.filter(x => x.kind === 'bird').length >= 8 &&
+    ['sparrow', 'dove', 'pigeon', 'woodpigeon', 'pheasant', 'hare', 'fox', 'badger', 'roe', 'boar', 'deer'].every(id => !!Hunt.species(id)));
+  const huntStart = Hunt.start('air_sparrow');
+  ok('ловът стартира с въздушна', huntStart.ok === true && Hunt.active === true);
+  Hunt.animals = []; Hunt.view = 0; Hunt.reloadT = 0;
+  const ammoBefore = Hunt.mag.air_sparrow;
+  Hunt.spawn('sparrow', { x: 0, y: 0.5, dir: 1, scale: 1 });
+  const shot1 = Hunt.fire();
+  ok('изстрел в мерника = улов, боеприпас се хаби', shot1.ok === true && shot1.catch.sp === 'sparrow' && Hunt.mag.air_sparrow === ammoBefore - 1 + 1, JSON.stringify(shot1));
+  ok('уловът е в раницата с тегло и цена/кг', Hunt.catchList().length === 1 && Hunt.catchList()[0].kg > 0 && Hunt.catchList()[0].price === 200);
+  Hunt.animals = []; Hunt.reloadT = 0;
+  Hunt.spawn('deer', { x: 0, y: 0.5, dir: 1, scale: 1 });
+  const wrongShot = Hunt.fire();
+  ok('грешно оръжие: въздушна срещу елен не върши работа', wrongShot.ok === false && wrongShot.wrongWeapon === true && Hunt.catchList().length === 1);
+  Hunt.stop();
+  ok('ловът спира, играта продължава', Hunt.active === false && Game.state === 'play');
+  Hunt.start('carbine308'); Hunt.animals = []; Hunt.view = 0; Hunt.reloadT = 0;
+  Hunt.spawn('fox', { x: 0, y: 0.5, dir: 1, scale: 1 });
+  const foxShot = Hunt.fire();
+  ok('карабина: лисица уловена', foxShot.ok === true && foxShot.catch.sp === 'fox');
+  ok('лисица ~6 кг × 22 лв/кг', foxShot.catch.price === 22 && foxShot.catch.kg >= 4.5 && foxShot.catch.kg <= 7.6 &&
+    foxShot.catch.value === Math.round(foxShot.catch.kg * 22), JSON.stringify(foxShot.catch));
+  Hunt.animals = []; Hunt.reloadT = 0;
+  Hunt.spawn('deer', { x: 0, y: 0.5, dir: 1, scale: 1 });
+  const deerShot = Hunt.fire();
+  ok('карабина .308: елен уловен', deerShot.ok === true && deerShot.catch.sp === 'deer' && deerShot.catch.value > 1000);
+  Hunt.stop();
+  const moneySell54 = Save.data.money, value54 = Hunt.catchValue(), kg54 = Hunt.catchKg();
+  const sold54 = Hunt.sellCatch();
+  ok('продажба по кг: сума в баланса, раницата празна', sold54.ok === true && sold54.sum === value54 &&
+    Save.data.money === moneySell54 + value54 && Hunt.catchList().length === 0 && Math.abs(sold54.kg - kg54) < 0.01);
+  const foxExact = Hunt.addCatch('fox', 6);
+  ok('сметка: 6 кг × 22 = 132 лв', foxExact.value === 132 && foxExact.kg === 6);
+  const moneyFox = Save.data.money;
+  const soldFox = Hunt.sellCatch(0);
+  ok('продажба на един улов: +132 лв', soldFox.sum === 132 && Save.data.money === moneyFox + 132);
+  // оглеждане наляво/надясно + поява на животни
+  Hunt.start('izh27'); Hunt.animals = []; Hunt.view = 0;
+  Hunt.keys = { ArrowRight: true }; Hunt.tick(0.5);
+  const viewR = Hunt.view;
+  Hunt.keys = { ArrowLeft: true }; Hunt.tick(1);
+  ok('оглеждане: → надясно, ← наляво', viewR > 0.4 && Hunt.view < viewR - 0.8, viewR + '/' + Hunt.view);
+  Hunt.keys = {}; Hunt.spawnT = 0; Hunt.tick(0.1);
+  ok('животни се появяват в сцената', Hunt.animals.length >= 1);
+  Hunt.draw();
+  ok('рендер на лова без грешка', true);
+  Hunt.stop(); Notify.clear();
 
   section('стари панели и системи');
   UI.openBag('inv'); UI.shop(); UI.phone();

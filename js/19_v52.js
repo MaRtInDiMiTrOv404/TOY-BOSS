@@ -16,29 +16,31 @@
 // 1) СОЛО ИЗВЕСТИЯ — опашка с приоритет и обединяване
 // ---------------------------------------------------------------------
 const Notify = {
-  queue: [], current: null, timer: null, seq: 0, suppressed: 0, hold: false,
-  MAXQ: 6,
+  queue: [], current: null, timer: null, seq: 0, suppressed: 0, hold: false, minor: 0, lastSummary: Date.now(),
+  MAXQ: 3, // v5.4: малка опашка — известията не трябва да са втора работа
   mode() {
     const s = (typeof Save !== 'undefined' && Save.data && Save.data.settings) || {};
-    return ['all', 'less', 'off'].includes(s.notify) ? s.notify : 'all';
+    return ['all', 'less', 'off'].includes(s.notify) ? s.notify : 'less';
   },
   plain(msg) { return String(msg || '').replace(/<[^>]*>/g, ''); },
   // дългите текстове се съкращават за соло съобщението; пълният текст
   // остава в Telegram историята / панела, откъдето е дошъл
   shorten(msg) {
     const text = this.plain(msg).trim();
-    if (text.length <= 150) return msg;
-    const cut = text.slice(0, 150);
+    if (text.length <= 105) return msg;
+    const cut = text.slice(0, 105);
     const dot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
-    return esc((dot > 70 ? cut.slice(0, dot + 1) : cut.slice(0, 147).trim()) + ' …');
+    return esc((dot > 45 ? cut.slice(0, dot + 1) : cut.slice(0, 102).trim()) + ' …');
   },
   classify(msg, opts) {
     const t = this.plain(msg);
     let p = opts.priority;
     if (p === undefined) {
-      if (/🚨|⚠|Нямаш|грешк|изтече|гладен|нисък баланс|СВИДЕТЕЛ|затвор|пропадна|ЛИХВАР/i.test(t)) p = 3;
-      else if (/постижени|tutorial|цел изпълнена|сертификат|поръчк|клиент|митниц|предизвикателство|събитие|мисия/i.test(t)) p = 2;
-      else if (/^купено|^изработено|^продадено|музиката е|би{2,}п/i.test(t)) p = 0;
+      // v5.4: само наистина важното е приоритет 2+; рутината е 0 и в тихия
+      // режим (подразбиращ се) не излиза изобщо — брои се за рядко обобщение
+      if (/🚨|⚠|Нямаш|грешк|изтече|гладен|нисък баланс|СВИДЕТЕЛ|затвор|пропадна|ЛИХВАР|недостиг|пълна кошара/i.test(t)) p = 3;
+      else if (/постижени|цел изпълнена|сертификат|ловен курс|предизвикателство изпълнено|мисия изпълнена|клиент по Telegram|нова титла|ниво нагоре/i.test(t)) p = 2;
+      else if (/^купено|^изработено|^продадено|музиката е|би{2,}п|^намери:|^\+1 сено|изяде|яде |погали|полива|засади|събра|нахрани|почисти|боядиса|паркира|качи се|слезе от|произведе|трупи|яйц|мляко|вълна|обработ|достав|кампания|реклама|продажба|\+\d+ лв|поръчк|митниц|събитие|новини|времето|дъжд|слънчево|💬/i.test(t)) p = 0;
       else p = 1;
     }
     let group = opts.group;
@@ -69,7 +71,9 @@ const Notify = {
     const c = this.classify(msg, opts);
     const mode = this.mode();
     if ((mode === 'off' && c.priority < 3) || (mode === 'less' && c.priority < 1)) {
-      this.suppressed++; this.paintBadge(); return 'dropped';
+      this.suppressed++; this.minor++;
+      this.maybeSummary(mode);
+      this.paintBadge(); return 'dropped';
     }
     // обединяване със същото видимо/чакащо съобщение от същата група
     if (c.group) {
@@ -85,11 +89,11 @@ const Notify = {
       }
     }
     const item = {
-      msg: this.shorten(msg), ms: clamp(Math.round(ms || 2600), 1600, 4500),
+      msg: this.shorten(msg), ms: clamp(Math.round(ms || 2200), 1300, 3200),
       priority: c.priority, group: c.group, kind: c.kind, count: 1,
       countLabel: opts.countLabel || null, seq: ++this.seq,
     };
-    if (mode === 'less') item.ms = Math.round(item.ms * 0.75);
+    if (mode === 'less') item.ms = Math.round(item.ms * 0.8);
     // спешно съобщение измества дребно видимо (дребното не се губи —
     // брои се в баджа и подробното е в Telegram/панелите)
     if (!this.hold && this.current && item.priority >= 3 && this.current.priority < 2) {
@@ -110,6 +114,15 @@ const Notify = {
     }
     this.paintBadge();
     return 'queued';
+  },
+  // дребните събития се събират в ЕДНО кратко обобщение, най-много веднъж на 3 мин
+  maybeSummary(mode, force) {
+    const now = Date.now();
+    if (this.minor < 6) return false;
+    if (!force && now - this.lastSummary < 180000) return false;
+    const n = this.minor; this.minor = 0; this.lastSummary = now;
+    this.push('📦 Рутина: ' + n + ' дребни събития (детайли в панелите/Telegram).', 2400, { priority: 1, group: 'routine' });
+    return true;
   },
   arm(ms) {
     clearTimeout(this.timer);
@@ -136,7 +149,7 @@ const Notify = {
   },
   clear() {
     clearTimeout(this.timer);
-    this.queue = []; this.current = null; this.suppressed = 0;
+    this.queue = []; this.current = null; this.suppressed = 0; this.minor = 0;
     this.render(); this.paintBadge();
   },
   setHold(on) {
@@ -225,7 +238,7 @@ const TUT_STEPS = [
 
 // v5.3: пълно обучение — 27 стъпки в 8 етапа през всички системи.
 // Първите 9 запазват id/реда (миграция и награди от v5.2 не се чупят).
-const TUT_STAGES = ['Основи', 'Магазин и реклама', 'Внос и логистика', 'Ферма', 'Гора', 'Шофиране и мотор', 'Цех', 'Академия и бизнес'];
+const TUT_STAGES = ['Основи', 'Магазин и реклама', 'Внос и логистика', 'Ферма', 'Гора', 'Шофиране и мотор', 'Цех', 'Академия и бизнес', 'Лов и оръжия'];
 (function () {
   const meta = { move: [0, 'basics'], action: [0, 'basics'], stock: [0, 'basics'], money: [0, 'basics'], food: [0, 'basics'], phone: [0, 'basics'], online: [0, 'online'], learn: [0, 'academy'], save: [0, 'saves'] };
   for (const st of TUT_STEPS) { const m = meta[st.id] || [0, 'basics']; st.stage = m[0]; st.chapter = m[1]; }
@@ -271,6 +284,17 @@ const TUT_STAGES = ['Основи', 'Магазин и реклама', 'Вно�
       check: () => (Save.data.academy.certs || []).length > 0 || (Save.data.stats.lessons || 0) >= 3 },
     { id: 'biz', stage: 7, chapter: 'business', icon: '📊', title: 'Бизнес център', text: 'Отвори Бизнес центъра (телефон/пауза): P&L, KPI, марж и кеш резерв. Печалбата се гледа там, не по усещане.', reward: 30, target: null,
       check: () => (S53().bizSeen || 0) > 0 || UI.open === 'biz' },
+    // ---- v5.4: етап 9 „Лов и оръжия“ ----
+    { id: 'gunshop', stage: 8, chapter: 'hunting', icon: '🔫', title: 'Магазин за оръжия', text: 'Югоизток до автосалона: табела 🔫 ОРЪЖИЯ и маркер на миникартата. Въздушните пушки се купуват свободно; ловните искат ловен курс.', reward: 20, target: { map: 'town', x: 136, y: 66, label: '🔫 магазинът за оръжия' },
+      check: () => Game.mapId === 'gunshop' || Object.keys((Save.data.v54 || {}).weapons || {}).length > 0 },
+    { id: 'airgun', stage: 8, chapter: 'hunting', icon: '🎯', title: 'Купи въздушна пушка', text: 'При бай Пушка: „Врабче“ 180 лв, „Сокол“ 450, „Орел“ 850 + чашки. С въздушна се ловуват птици: врабчета, гугутки, гълъби, гривяци, фазани.', reward: 30, target: { map: 'town', x: 136, y: 66, label: '🔫 магазинът за оръжия' },
+      check: () => typeof Hunt !== 'undefined' && Hunt.ownedWeapons().some(w => w.cls === 'air') },
+    { id: 'hunt1', stage: 8, chapter: 'hunting', icon: '🦌', title: 'Първи лов (first person)', text: 'В гората при бай Ловчо (поляната) или от магазина: „Лов“. Оглеждай се ←/→ или с плъзгане, мерникът е в центъра, стрелба с клик/бутон, R = презареждане.', reward: 50,
+      target: () => Game.mapId === 'forest' ? { map: 'forest', x: 31, y: 44, label: 'бай Ловчо (лов)' } : { map: 'town', x: 60, y: 86, label: '🌲 Гората ↓ (лов при бай Ловчо)' },
+      check: () => ((Save.data.v54 || {}).stats || {}).caught > 0 },
+    { id: 'sellgame', stage: 8, chapter: 'hunting', icon: '⚖️', title: 'Продай улова по килограм', text: 'Уловът се пази в раницата. Бай Ловчо и бай Пушка изкупуват: тегло (кг) × цена/кг = сума. Ловният курс (300 лв, уроци + тест) отключва ИЖ-27 и карабини за голям дивеч.', reward: 80,
+      target: () => Game.mapId === 'forest' ? { map: 'forest', x: 31, y: 44, label: 'бай Ловчо (изкупува дивеч)' } : { map: 'town', x: 136, y: 66, label: '🔫 бай Пушка (изкупува дивеч)' },
+      check: () => ((Save.data.v54 || {}).stats || {}).soldValue > 0 },
   );
 })();
 
@@ -281,8 +305,8 @@ const TUT_CHAPTERS = [
       ['👆', 'Действие E', 'E (или бутонът E на телефон) до човек, врата, играчка или машина. Подсказката долу казва какво ще стане.'],
       ['🎒', 'Раница', 'I / Tab или 🎒: инвентар, крафт, карти, машини, мисии и таб „🏆 Бос“. Храна се яде и оттук.'],
       ['💰', 'Първи пари', 'Играчки от градината (внимавай с учителките!) се продават на деца в парка. После купувай стока и препродавай с марж.'],
-      ['🎯', 'Цели и мисии', 'Дневните бизнес цели са в HUD-а (клик → Бизнес център), а 3-те дневни мисии — в раницата.'],
-      ['🔔', 'Известия соло', 'Текстовете излизат един по един горе и не спират играта. ✕ или клавиш X затваря; баджът 🔔 показва чакащи. Настройка: Настройки → Известия.'],
+      ['🎯', 'Цели и мисии', 'Малката цел горе в HUD-а се вижда винаги и не пречи; клик върху нея отваря дневните, седмичните и главните цели.'],
+      ['🔔', 'Малко известия', 'По подразбиране излиза само важното; рутината се брои в баджа 🔔 и се обобщава рядко. ✕ или X затваря. Настройка: Настройки → Известия.'],
     ], tip: 'Бизнес съвет: първо продай нещо малко, после реинвестирай. Кешът в джоба е по-важен от стоката на рафта.' },
   { id: 'driving', icon: '🚗', title: 'Шофиране със стрелки и километраж', desc: 'Скутер, мотор, кола, бус и каруца — еднакво управление.',
     steps: [
@@ -373,6 +397,16 @@ const TUT_CHAPTERS = [
       ['🔁', 'Смяна', 'Пауза → Сейфове: превключване, преименуване, изтриване. Текущият прогрес се запазва първо.'],
       ['🎬', 'Увод и tutorial', 'Уводът се гледа пак от менюто; tutorial стъпките и главите — от „🎓 Tutorials“. Прогресът се пази в слота.'],
     ], tip: 'Съвет: дръж един слот за експерименти — там грешките са безплатни уроци.' },
+  { id: 'hunting', icon: '🦌', title: 'Лов, магазин за оръжия и курс', desc: 'Въздушни пушки, ловен курс, ИЖ-27, карабини, first-person лов, улов по кг.',
+    steps: [
+      ['🔫', 'Магазинът', 'Югоизток до автосалона — табела 🔫 ОРЪЖИЯ и маркер на миникартата. Продавачът е бай Пушка.'],
+      ['🎯', 'Въздушни пушки', '„Врабче“ 180 лв, „Сокол“ 450, „Орел“ 850 + чашки (50 бр. = 10 лв). Купуват се свободно, без курс. За птици: врабчета, гугутки, гълъби, гривяци, фазани.'],
+      ['🎓', 'Ловен курс', '300 лв при бай Пушка: 3 урока + тест от 6 въпроса (минава се с 70%). Сертификатът отключва ловните пушки и карабините завинаги.'],
+      ['🦌', 'Ловни оръжия', 'Гладкоцевни: ИЖ-27 (1200 лв), Хатсан (1500), Байкал (1900). Карабини: .22 LR (1600), .308 (2800), „Снайпер Бос“ (4500). Патроните се купуват отделно.'],
+      ['👁', 'First-person лов', 'От бай Ловчо на горската поляна (табела 🦌 ЛОВ) или от магазина. Оглеждай се ←/→, A/D или плъзгане; мерникът е в центъра; стрелба с клик/докосване/бутон 🔫; R презарежда.'],
+      ['⚖️', 'Улов по килограм', 'Всяко животно има тегло: кг × цена/кг = сума (лисица ~6 кг × 22 = ~132 лв). Уловът чака в раницата; продава се при бай Ловчо или бай Пушка.'],
+      ['🚫', 'Грешно оръжие', 'Въздушна срещу елен не върши работа — трябва сила според вида. Голям дивеч (сърна, свиня, елен) иска ловна пушка или карабина.'],
+    ], tip: 'Бизнес съвет: птиците с въздушна са евтин старт; големите пари са в едрия дивеч, но първо курсът и патроните са разход — смятай кг × цена, преди да стреляш.' },
 ];
 
 const V52 = {
@@ -509,7 +543,7 @@ const V52 = {
     const t = this.tut();
     t.done = true; t.later = false;
     Save.data.tutorial.done = true;
-    if (typeof TG !== 'undefined') TG.notify('Менторът бай Бизнес', 'Завърши цялото обучение (8 етапа, 27 стъпки): магазин, внос, ферма, гора, мотори, цех и Академия. Сега скалирай с ROAS над 2 и резерв за лоши дни.', true);
+    if (typeof TG !== 'undefined') TG.notify('Менторът бай Бизнес', 'Завърши цялото обучение (9 етапа, 31 стъпки): магазин, внос, ферма, гора, мотори, цех, Академия и лов. Сега скалирай с ROAS над 2 и резерв за лоши дни.', true);
   },
   tutCheck() {
     const t = this.tut();
@@ -525,7 +559,7 @@ const V52 = {
     if (typeof SFX !== 'undefined') SFX.play('levelup');
     if (t.step >= TUT_STEPS.length) {
       this.finishTut();
-      UI.toast('🎓 Обучението е завършено — всички 8 етапа!' + (gained ? ' +' + gained + ' лв.' : '') + ' Вече си бос — главите са в Пауза → Tutorials.', 4200, null, { priority: 2, group: 'tutorial' });
+      UI.toast('🎓 Обучението е завършено — всички 9 етапа!' + (gained ? ' +' + gained + ' лв.' : '') + ' Вече си бос — главите са в Пауза → Tutorials.', 4200, null, { priority: 2, group: 'tutorial' });
     } else {
       UI.toast('✅ Стъпка готова' + (gained ? ' (+' + gained + ' лв)' : '') + ' · следваща: ' + this.step().icon + ' ' + this.step().title, 3200, null, { priority: 2, group: 'tutorial' });
     }
@@ -703,9 +737,9 @@ UI.tutorials = function (chapterId) {
   }
   UI.openPanel('tutorials', '🎓 Tutorials — как се играе', body => {
     const t = V52.tut();
-    body.appendChild(el('p', 'muted', 'Пълно обучение в 8 етапа и 27 стъпки: основи → магазин/реклама → внос → ферма → гора → мотор → цех → Академия/бизнес. Малката карта води с маркер и награди, без да пречи; „❓ Как?“ отваря главата на текущата стъпка.'));
+    body.appendChild(el('p', 'muted', 'Пълно обучение в 9 етапа и 31 стъпки: основи → магазин/реклама → внос → ферма → гора → мотор → цех → Академия/бизнес → лов. Малката карта води с маркер и награди, без да пречи; „❓ Как?“ отваря главата на текущата стъпка.'));
     const si = V52.stageInfo();
-    body.appendChild(el('div', 'tut-progress', '<b>' + (t.done ? '🎓 Обучението е завършено ✓ (8/8 етапа)' : '🎓 Етап ' + si.stage + '/' + si.stages + ' „' + esc(si.name) + '“ · стъпка ' + si.step + '/' + si.steps) + '</b><div class="tut-bar"><i style="width:' + Math.round((t.done ? 1 : t.step / TUT_STEPS.length) * 100) + '%"></i></div><small>' + TUT_STAGES.map((n, i) => (t.done || i < si.stage - 1 ? '✓ ' : i === si.stage - 1 ? '▶ ' : '') + (i + 1) + '. ' + n).join(' · ') + '</small>'));
+    body.appendChild(el('div', 'tut-progress', '<b>' + (t.done ? '🎓 Обучението е завършено ✓ (9/9 етапа)' : '🎓 Етап ' + si.stage + '/' + si.stages + ' „' + esc(si.name) + '“ · стъпка ' + si.step + '/' + si.steps) + '</b><div class="tut-bar"><i style="width:' + Math.round((t.done ? 1 : t.step / TUT_STEPS.length) * 100) + '%"></i></div><small>' + TUT_STAGES.map((n, i) => (t.done || i < si.stage - 1 ? '✓ ' : i === si.stage - 1 ? '▶ ' : '') + (i + 1) + '. ' + n).join(' · ') + '</small>'));
     const row = el('div', 'btn-row');
     if (V52.tutActive() && t.later) row.appendChild(UI.btn('▶ Продължи обучението (етап ' + si.stage + '/' + si.stages + ')', 'primary small', () => { V52.resume(); back(); }));
     else if (V52.tutActive()) row.appendChild(UI.btn('⏸ Пауза на обучението', 'small', () => { V52.later(); UI.tutorials(); }));

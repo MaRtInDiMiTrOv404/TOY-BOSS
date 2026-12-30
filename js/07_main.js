@@ -14,7 +14,7 @@
   if ($('btnSettings')) $('btnSettings').onclick = () => { SFX.init(); SFX.play('click'); UI.settings(true); };
   if ($('btnCredits')) $('btnCredits').onclick = () => { SFX.init(); SFX.play('click'); UI.credits(); };
   if ($('hudNeeds')) $('hudNeeds').onclick = () => { if (Game.state === 'play') UI.openBag('inv'); };
-  if ($('hudGoal')) $('hudGoal').onclick = () => { if (Game.state === 'play') UI.biz(); };
+  if ($('hudGoal')) $('hudGoal').onclick = () => { if (Game.state === 'play') UI.goals(); }; // v5.4: клик върху целта → дневни/седмични/главни цели
   if (typeof V5 !== 'undefined') V5.menuArt();
   setTimeout(() => { const l = $('loading'); if (l) l.classList.add('hidden'); }, 450);
   $('btnPause').onclick = () => { if (Game.state === 'play') pauseMenu(); else if (UI.isOpen('pause')) UI.closeAll(); };
@@ -117,11 +117,14 @@
       body.appendChild(UI.btn('Музика: ' + (Save.data.music ? 'включена 🔊' : 'изключена'), '', () => { Save.data.music = !Save.data.music; Save.save(); pauseMenu(); }));
       body.appendChild(UI.btn('Звукови ефекти: ' + (Save.data.sfx !== false ? 'включени' : 'изключени'), '', () => { Save.data.sfx = Save.data.sfx === false; Rain.set(Save.data.rain); Save.save(); pauseMenu(); }));
       body.appendChild(UI.btn('💾 Сейфове / профили (слот ' + Save.slot + ')', '', () => UI.slotsPanel()));
-      body.appendChild(UI.btn('📊 Бизнес център (P&L/KPI/цели)', '', () => UI.biz()));
+      body.appendChild(UI.btn('🎯 Цели (дневни / седмични / главни)', '', () => UI.goals()));
+      body.appendChild(UI.btn('🦌 Лов и улов по килограм', '', () => UI.huntHub()));
+      body.appendChild(UI.btn('🔫 Магазин за оръжия и ловен курс', '', () => UI.gunshop()));
+      body.appendChild(UI.btn('📊 Бизнес център (P&L/KPI)', '', () => UI.biz()));
       body.appendChild(UI.btn('🏭 Цех за играчки', '', () => UI.factory()));
       body.appendChild(UI.btn('⚙️ Настройки', '', () => UI.settings(false)));
       body.appendChild(UI.btn('🏆 Постижения, колекция и кариера', '', () => UI.achievements()));
-      body.appendChild(UI.btn('🏆 Кредити и версия v5.3', '', () => UI.credits()));
+      body.appendChild(UI.btn('🏆 Кредити и версия v5.4', '', () => UI.credits()));
       body.appendChild(UI.btn('Чийтове (демо)', '', () => UI.cheats()));
       body.appendChild(UI.btn('Запази и изход към менюто', '', () => { persist(); UI.closeAll(); Game.state = 'menu'; $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); refreshSlots(); }));
     });
