@@ -1,5 +1,5 @@
 'use strict';
-/* Headless smoke тест за ИГРАЧКОВИЯТ БОС 4 v5.7.
+/* Headless smoke тест за ИГРАЧКОВИЯТ БОС 4 v5.8.
    Пускане: node tests/smoke.js
    Зарежда всички JS файлове в реда от index.html с DOM stub и проверява
    новите системи (академия, цех, храна, Telegram клиенти, бизнес, трафик,
@@ -95,6 +95,8 @@ const sandbox = {
   navigator: { userAgent: 'node-smoke' },
   Image: class { constructor() { this.width = 72; this.height = 72; } },
 };
+sandbox.__CSS = fs.readFileSync(path.join(ROOT, 'css', 'style.css'), 'utf8');
+sandbox.__INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);

@@ -666,7 +666,7 @@ UI.course = function () {
       (Hunt.lessonsDone() ? 'Готов си.' : 'Първо завърши 3-те урока.') + (d.course.best ? ' Най-добър резултат: ' + d.course.best + '%.' : '') + '</small>'));
     testRow.appendChild(UI.btn('Започни теста', 'primary small', () => UI.courseTest(), !Hunt.lessonsDone()));
     body.appendChild(testRow);
-  });
+  }, { cls: 'tut-panel' });
 };
 UI.courseLesson = function (i) {
   const l = HUNT_COURSE.lessons[i];
@@ -681,7 +681,7 @@ UI.courseLesson = function (i) {
       }));
     });
     body.appendChild(UI.btn('← Назад към курса', 'small', () => UI.course()));
-  });
+  }, { cls: 'tut-panel' });
 };
 UI.courseTest = function () {
   const answers = new Array(HUNT_COURSE.test.length).fill(-1);
@@ -706,7 +706,7 @@ UI.courseTest = function () {
       UI.toast(r.msg, 4200, null, { priority: 2, group: 'course' });
       UI.course();
     }));
-  });
+  }, { cls: 'tut-panel' });
 };
 UI.huntHub = function () {
   const d = Hunt.D();

@@ -18,7 +18,7 @@
 
   section('старт и миграция');
   ok('играта се зарежда, меню състояние', Game.state === 'menu');
-  ok('сейф версия 5.7', Save.data.version === 5.7, Save.data.version);
+  ok('сейф версия 5.8', Save.data.version === 5.8, Save.data.version);
   // стар v4 сейф със сертификати и липсващи v5 полета
   const old = JSON.parse(JSON.stringify(Save.defaults()));
   delete old.academy; delete old.factory; delete old.needs; delete old.business;
@@ -413,7 +413,7 @@
   Save.applyRaw(JSON.stringify(old52));
   ok('миграция v5.3: животните се пазят като възрастни', Save.data.farm.animals.length === 3 && Save.data.farm.animals.every(a => Economy.isAdult(a)));
   ok('миграция v5.3: ферма/v53 полета', Save.data.farm.clean === 80 && !!Save.data.farm.breedNext && !!Save.data.v53.stats && Save.data.owned.scooter === false && Save.data.vehicles.motor === null);
-  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 5.7);
+  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 5.8);
 
   section('v5.3 продажба на животни');
   Save.applyRaw(JSON.stringify(Save.defaults()));
@@ -553,7 +553,7 @@
   old53.money = 7777; old53.settings.notify = 'all';
   old53.v52.tut = { step: 27, done: true, started: true, later: false, rewarded: { move: true } };
   Save.applyRaw(JSON.stringify(old53));
-  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 5.7 &&
+  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 5.8 &&
     Object.keys(Save.data.v54.weapons).length === 0 && Save.data.v54.catch.length === 0 && Save.data.v54.course.cert === false);
   ok('миграция v5.4: известията стават тихи, обучението продължава с лов', Save.data.settings.notify === 'less' &&
     Save.data.v52.tut.step === 27 && Save.data.v52.tut.done === false);
@@ -660,7 +660,7 @@
   old54.v54.weapons = { air_sparrow: true }; old54.v54.catch = [{ sp: 'fox', kg: 6, price: 22, value: 132, day: 3 }];
   old54.v52.tut = { step: 31, done: true, started: true, later: false, rewarded: {} };
   Save.applyRaw(JSON.stringify(old54));
-  ok('миграция v5.5→v5.7: пари/оръжие/улов запазени, версия 5.7', Save.data.money === 4321 && Save.data.version === 5.7 &&
+  ok('миграция v5.5→v5.7: пари/оръжие/улов запазени, версия 5.8', Save.data.money === 4321 && Save.data.version === 5.8 &&
     Save.data.v54.weapons.air_sparrow && Save.data.v54.catch.length === 1 && Save.data.owned.car === true);
   ok('миграция v5.5: резервоарите започват пълни', Fuel.level('car') === 40 && Fuel.level('van') === 55 && Fuel.level('scooter') === 6 && Fuel.level('motor') === 12);
   ok('миграция v5.5: обучението продължава с гориво/риболов', Save.data.v52.tut.step === 31 && Save.data.v52.tut.done === false && TUT_STEPS.length === 34 && TUT_STAGES.length === 10);
@@ -888,8 +888,8 @@
   const save55 = JSON.parse(JSON.stringify(Save.defaults()));
   save55.version = 5.5; save55.money = 999; save55.v55.fuel.car = 13.5;
   Save.applyRaw(JSON.stringify(save55));
-  ok('миграция v5.5→v5.7: пари и гориво запазени, версия 5.7',
-    Save.data.version === 5.7 && Save.data.money === 999 && Save.data.v55.fuel.car === 13.5);
+  ok('миграция v5.5→v5.7: пари и гориво запазени, версия 5.8',
+    Save.data.version === 5.8 && Save.data.money === 999 && Save.data.v55.fuel.car === 13.5);
   Notify.clear();
 
 
@@ -1033,8 +1033,107 @@
   const save56 = JSON.parse(JSON.stringify(Save.defaults()));
   save56.version = 5.6; save56.money = 1234; save56.v55.fuel.car = 21.5;
   Save.applyRaw(JSON.stringify(save56));
-  ok('миграция v5.6→v5.7: пари и гориво запазени, версия 5.7',
-    Save.data.version === 5.7 && Save.data.money === 1234 && Save.data.v55.fuel.car === 21.5);
+  ok('миграция v5.6→v5.7: пари и гориво запазени, версия 5.8',
+    Save.data.version === 5.8 && Save.data.money === 1234 && Save.data.v55.fuel.car === 21.5);
+  Notify.clear();
+
+
+  section('v5.8 фиксирани обучения спрямо екрана');
+  const css58 = (typeof __CSS !== 'undefined' ? __CSS : '');
+  const v58css = css58.slice(css58.indexOf('v5.8 „Фиксирани обучения“'));
+  ok('обучение CSS: картата е position:fixed спрямо екрана, височина 216px',
+    v58css.includes('#tutCard,#tutChip{') && v58css.includes('position:fixed') &&
+    v58css.includes('height:216px'));
+  ok('обучение CSS: при шофиране няма свиване (tut-mini = същият размер, текст/бутони видими)',
+    v58css.includes('#tutCard.tut-mini{width:320px;height:216px') &&
+    v58css.includes('#tutCard.tut-mini .tut-text{display:block}') &&
+    v58css.includes('#tutCard.tut-mini .tut-btns{display:flex}'));
+  ok('обучение CSS: текстът скролира вътре, стрелката има запазен ред, бутоните 44px',
+    v58css.includes('.tut-text{flex:1;min-height:0') && v58css.includes('overflow-y:auto') &&
+    v58css.includes('#tutArrow.hidden{display:block;visibility:hidden}') &&
+    v58css.includes('.tut-btn{flex:1;min-height:44px'));
+  ok('обучение CSS: картата не блокира играта (pointer-events:none, само бутони/текст)',
+    v58css.includes('overflow:hidden;pointer-events:none') &&
+    v58css.includes('.tut-btns{flex:none;flex-wrap:nowrap;pointer-events:auto}'));
+  ok('обучение CSS: портрет — под текстовия прозорец/баджа, в средата, същата височина',
+    v58css.includes('top:calc(286px + env(safe-area-inset-top))') &&
+    v58css.includes('width:min(92vw,440px)'));
+  ok('обучение CSS: пейзаж — вляво от километража/педалите (right:152px, top:158px)',
+    v58css.includes('right:calc(152px + env(safe-area-inset-right))') &&
+    v58css.includes('top:calc(158px + env(safe-area-inset-top))'));
+  // геометрия: картата не закрива контролите в портрет и пейзаж
+  const geo58 = (x, y, w, h, cx, cy, cw, ch) => !(x < cx + cw && x + w > cx && y < cy + ch && y + h > cy);
+  // портрет 390x844: карта x=(390-359)/2..+359, y=286..502; джойстик/E долу (y>640), HUD/миникарта горе (y<250)
+  ok('геометрия портрет 390x844: картата не закрива HUD, джойстик и бутона E',
+    geo58(15, 286, 359, 216, 0, 0, 390, 250) && geo58(15, 286, 359, 216, 0, 640, 390, 204));
+  // пейзаж 844x390: карта x=844-152-216=476..692, y=158..374; педали x>=694, километраж x>=728, волан/ръчна x<160, текстов прозорец y=70..154
+  ok('геометрия пейзаж 844x390: картата не закрива педали, километраж, волан и текстовия прозорец',
+    geo58(476, 158, 216, 216, 694, 300, 138, 78) && geo58(476, 158, 216, 216, 728, 188, 104, 104) &&
+    geo58(476, 158, 216, 216, 0, 230, 170, 160) && geo58(476, 158, 216, 216, 202, 70, 440, 84));
+  ok('увод CSS: фиксирана карта, бутоните не скачат (Назад пази мястото си)',
+    v58css.includes('.intro-card{') && v58css.includes('height:min(620px,94dvh)') &&
+    v58css.includes('.intro-btns #introBack.hidden{display:block;visibility:hidden}') &&
+    v58css.includes('#introOverlay{position:fixed;inset:0}'));
+  ok('глави/курс CSS: фиксиран панел, глава и ✕ на едно място, тялото скролира',
+    v58css.includes('#panel.tut-panel{') && v58css.includes('height:min(760px,calc(100dvh - 24px))') &&
+    v58css.includes('#panel.tut-panel .panel-body{flex:1;min-height:0;overflow-y:auto') &&
+    v58css.includes('#panelWrap{position:fixed;inset:0}'));
+  ok('версия: index носи v5.8', (typeof __INDEX !== 'undefined' ? __INDEX : '').includes('v5.8 · ФИКСИРАНИ ОБУЧЕНИЯ'));
+
+  // --- поведение: всички стъпки се рисуват в същата карта, без свиване ---
+  Game.state = 'play'; Game.mapId = 'town'; Game.map = MAPS.town;
+  Game.player = new Player(70 * TILE, 39 * TILE); Game.driving = null; UI.open = null;
+  Save.data.v52.tut = { step: 0, done: false, started: true, later: false, rewarded: {} };
+  let stepsOk58 = TUT_STEPS.length === 34;
+  for (let i = 0; i < TUT_STEPS.length; i++) {
+    Save.data.v52.tut.step = i; V52.paintTut();
+    const card58 = document.getElementById('tutCard');
+    if (card58.classList.contains('hidden') || card58.classList.contains('tut-mini')) stepsOk58 = false;
+    if (!document.getElementById('tutTitle').textContent.includes(TUT_STEPS[i].title)) stepsOk58 = false;
+  }
+  ok('обучение: всички 34 стъпки се показват в картата, без tut-mini', stepsOk58, TUT_STEPS.length);
+  Save.data.v52.tut.step = 0; V52.paintTut();
+  Game.driving = 'car'; V52._t = 1; V52.tick(0.5);
+  ok('обучение: при шофиране картата НЕ се свива и остава видима',
+    !document.getElementById('tutCard').classList.contains('tut-mini') &&
+    !document.getElementById('tutCard').classList.contains('hidden'));
+  Game.driving = null;
+  V52.later();
+  ok('обучение: „По-късно“ показва чипа на същото място, картата се крие',
+    document.getElementById('tutCard').classList.contains('hidden') &&
+    !document.getElementById('tutChip').classList.contains('hidden'));
+  V52.resume();
+  ok('обучение: продължаване от чипа връща картата със същата стъпка',
+    !document.getElementById('tutCard').classList.contains('hidden') && V52.tut().step === 0);
+  // увод: всички сцени, Назад пази мястото (hidden клас, CSS го държи видимо като място)
+  V52.showIntro({});
+  let introOk58 = V52.introOpen();
+  for (let i = 0; i < INTRO_SCENES.length; i++) {
+    V52._intro.i = i; V52._intro.typed = 1e9; V52.paintIntro();
+    if (document.getElementById('introBack').classList.contains('hidden') !== (i === 0)) introOk58 = false;
+  }
+  V52.introSkip();
+  ok('увод: 6 сцени, Назад е скрит само на първата (мястото му е запазено в CSS)', introOk58 && !V52.introOpen());
+  // глави и ловен курс: фиксиран панел
+  UI.tutorials();
+  ok('глави: панелът е фиксиран (tut-panel)', document.getElementById('panel').className.includes('tut-panel'));
+  TUT_CHAPTERS.forEach(c => UI.tutorials(c.id));
+  ok('глави: всяка глава е във фиксирания панел', document.getElementById('panel').className.includes('tut-panel'));
+  UI.course(); const courseCls58 = document.getElementById('panel').className;
+  UI.courseLesson(0); const lessonCls58 = document.getElementById('panel').className;
+  UI.courseTest(); const testCls58 = document.getElementById('panel').className;
+  ok('ловен курс: курс/урок/тест са във фиксирания панел',
+    courseCls58.includes('tut-panel') && lessonCls58.includes('tut-panel') && testCls58.includes('tut-panel'));
+  UI.closeAll();
+  // миграция v5.7 -> v5.8: прогрес на обучението и пари се пазят
+  const save57 = JSON.parse(JSON.stringify(Save.defaults()));
+  save57.version = 5.7; save57.money = 777;
+  save57.v52.tut = { step: 12, done: false, started: true, later: true, rewarded: { move: true } };
+  save57.v52.chapters = { basics: true };
+  Save.applyRaw(JSON.stringify(save57));
+  ok('миграция v5.7→v5.8: пари, стъпка/„по-късно“ и глави на обучението запазени, версия 5.8',
+    Save.data.version === 5.8 && Save.data.money === 777 && Save.data.v52.tut.step === 12 &&
+    Save.data.v52.tut.later === true && Save.data.v52.chapters.basics === true);
   Notify.clear();
 
   globalThis.__RESULT = { pass, fail, lines };

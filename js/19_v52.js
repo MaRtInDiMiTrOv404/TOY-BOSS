@@ -515,7 +515,7 @@ const V52 = {
     if (st.fresh) { // плавен вход в tutorial-а
       this.data().tut.started = true; this.data().tut.later = false;
       this.paintTut();
-      UI.toast('🎓 Първа стъпка е в малката карта вдясно — играй спокойно, тя не пречи.', 3600, null, { priority: 2, group: 'tutorial' });
+      UI.toast('🎓 Първа стъпка е в картата на обучението — фиксирана е на екрана и не пречи на играта.', 3600, null, { priority: 2, group: 'tutorial' });
     }
     if (st.onDone) st.onDone(skipped);
   },
@@ -654,11 +654,12 @@ const V52 = {
       this._t = 0;
       this.tutCheck();
       this.contextHints();
-      // картата не закрива панели/менюта; при шофиране се свива до чип
+      // v5.8: картата е фиксирана спрямо екрана — не се свива и не мени
+      // размер/място при шофиране или между стъпките; само се крие зад панел/меню
       const card = document.getElementById('tutCard');
       if (card) {
         const hide = !!UI.open || Game.state !== 'play';
-        card.classList.toggle('tut-mini', !!Game.driving);
+        card.classList.remove('tut-mini');
         if (hide) card.classList.add('hidden');
         else if (this.tutActive() && !this.tut().later) { card.classList.remove('hidden'); this.paintTutArrow(); }
       }
@@ -701,7 +702,7 @@ const V52 = {
       const bar = el('div', 'tut-bar'); const fill = el('i', ''); fill.id = 'tutBarFill'; bar.appendChild(fill);
       const row = el('div', 'tut-btns');
       const help = el('button', 'tut-btn', '❓ Как?'); help.id = 'tutHelp'; help.onclick = () => UI.tutorials(V52.step() ? V52.step().chapter : undefined);
-      const skip = el('button', 'tut-btn', 'Пропусни стъпка'); skip.onclick = () => V52.skipStep();
+      const skip = el('button', 'tut-btn', 'Пропусни'); skip.title = 'Пропусни стъпката'; skip.onclick = () => V52.skipStep();
       const later = el('button', 'tut-btn', 'По-късно'); later.onclick = () => V52.later();
       row.appendChild(help); row.appendChild(skip); row.appendChild(later);
       card.appendChild(head); card.appendChild(title); card.appendChild(text);
@@ -745,7 +746,7 @@ UI.tutorials = function (chapterId) {
       row.appendChild(UI.btn('← Всички глави', 'small', () => UI.tutorials()));
       row.appendChild(UI.btn(fromMenu ? 'Затвори' : '▶ Към играта', 'primary small', back));
       body.appendChild(row);
-    }, { cls: 'wide' });
+    }, { cls: 'wide tut-panel' });
     return;
   }
   UI.openPanel('tutorials', '🎓 Tutorials — как се играе', body => {
@@ -756,7 +757,7 @@ UI.tutorials = function (chapterId) {
     const row = el('div', 'btn-row');
     if (V52.tutActive() && t.later) row.appendChild(UI.btn('▶ Продължи обучението (етап ' + si.stage + '/' + si.stages + ')', 'primary small', () => { V52.resume(); back(); }));
     else if (V52.tutActive()) row.appendChild(UI.btn('⏸ Пауза на обучението', 'small', () => { V52.later(); UI.tutorials(); }));
-    if (!V52.tutActive()) row.appendChild(UI.btn(t.done ? '🎓 Започни обучението отначало' : '🎓 Започни обучението', 'primary small', () => { V52.startTut(true); back(); UI.toast('🎓 Обучение: ' + V52.step().icon + ' ' + V52.step().title + ' — картата е вдясно.', 3200, null, { priority: 2, group: 'tutorial' }); }));
+    if (!V52.tutActive()) row.appendChild(UI.btn(t.done ? '🎓 Започни обучението отначало' : '🎓 Започни обучението', 'primary small', () => { V52.startTut(true); back(); UI.toast('🎓 Обучение: ' + V52.step().icon + ' ' + V52.step().title + ' — картата е фиксирана на екрана.', 3200, null, { priority: 2, group: 'tutorial' }); }));
     row.appendChild(UI.btn('🎬 Увод', 'small', () => { UI.closeAll(); V52.showIntro({}); }));
     body.appendChild(row);
     const search = el('input', 'inp tut-search');
@@ -783,7 +784,7 @@ UI.tutorials = function (chapterId) {
     search.oninput = () => paint(search.value);
     paint('');
     body.appendChild(UI.btn(fromMenu ? '← Назад към менюто' : '▶ Към играта', 'primary', back));
-  }, { cls: 'wide' });
+  }, { cls: 'wide tut-panel' });
 };
 UI.intro = function () { V52.showIntro({}); };
 
