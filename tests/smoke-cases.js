@@ -18,7 +18,7 @@
 
   section('старт и миграция');
   ok('играта се зарежда, меню състояние', Game.state === 'menu');
-  ok('сейф версия 5.6', Save.data.version === 5.6, Save.data.version);
+  ok('сейф версия 5.7', Save.data.version === 5.7, Save.data.version);
   // стар v4 сейф със сертификати и липсващи v5 полета
   const old = JSON.parse(JSON.stringify(Save.defaults()));
   delete old.academy; delete old.factory; delete old.needs; delete old.business;
@@ -413,7 +413,7 @@
   Save.applyRaw(JSON.stringify(old52));
   ok('миграция v5.3: животните се пазят като възрастни', Save.data.farm.animals.length === 3 && Save.data.farm.animals.every(a => Economy.isAdult(a)));
   ok('миграция v5.3: ферма/v53 полета', Save.data.farm.clean === 80 && !!Save.data.farm.breedNext && !!Save.data.v53.stats && Save.data.owned.scooter === false && Save.data.vehicles.motor === null);
-  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 5.6);
+  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 5.7);
 
   section('v5.3 продажба на животни');
   Save.applyRaw(JSON.stringify(Save.defaults()));
@@ -553,7 +553,7 @@
   old53.money = 7777; old53.settings.notify = 'all';
   old53.v52.tut = { step: 27, done: true, started: true, later: false, rewarded: { move: true } };
   Save.applyRaw(JSON.stringify(old53));
-  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 5.6 &&
+  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 5.7 &&
     Object.keys(Save.data.v54.weapons).length === 0 && Save.data.v54.catch.length === 0 && Save.data.v54.course.cert === false);
   ok('миграция v5.4: известията стават тихи, обучението продължава с лов', Save.data.settings.notify === 'less' &&
     Save.data.v52.tut.step === 27 && Save.data.v52.tut.done === false);
@@ -563,11 +563,12 @@
   let shownRoutine = 0;
   for (const m of routine) if (UI.toast(m) !== 'dropped') shownRoutine++;
   ok('тихо: 10 рутинни събития = 0 показани известия', shownRoutine === 0 && Notify.state().visible === 0, shownRoutine);
-  ok('тихо: рутината се обобщава рядко в едно', Notify.maybeSummary('less', true) === true && Notify.state().current.includes('Рутина'));
+  UI.toast('Купено: още нещо'); UI.toast('Продадено: още нещо');
+  ok('тихо: рутината се обобщава рядко в едно (след 12+ дребни)', Notify.maybeSummary('less', true) === true && Notify.state().current.includes('Рутина'));
   Notify.clear();
   ok('тихо: важното пак излиза', UI.toast('🎯 Цел изпълнена: тест') === 'shown');
   Notify.clear();
-  ok('опашката е малка (MAXQ=3)', Notify.MAXQ === 3);
+  ok('опашката е малка (MAXQ=2)', Notify.MAXQ === 2);
 
   section('v5.4 магазин за оръжия и ловен курс');
   Save.applyRaw(JSON.stringify(Save.defaults()));
@@ -659,7 +660,7 @@
   old54.v54.weapons = { air_sparrow: true }; old54.v54.catch = [{ sp: 'fox', kg: 6, price: 22, value: 132, day: 3 }];
   old54.v52.tut = { step: 31, done: true, started: true, later: false, rewarded: {} };
   Save.applyRaw(JSON.stringify(old54));
-  ok('миграция v5.5→v5.6: пари/оръжие/улов запазени, версия 5.6', Save.data.money === 4321 && Save.data.version === 5.6 &&
+  ok('миграция v5.5→v5.7: пари/оръжие/улов запазени, версия 5.7', Save.data.money === 4321 && Save.data.version === 5.7 &&
     Save.data.v54.weapons.air_sparrow && Save.data.v54.catch.length === 1 && Save.data.owned.car === true);
   ok('миграция v5.5: резервоарите започват пълни', Fuel.level('car') === 40 && Fuel.level('van') === 55 && Fuel.level('scooter') === 6 && Fuel.level('motor') === 12);
   ok('миграция v5.5: обучението продължава с гориво/риболов', Save.data.v52.tut.step === 31 && Save.data.v52.tut.done === false && TUT_STEPS.length === 34 && TUT_STAGES.length === 10);
@@ -845,16 +846,17 @@
   // трафик: сепарация в лентата + плавен визуален завой
   Game.player = new Player(20 * TILE, 20 * TILE);
   Game.traffic = [
-    { axis: 'x', lane: 41 * TILE + 10, dir: 1, type: 'car', color: '#888', x: 1062, y: 41 * TILE + 10, speed: 100, cruise: 100, honkT: 99, brake: false, blink: 0, turnPlan: 0, turnCd: 9, wheel: 0, weave: 0, ox: 0, oy: 0, vdir: 0 },
-    { axis: 'x', lane: 41 * TILE + 10, dir: 1, type: 'car', color: '#999', x: 1030, y: 41 * TILE + 10, speed: 100, cruise: 100, honkT: 99, brake: false, blink: 0, turnPlan: 0, turnCd: 9, wheel: 0, weave: 0, ox: 0, oy: 0, vdir: 0 },
+    { axis: 'x', lane: 43 * TILE, dir: 1, type: 'car', color: '#888', x: 1062, y: 43 * TILE, speed: 100, cruise: 100, honkT: 99, brake: false, blink: 0, turnPlan: 0, turnCd: 9, wheel: 0, weave: 0, ox: 0, oy: 0, vdir: 0 },
+    { axis: 'x', lane: 43 * TILE, dir: 1, type: 'car', color: '#999', x: 1030, y: 43 * TILE, speed: 100, cruise: 100, honkT: 99, brake: false, blink: 0, turnPlan: 0, turnCd: 9, wheel: 0, weave: 0, ox: 0, oy: 0, vdir: 0 },
   ];
   Traffic.update(0.016);
-  ok('трафик: колите в една лента не се застъпват (дистанция ≥62)', Game.traffic[0].x - Game.traffic[1].x >= 61.9, Game.traffic[0].x - Game.traffic[1].x);
-  Game.traffic = [{ axis: 'y', lane: 59 * TILE + 10, dir: 1, type: 'car', color: '#888', x: 59 * TILE + 10, y: 500, speed: 80, cruise: 80, honkT: 99, brake: false, blink: 0, turnPlan: 0, turnCd: 9, wheel: 0, weave: 0, ox: 30, oy: -20, vdir: 0 }];
+  ok('трафик: колите в едно платно не се застъпват (дистанция ≥66)', Game.traffic[0].x - Game.traffic[1].x >= 65.9, Game.traffic[0].x - Game.traffic[1].x);
+  Game.traffic = [{ axis: 'y', lane: 59 * TILE, dir: 1, type: 'car', color: '#888', x: 59 * TILE + 24, y: 500, speed: 80, cruise: 80, honkT: 99, brake: false, blink: 0, turnPlan: 0, turnCd: 9, wheel: 0, ox: 30, oy: -20, vdir: 0, turn: null }];
   Traffic.update(0.05);
-  ok('трафик: завоят е визуално плавен (offset затихва, посоката се върти)',
-    Math.abs(Game.traffic[0].ox) < 30 && Game.traffic[0].vdir > 0 && Game.traffic[0].vdir < Math.PI / 2,
-    Game.traffic[0].ox + '/' + Game.traffic[0].vdir);
+  ok('трафик v5.7: колата е фиксирана точно на платното си, без визуален offset',
+    Game.traffic[0].x === 59 * TILE && Game.traffic[0].ox === 0 && Game.traffic[0].oy === 0 &&
+    Math.abs(Game.traffic[0].vdir - Math.PI / 2) < 0.001,
+    Game.traffic[0].x + '/' + Game.traffic[0].ox + '/' + Game.traffic[0].vdir);
   // играч в твърда плочка се изважда на свободно място
   Game.player = new Player(75 * TILE + 16, 30 * TILE + 16);
   Game.enterMap('town', 75 * TILE + 16, 30 * TILE + 16);
@@ -886,8 +888,153 @@
   const save55 = JSON.parse(JSON.stringify(Save.defaults()));
   save55.version = 5.5; save55.money = 999; save55.v55.fuel.car = 13.5;
   Save.applyRaw(JSON.stringify(save55));
-  ok('миграция v5.5→v5.6: пари и гориво запазени, версия 5.6',
-    Save.data.version === 5.6 && Save.data.money === 999 && Save.data.v55.fuel.car === 13.5);
+  ok('миграция v5.5→v5.7: пари и гориво запазени, версия 5.7',
+    Save.data.version === 5.7 && Save.data.money === 999 && Save.data.v55.fuel.car === 13.5);
+  Notify.clear();
+
+
+  section('v5.7 фиксирани текстове, NPC веднъж, трафик по платна');
+  // --- един фиксиран прозорец за всички текстове ---
+  ok('текстове: един фиксиран прозорец горе в средата, 440x84',
+    Notify.WINDOW.anchor === 'top-center' && Notify.WINDOW.width === 'min(92vw,440px)' && Notify.WINDOW.height === 84);
+  Save.data.settings.notify = 'less';
+  Notify.clear();
+  ok('известия „по-малко“: обикновен текст (приоритет 1) не излиза',
+    Notify.push('Обикновен текст за тест', 2000, { priority: 1 }) === 'dropped' && !Notify.current);
+  ok('известия „по-малко“: рутина (купено/поръчка) не излиза',
+    Notify.push('Купено: мече', 2000, {}) === 'dropped' && Notify.push('Нова поръчка от сайта', 2000, {}) === 'dropped' && !Notify.current);
+  ok('известия „по-малко“: важното (приоритет 2) излиза в прозореца',
+    Notify.push('🎯 Цел изпълнена: тест', 2000, { priority: 2 }) === 'shown' && !!Notify.current);
+  const toastBox57 = document.getElementById('toasts');
+  ok('текстове: в прозореца има точно едно съобщение',
+    toastBox57.children.length === 1 && toastBox57.children[0].className.includes('toast solo'));
+  ok('текстове: същият текст не се показва втори път',
+    Notify.push('🎯 Цел изпълнена: тест', 2000, { priority: 2 }) === 'merged' && Notify.queue.length === 0);
+  Notify.push('🏆 Постижение: тест 1', 2000, { priority: 2 });
+  Notify.push('🏆 Постижение: тест 2', 2000, { priority: 2 });
+  Notify.push('🏆 Постижение: тест 3', 2000, { priority: 2 });
+  ok('известия: опашката е най-много 2 (без наводняване)', Notify.queue.length <= 2, Notify.queue.length);
+  Notify.clear();
+
+  // --- човек на пътя казва нещо само веднъж на ден ---
+  Game.map = MAPS.town; Game.mapId = 'town'; Game.day = 5;
+  Game.player = new Player(70 * TILE, 39 * TILE);
+  const walker57 = new NPC('walker', 70 * TILE + 20, 39 * TILE, 'Тест Човек', null, [66, 38.5, 80, 38.5]);
+  walker57.line = 'Само веднъж го казвам!';
+  doInteract({ type: 'npc', npc: walker57 });
+  ok('NPC на пътя: първият разговор показва репликата',
+    !!Notify.current && Notify.state().current.includes('Само веднъж го казвам'));
+  Notify.dismiss();
+  doInteract({ type: 'npc', npc: walker57 });
+  doInteract({ type: 'npc', npc: walker57 });
+  ok('NPC на пътя: повторно натискане същия ден НЕ показва текст отново',
+    !Notify.current && Notify.queue.length === 0);
+  Game.day = 6;
+  doInteract({ type: 'npc', npc: walker57 });
+  ok('NPC на пътя: на следващия ден може да каже отново', !!Notify.current);
+  Notify.clear();
+
+  // --- платна: дясно движение, точни центрове ---
+  ok('платна град: изток по южната, запад по северната (дясно движение)',
+    Traffic.laneFor('town', 'x', 1) === 43 * TILE && Traffic.laneFor('town', 'x', -1) === 41 * TILE &&
+    Traffic.laneFor('town', 'x', 1) > Traffic.laneFor('town', 'x', -1));
+  ok('платна град: юг по западната, север по източната (дясно движение)',
+    Traffic.laneFor('town', 'y', 1) === 59 * TILE && Traffic.laneFor('town', 'y', -1) === 61 * TILE &&
+    Traffic.laneFor('town', 'y', 1) < Traffic.laneFor('town', 'y', -1));
+  ok('платна друг град: изток по южната, запад по северната',
+    Traffic.laneFor('othertown', 'x', 1) === 18 * TILE && Traffic.laneFor('othertown', 'x', -1) === 16 * TILE);
+  // геометрия на дъговите завои
+  const turnR57 = Traffic.makeTurn({ axis: 'x', dir: 1 }, 1);   // изток -> надясно -> юг
+  const turnL57 = Traffic.makeTurn({ axis: 'x', dir: 1 }, -1);  // изток -> наляво -> север
+  const turnS57 = Traffic.makeTurn({ axis: 'y', dir: 1 }, 1);   // юг -> надясно -> запад
+  const turnSL57 = Traffic.makeTurn({ axis: 'y', dir: 1 }, -1); // юг -> наляво -> изток
+  ok('завой надясно (изток→юг): малка дъга, изход точно на южното платно',
+    turnR57.r === TILE && turnR57.outAxis === 'y' && turnR57.outDir === 1 &&
+    turnR57.exitX === 59 * TILE && turnR57.exitY > 42 * TILE && turnR57.entryY === 43 * TILE);
+  ok('завой наляво (изток→север): голяма дъга, изход точно на северното платно',
+    turnL57.r === 3 * TILE && turnL57.outAxis === 'y' && turnL57.outDir === -1 &&
+    turnL57.exitX === 61 * TILE && turnL57.exitY < 42 * TILE && turnL57.entryY === 43 * TILE);
+  ok('завои от юг: надясно→запад и наляво→изток, изходи на правилните платна',
+    turnS57.outAxis === 'x' && turnS57.outDir === -1 && turnS57.exitY === 41 * TILE &&
+    turnSL57.outAxis === 'x' && turnSL57.outDir === 1 && turnSL57.exitY === 43 * TILE);
+
+  // --- симулация: 90 сек трафик в града ---
+  Save.data.rain = false; Save.data.settings.quality = 'auto';
+  Game.player = new Player(20 * TILE, 20 * TILE); Game.driving = null;
+  Game.enterMap('town', 20 * TILE, 20 * TILE);
+  ok('трафик град: 19 коли, всички точно на платната си при старт',
+    Game.traffic.length === 19 && Game.traffic.every(c => Traffic.laneDeviation(c, 'town') === 0),
+    Game.traffic.length);
+  let maxDev57 = 0, offRoad57 = 0, minDist57 = 1e9, maxAccel57 = 0, moved57 = 0, turned57 = new Set();
+  const prev57 = new Map(Game.traffic.map(c => [c, { x: c.x, y: c.y }]));
+  for (let step = 0; step < 2700; step++) {
+    Game.time += 1 / 30;
+    Traffic.update(1 / 30);
+    for (const c of Game.traffic) {
+      maxDev57 = Math.max(maxDev57, Traffic.laneDeviation(c, 'town'));
+      if (!Traffic.onRoad(c, MAPS.town)) offRoad57++;
+      maxAccel57 = Math.max(maxAccel57, Math.abs(c.accel || 0));
+      if (c.turn) turned57.add(c);
+      const pv = prev57.get(c); const stepDist57 = Math.hypot(c.x - pv.x, c.y - pv.y); if (stepDist57 < 50) moved57 += stepDist57; pv.x = c.x; pv.y = c.y; // без wrap скоковете през картата
+      if (!isFinite(c.x) || !isFinite(c.y) || c.speed < 0) offRoad57 += 1000;
+    }
+    for (let i = 0; i < Game.traffic.length; i++) for (let j = i + 1; j < Game.traffic.length; j++) {
+      const a = Game.traffic[i], b = Game.traffic[j];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < minDist57) minDist57 = d;
+    }
+  }
+  ok('симулация 90 сек: всяка кола остава точно на платното/дъгата си (отклонение ≤1px)',
+    maxDev57 <= 1, maxDev57);
+  ok('симулация 90 сек: нито една кола извън пътя (тротоар/трева/срещу движението)',
+    offRoad57 === 0, offRoad57);
+  ok('симулация 90 сек: колите не се застъпват (мин. дистанция ≥36px)',
+    minDist57 >= 36, Math.round(minDist57));
+  ok('симулация 90 сек: плавно ускорение/спиране (без внезапни скокове)',
+    maxAccel57 <= 151, Math.round(maxAccel57));
+  ok('симулация 90 сек: трафикът тече (не е заклещен) и има завои по дъга',
+    moved57 / Game.traffic.length / 90 > 35 && turned57.size >= 3,
+    Math.round(moved57 / Game.traffic.length / 90) + ' px/s, завои: ' + turned57.size);
+
+  // --- стоп-линия и тръгване на зелено ---
+  Game.map = MAPS.town; Game.mapId = 'town';
+  Game.player = new Player(20 * TILE, 20 * TILE);
+  const car57 = { axis: 'x', lane: 43 * TILE, dir: 1, type: 'car', color: '#888', x: 1500, y: 43 * TILE,
+    speed: 150, cruise: 170, honkT: 999, brake: false, blink: 0, turnPlan: 0, turnCd: 999, wheel: 0, ox: 0, oy: 0, vdir: 0, turn: null };
+  Game.traffic = [car57];
+  Game.time = 20; // светофарът за хоризонталната посока е червен
+  for (let step = 0; step < 180; step++) { Game.time += 1 / 30; Traffic.update(1 / 30); }
+  ok('светофар: колата спира на стоп-линията преди пешеходната пътека',
+    car57.speed < 5 && car57.x <= 60 * TILE - 4.9 * TILE + 2 && car57.x > 1650,
+    Math.round(car57.x) + ' / ' + Math.round(car57.speed));
+  Game.time = 33; // зелено за хоризонталната посока
+  for (let step = 0; step < 150; step++) { Game.time += 1 / 30; Traffic.update(1 / 30); }
+  ok('светофар: на зелено тръгва плавно и минава кръстовището по платното си',
+    car57.x > 62 * TILE && car57.y === 43 * TILE && car57.speed > 60,
+    Math.round(car57.x) + ' / ' + Math.round(car57.speed));
+
+  // --- симулация: друг град (само хоризонтален път) ---
+  Game.player = new Player(28 * TILE, 8 * TILE);
+  Game.enterMap('othertown', 28 * TILE, 8 * TILE);
+  let maxDevOther57 = 0, offRoadOther57 = 0;
+  for (let step = 0; step < 900; step++) {
+    Game.time += 1 / 30;
+    Traffic.update(1 / 30);
+    for (const c of Game.traffic) {
+      maxDevOther57 = Math.max(maxDevOther57, Traffic.laneDeviation(c, 'othertown'));
+      if (!Traffic.onRoad(c, MAPS.othertown)) offRoadOther57++;
+    }
+  }
+  ok('симулация друг град 30 сек: колите са точно по платната и върху пътя',
+    Game.traffic.length === 8 && maxDevOther57 <= 1 && offRoadOther57 === 0,
+    Game.traffic.length + '/' + maxDevOther57 + '/' + offRoadOther57);
+
+  // --- миграция v5.6 -> v5.7 ---
+  const save56 = JSON.parse(JSON.stringify(Save.defaults()));
+  save56.version = 5.6; save56.money = 1234; save56.v55.fuel.car = 21.5;
+  Save.applyRaw(JSON.stringify(save56));
+  ok('миграция v5.6→v5.7: пари и гориво запазени, версия 5.7',
+    Save.data.version === 5.7 && Save.data.money === 1234 && Save.data.v55.fuel.car === 21.5);
   Notify.clear();
 
   globalThis.__RESULT = { pass, fail, lines };

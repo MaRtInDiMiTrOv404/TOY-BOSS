@@ -336,10 +336,13 @@ const Render = {
         if (nb(0, 1) !== 'R') ctx.fillRect(x, y + TILE - 3, TILE, 2);
         if (nb(-1, 0) !== 'R') ctx.fillRect(x + 1, y, 2, TILE);
         if (nb(1, 0) !== 'R') ctx.fillRect(x + TILE - 3, y, 2, TILE);
-        // пунктирана средна линия
+        // v5.7: пунктирана средна линия ТОЧНО между двете платна
+        // (пътят е 4 плочки: линията е на границата между 2-рата и 3-тата).
+        // Преди беше на границата между 1-вата и 2-рата плочка и колите
+        // изглеждаха извън платната си.
         ctx.fillStyle = 'rgba(216,194,106,0.85)';
-        if (nb(0, 1) === 'R' && nb(0, -1) !== 'R' && tx % 2 === 0) ctx.fillRect(x + 6, y + TILE - 2, 14, 3);
-        if (nb(1, 0) === 'R' && nb(-1, 0) !== 'R' && nb(0, -1) !== 'R' && ty % 2 === 0) ctx.fillRect(x + TILE - 2, y + 6, 3, 14);
+        if (nb(0, -1) === 'R' && nb(0, -2) !== 'R' && nb(0, 1) === 'R' && tx % 2 === 0) ctx.fillRect(x + 6, y + TILE - 2, 14, 3);
+        if (nb(-1, 0) === 'R' && nb(-2, 0) !== 'R' && nb(1, 0) === 'R' && ty % 2 === 0) ctx.fillRect(x + TILE - 2, y + 6, 3, 14);
         if (h > 0.965) { ctx.fillStyle = '#33363d'; ctx.beginPath(); ctx.arc(x + 16, y + 16, 7, 0, 6.28); ctx.fill(); ctx.strokeStyle = '#4c5058'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x + 16, y + 16, 4.5, 0, 6.28); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 10, y + 16); ctx.lineTo(x + 22, y + 16); ctx.stroke(); } // шахта
         if (m.id === 'town' && (tx === 54 || tx === 55 || tx === 64 || tx === 65) && ty >= 40 && ty <= 43) { ctx.fillStyle = 'rgba(238,238,232,0.55)'; ctx.fillRect(x + 3, y + 4, 5, 24); ctx.fillRect(x + 13, y + 4, 5, 24); ctx.fillRect(x + 23, y + 4, 5, 24); }
         if (m.id === 'town' && (ty === 36 || ty === 37 || ty === 46 || ty === 47) && tx >= 58 && tx <= 61) { ctx.fillStyle = 'rgba(238,238,232,0.55)'; ctx.fillRect(x + 4, y + 3, 24, 5); ctx.fillRect(x + 4, y + 13, 24, 5); ctx.fillRect(x + 4, y + 23, 24, 5); }

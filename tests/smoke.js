@@ -1,5 +1,5 @@
 'use strict';
-/* Headless smoke тест за ИГРАЧКОВИЯТ БОС 4 v5.6.
+/* Headless smoke тест за ИГРАЧКОВИЯТ БОС 4 v5.7.
    Пускане: node tests/smoke.js
    Зарежда всички JS файлове в реда от index.html с DOM stub и проверява
    новите системи (академия, цех, храна, Telegram клиенти, бизнес, трафик,

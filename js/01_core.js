@@ -166,7 +166,7 @@ const Save = {
       loan: { amount: 0, takenDay: 0, repaid: 0 },
       petsDay: 0, rain: false, music: true, sfx: true,
       // ---- v5.0: академия, цех, храна, бизнес, tutorial (мигрират се за стари сейфове) ----
-      version: 5.6,
+      version: 5.7,
       settings: { quality: 'auto', mentor: true, bigText: false, showFps: false, reduceMotion: false, notify: 'less' },
       needs: { hunger: 100, energy: 100, meals: 0, warned30: false, warned15: false },
       academy: { tracks: { marketing: { level: 0, lessons: {}, best: {} }, shop: { level: 0, lessons: {}, best: {} }, production: { level: 0, lessons: {}, best: {} }, finance: { level: 0, lessons: {}, best: {} } }, certs: [] },
@@ -411,7 +411,7 @@ const Save = {
       if (!hadV55 && this.data.v52.tut.done && this.data.v52.tut.step >= 31) {
         this.data.v52.tut.step = 31; this.data.v52.tut.done = false; this.data.v52.tut.started = true; this.data.v52.tut.later = false;
       }
-      this.data.version = 5.6; // v5.6: само визия/бъгове — сейфът се пази изцяло
+      this.data.version = 5.7; // v5.7: текстове/известия/трафик — сейфът се пази изцяло
       if (!this.data.site.ivan || typeof this.data.site.ivan !== 'object') this.data.site.ivan = { n: 0, sum: 0 };
       if (!this.data.inv || typeof this.data.inv !== 'object') this.data.inv = {};
       if (!this.data.wh || typeof this.data.wh !== 'object') this.data.wh = {};

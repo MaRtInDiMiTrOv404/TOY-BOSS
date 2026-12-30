@@ -16,8 +16,11 @@
 // 1) СОЛО ИЗВЕСТИЯ — опашка с приоритет и обединяване
 // ---------------------------------------------------------------------
 const Notify = {
+  // v5.7: ЕДИН фиксиран прозорец за всички текстове — горе в средата,
+  // ширина min(92vw,440px), височина 84px (виж css/style.css, секция v5.7).
+  WINDOW: { anchor: 'top-center', width: 'min(92vw,440px)', height: 84 },
   queue: [], current: null, timer: null, seq: 0, suppressed: 0, hold: false, minor: 0, lastSummary: Date.now(),
-  MAXQ: 3, // v5.4: малка опашка — известията не трябва да са втора работа
+  MAXQ: 2, // v5.7: още по-малка опашка — известията не трябва да са втора работа
   mode() {
     const s = (typeof Save !== 'undefined' && Save.data && Save.data.settings) || {};
     return ['all', 'less', 'off'].includes(s.notify) ? s.notify : 'less';
@@ -27,10 +30,10 @@ const Notify = {
   // остава в Telegram историята / панела, откъдето е дошъл
   shorten(msg) {
     const text = this.plain(msg).trim();
-    if (text.length <= 105) return msg;
-    const cut = text.slice(0, 105);
+    if (text.length <= 132) return msg;
+    const cut = text.slice(0, 132);
     const dot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
-    return esc((dot > 45 ? cut.slice(0, dot + 1) : cut.slice(0, 102).trim()) + ' …');
+    return esc((dot > 45 ? cut.slice(0, dot + 1) : cut.slice(0, 129).trim()) + ' …');
   },
   classify(msg, opts) {
     const t = this.plain(msg);
@@ -40,7 +43,7 @@ const Notify = {
       // режим (подразбиращ се) не излиза изобщо — брои се за рядко обобщение
       if (/🚨|⚠|Нямаш|грешк|изтече|гладен|нисък баланс|СВИДЕТЕЛ|затвор|пропадна|ЛИХВАР|недостиг|пълна кошара/i.test(t)) p = 3;
       else if (/постижени|цел изпълнена|сертификат|ловен курс|предизвикателство изпълнено|мисия изпълнена|клиент по Telegram|нова титла|ниво нагоре/i.test(t)) p = 2;
-      else if (/^купено|^изработено|^продадено|музиката е|би{2,}п|^намери:|^\+1 сено|изяде|яде |погали|полива|засади|събра|нахрани|почисти|боядиса|паркира|качи се|слезе от|произведе|трупи|яйц|мляко|вълна|обработ|достав|кампания|реклама|продажба|\+\d+ лв|поръчк|митниц|събитие|новини|времето|дъжд|слънчево|💬/i.test(t)) p = 0;
+      else if (/^купено|^изработено|^продадено|^отнето|^намери|^\+1 |музиката е|би{2,}п|внимание на пътя|шофьорът|изяде|яде |погали|полива|засади|събра|нахрани|почисти|боядиса|паркира|качи се|слезе от|произведе|трупи|яйц|мляко|вълна|обработ|достав|кампания|реклама|продажба|\+\d+ лв|поръчк|митниц|събитие|новини|времето|дъжд|слънчево|💬|рутина:/i.test(t)) p = 0;
       else p = 1;
     }
     let group = opts.group;
@@ -70,10 +73,19 @@ const Notify = {
     opts = opts || {};
     const c = this.classify(msg, opts);
     const mode = this.mode();
-    if ((mode === 'off' && c.priority < 3) || (mode === 'less' && c.priority < 1)) {
+    // v5.7: „по-малко“ = само важните (приоритет 2+). Рутината и обикновените
+    // текстове (0–1) не излизат на екрана — броят се в баджа, детайлите са
+    // в панелите/Telegram историята. „Включени“ показва всичко, едно по едно.
+    if ((mode === 'off' && c.priority < 3) || (mode === 'less' && c.priority < 2)) {
       this.suppressed++; this.minor++;
       this.maybeSummary(mode);
       this.paintBadge(); return 'dropped';
+    }
+    // v5.7: същият текст, докато още се вижда, не се показва втори път
+    if (this.current && this.plain(this.current.msg) === this.plain(msg)) {
+      if (c.group && this.current.group === c.group) { this.current.count++; this.render(); }
+      this.arm(Math.max(this.current.ms, 1800));
+      return 'merged';
     }
     // обединяване със същото видимо/чакащо съобщение от същата група
     if (c.group) {
@@ -89,11 +101,11 @@ const Notify = {
       }
     }
     const item = {
-      msg: this.shorten(msg), ms: clamp(Math.round(ms || 2200), 1300, 3200),
+      msg: this.shorten(msg), ms: clamp(Math.round(ms || 2200), 1600, 3000),
       priority: c.priority, group: c.group, kind: c.kind, count: 1,
       countLabel: opts.countLabel || null, seq: ++this.seq,
     };
-    if (mode === 'less') item.ms = Math.round(item.ms * 0.8);
+    if (mode === 'less') item.ms = Math.round(item.ms * 0.85);
     // спешно съобщение измества дребно видимо (дребното не се губи —
     // брои се в баджа и подробното е в Telegram/панелите)
     if (!this.hold && this.current && item.priority >= 3 && this.current.priority < 2) {
@@ -115,13 +127,14 @@ const Notify = {
     this.paintBadge();
     return 'queued';
   },
-  // дребните събития се събират в ЕДНО кратко обобщение, най-много веднъж на 3 мин
+  // v5.7: дребните събития се събират в ЕДНО кратко обобщение,
+  // най-много веднъж на 5 мин и само след поне 12 дребни събития
   maybeSummary(mode, force) {
     const now = Date.now();
-    if (this.minor < 6) return false;
-    if (!force && now - this.lastSummary < 180000) return false;
+    if (this.minor < 12) return false;
+    if (!force && now - this.lastSummary < 300000) return false;
     const n = this.minor; this.minor = 0; this.lastSummary = now;
-    this.push('📦 Рутина: ' + n + ' дребни събития (детайли в панелите/Telegram).', 2400, { priority: 1, group: 'routine' });
+    this.push('📦 Рутина: ' + n + ' дребни събития (детайли в панелите/Telegram).', 2400, { priority: 2, group: 'routine' });
     return true;
   },
   arm(ms) {

@@ -1055,3 +1055,53 @@ button:focus-visible{outline:2px solid rgba(217,185,106,.85);outline-offset:2px}
   .menu-inner{padding:18px 16px;border-radius:22px;width:min(94vw,560px)}
   .hud-left{max-width:56vw}
 }
+
+/* =====================================================================
+   v5.7 „Фиксирани текстове и трафик по платна“
+   Всички изскачащи текстове (известия, NPC реплики, ментор/Telegram,
+   цели, постижения, предупреждения) минават през ЕДИН прозорец:
+   горе в средата, винаги един и същ размер — ширина min(92vw, 440px),
+   височина 84px — независимо от дължината на текста. Текстът се
+   пренася вътре и при нужда се скролира, прозорецът не скача и не
+   мени размера си. Не блокира докосвания извън себе си
+   (pointer-events:none; кликаеми са само ✕ и скролът на текста),
+   не закрива джойстика, педалите и бутоните (те са долу).
+   Баджът 🔔 също е на фиксирано място — точно под прозореца.
+   ===================================================================== */
+#toasts,#toasts.over{
+  left:50%;right:auto;transform:translateX(-50%);
+  top:calc(122px + env(safe-area-inset-top));bottom:auto;
+  width:min(92vw,440px);height:84px;
+  display:flex;align-items:stretch;justify-content:center;
+  pointer-events:none;z-index:65}
+.toast.solo{
+  width:100%;height:84px;box-sizing:border-box;flex:none;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px 10px 16px;border-radius:18px;
+  font-size:14px;line-height:1.35;text-align:left;pointer-events:none}
+.toast-text{
+  flex:1;min-width:0;max-height:64px;overflow-y:auto;overflow-x:hidden;
+  overflow-wrap:anywhere;pointer-events:auto;scrollbar-width:none}
+.toast-text::-webkit-scrollbar{display:none}
+.toast-x{flex:none;pointer-events:auto}
+#notifyBadge{
+  left:50%;right:auto;transform:translateX(-50%);
+  top:calc(214px + env(safe-area-inset-top));bottom:auto;z-index:64}
+/* prompt-ът за действие също е с фиксирана ширина и място */
+#prompt{width:min(92vw,520px);max-width:min(92vw,520px);min-height:46px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;pointer-events:none}
+@media(max-width:700px){
+  /* портрет телефон: прозорецът е под HUD-а/миникартата, същият размер */
+  #toasts,#toasts.over{top:calc(158px + env(safe-area-inset-top))}
+  #notifyBadge{top:calc(250px + env(safe-area-inset-top))}
+  #tutCard,#tutChip{top:calc(286px + env(safe-area-inset-top))}
+  .toast.solo{font-size:13.5px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  /* пейзаж телефон: същият прозорец, по-нагоре заради ниския екран;
+     tutorial картата (top:164px вдясно) остава под него без застъпване */
+  #toasts,#toasts.over{top:calc(70px + env(safe-area-inset-top))}
+  #notifyBadge{top:calc(162px + env(safe-area-inset-top))}
+  #prompt{width:min(46vw,520px);max-width:min(46vw,520px)}
+  body.touch.driving #prompt{top:auto;bottom:calc(104px + env(safe-area-inset-bottom))}
+}

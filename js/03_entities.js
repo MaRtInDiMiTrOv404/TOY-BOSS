@@ -295,7 +295,7 @@ class NPC {
   constructor(kind, x, y, name, wp, area) {
     this.kind = kind; this.x = x; this.y = y; this.name = name; this.wp = wp; this.wpIndex = 0; this.area = area;
     this.dir = rand(Math.PI * 2); this.detection = 0; this.state = 'idle'; this.chaseTimer = 0; this.idle = rand(1, 4);
-    this.color = choice(SHIRTS); this.hair = choice(['#3b2a14', '#8b5a2b', '#1f1a14', '#d9a066', '#6b7280', '#111827']); this.skin = choice(['#ffd9b3', '#f1c9a5', '#e8b98a', '#c98d5a']); this.hat = Math.random() < 0.35 ? choice(['#dc2626', '#2563eb', '#f59e0b', '#0f766e', '#7c3aed']) : null; this.bag = Math.random() < 0.45; this.line = choice(WALKER_LINES); this.talkCd = 0; this.bob = rand(6); this.want = null; this.mult = rand(0.8, 1.45); this.target = null; this.tier = randi(0, 2);
+    this.color = choice(SHIRTS); this.hair = choice(['#3b2a14', '#8b5a2b', '#1f1a14', '#d9a066', '#6b7280', '#111827']); this.skin = choice(['#ffd9b3', '#f1c9a5', '#e8b98a', '#c98d5a']); this.hat = Math.random() < 0.35 ? choice(['#dc2626', '#2563eb', '#f59e0b', '#0f766e', '#7c3aed']) : null; this.bag = Math.random() < 0.45; this.line = choice(WALKER_LINES); this.talkCd = 0; this.talkedDay = 0; // v5.7: казва нещо само веднъж на ден this.bob = rand(6); this.want = null; this.mult = rand(0.8, 1.45); this.target = null; this.tier = randi(0, 2);
     this.sirenT = 0; this.stopT = 0;
     if (kind === 'kid') this.want = Economy.newWant();
     if (kind === 'walker') { this.state = 'walk'; this.target = { x: area[2] * TILE, y: area[3] * TILE }; this.speedWalk = rand(34, 58); }
@@ -342,7 +342,7 @@ class NPC {
           this.dir = Math.atan2(dy, dx);
           let vx = dx / d * this.speedWalk, vy = dy / d * this.speedWalk;
           // отстъпва, ако играчът (особено с кола) е наблизо
-          if (p && dist(p.x, p.y, this.x, this.y) < 1.6 * TILE) { const away = Math.atan2(this.y - p.y, this.x - p.x); vx += Math.cos(away) * 46; vy += Math.sin(away) * 46; if (Game.driving && Math.abs(p.speed || 0) > 120 && this.talkCd <= 0) { this.talkCd = 9; UI.toast('🚶 ' + this.name + ': „Ей, внимавай с тая кола!“', 2000); } }
+          if (p && dist(p.x, p.y, this.x, this.y) < 1.6 * TILE) { const away = Math.atan2(this.y - p.y, this.x - p.x); vx += Math.cos(away) * 46; vy += Math.sin(away) * 46; if (Game.driving && Math.abs(p.speed || 0) > 120 && this.talkCd <= 0) { this.talkCd = 9; SFX.play('pop'); } } // v5.7: отстъпва мълчаливо, без текст
           moveWithCollision(this, vx * dt, vy * dt, 10);
           if (stuckCheck(this, dt, this.speedWalk)) { this.state = 'idle'; this.idle = rand(0.5, 2); }
         }
@@ -409,133 +409,327 @@ class Animal {
   }
 }
 
-// ---------- трафик по пътищата (хоризонтални + вертикални ленти, светофар, завои) ----------
+// ---------- трафик по пътищата (v5.7: фиксиран по платна, дясно движение) ----------
+// Пътят е 4 плочки широк (128 px) = 2 платна по 64 px. Центровете на платната
+// са на 1/4 и 3/4 от ширината, а движението е ДЯСНО (като в България):
+//   изток (→)  по южната лента,  запад (←) по северната,
+//   юг   (↓)  по западната лента, север (↑) по източната.
+// Колата НИКОГА не напуска центъра на своето платно: на права линия
+// напречната координата е точно lane, а завоят в кръстовището е дъга
+// (четвърт окръжност) от входящото към изходящото платно — без телепорт,
+// без криволичене (моторите вече не лавират), без каране по тротоар/трева.
+const TRAFFIC_LANES = {
+  // град: хоризонтален път редове 40–43, вертикален булевард колони 58–61
+  town: {
+    x: { '1': 43 * TILE, '-1': 41 * TILE },   // → южна лента y=1376, ← северна y=1312
+    y: { '1': 59 * TILE, '-1': 61 * TILE },   // ↓ западна лента x=1888, ↑ източна x=1952
+    ix: 60 * TILE, iy: 42 * TILE,            // център на кръстовището (1920, 1344)
+  },
+  // друг град: хоризонтален път редове 15–18, без кръстовище
+  othertown: {
+    x: { '1': 18 * TILE, '-1': 16 * TILE },   // → y=576, ← y=512
+    y: null, ix: null, iy: null,
+  },
+};
 const Traffic = {
-  // светофар на кръстовището в града: 14 сек зелено + 2 сек жълто за всяка посока
-  // v5.6: цикъл с „всички червени“ паузи (14–16 и 30–32) — кръстовището се
-  // изпразва, преди другата посока да тръгне (преди коли се застъпваха в средата).
+  // светофар на кръстовището в града: зелено + жълто за всяка посока,
+  // с „всички червени“ паузи (14–16 и 30–32), за да се изпразни кръстовището.
   lightFor(axis, t) {
     const ph = (t === undefined ? Game.time : t) % 32;
     if (axis === 'x') return ph < 12 ? 'green' : ph < 14 ? 'yellow' : 'red';
     return ph >= 16 && ph < 28 ? 'green' : ph >= 28 && ph < 30 ? 'yellow' : 'red';
   },
+  lanes(mapId) { return TRAFFIC_LANES[mapId] || TRAFFIC_LANES.town; },
+  laneFor(mapId, axis, dir) { const L = this.lanes(mapId); return L[axis] ? L[axis][String(dir)] : null; },
+  heading(axis, dir) { return axis === 'x' ? (dir > 0 ? 0 : Math.PI) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2); },
   build(G) {
     const m = G.map; if (!m || !m.outdoor || m.id === 'forest') return;
     const lowQ = Save.data.settings && Save.data.settings.quality === 'low';
-    const add = (axis, lane, dir, pos) => {
+    const add = (axis, dir, pos) => {
       const type = choice(TRAFFIC_TYPES);
       const fast = type === 'sport' || type === 'ambulance' || type === 'firetruck' || type === 'motorcycle';
       const slow = type === 'truck' || type === 'bus' || type === 'minibus' || type === 'scooter' || type === 'moped';
+      const lane = this.laneFor(m.id, axis, dir);
       G.traffic.push({
         axis, lane, dir, type,
         color: type === 'ambulance' ? '#f8fafc' : type === 'firetruck' ? '#dc2626' : type === 'policecar' ? '#f8fafc' : type === 'taxi' ? '#facc15' : choice(TRAFFIC_COLORS),
         x: axis === 'x' ? pos : lane, y: axis === 'x' ? lane : pos,
-        speed: rand(95, 175), cruise: type === 'motorcycle' ? rand(195, 250) : fast ? rand(185, 235) : slow ? rand(95, 145) : rand(125, 205),
-        honkT: rand(4, 20), brake: false, blink: 0, turnPlan: 0, turnCd: rand(2, 8), wheel: rand(6), weave: rand(6.28),
-        ox: 0, oy: 0, vdir: axis === 'x' ? (dir > 0 ? 0 : Math.PI) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2), // v5.6: плавен визуален завой без телепорт
+        speed: rand(80, 140), cruise: type === 'motorcycle' ? rand(170, 215) : fast ? rand(165, 205) : slow ? rand(85, 125) : rand(115, 175),
+        honkT: rand(4, 20), brake: false, blink: 0, turnPlan: 0, turnCd: rand(2, 8), wheel: rand(6),
+        ox: 0, oy: 0, vdir: this.heading(axis, dir), turn: null, accel: 0,
       });
     };
     if (m.id === 'town') {
-      const nh = lowQ ? 7 : 11, nv = lowQ ? 5 : 8; // v5.1: 19 коли в града (12 при ниско качество)
-      for (let i = 0; i < nh; i++) add('x', (i % 2 ? 42 * TILE + 22 : 41 * TILE + 10), i % 2 ? -1 : 1, (i / nh) * m.w * TILE + rand(-3, 3) * TILE);
-      for (let i = 0; i < nv; i++) add('y', (i % 2 ? 60 * TILE + 22 : 59 * TILE + 10), i % 2 ? -1 : 1, (i / nv) * m.h * TILE + rand(-3, 3) * TILE);
+      const nh = lowQ ? 7 : 11, nv = lowQ ? 5 : 8; // 19 коли в града (12 при ниско качество)
+      // равномерно разпределение по всяко платно, без начални застъпвания
+      for (let i = 0; i < nh; i++) { const dir = i % 2 ? -1 : 1, n = Math.ceil(nh / 2); add('x', dir, (((Math.floor(i / 2) + 0.5) / n + (dir > 0 ? 0.13 : 0.31)) % 1) * m.w * TILE); }
+      for (let i = 0; i < nv; i++) { const dir = i % 2 ? -1 : 1, n = Math.ceil(nv / 2); add('y', dir, (((Math.floor(i / 2) + 0.5) / n + (dir > 0 ? 0.02 : 0.31)) % 1) * m.h * TILE); }
     } else {
       const n = lowQ ? 5 : 8;
-      for (let i = 0; i < n; i++) add('x', (i % 2 ? 17 * TILE + 20 : 16 * TILE + 8), i % 2 ? -1 : 1, (i / n) * m.w * TILE + rand(-3, 3) * TILE);
+      for (let i = 0; i < n; i++) { const dir = i % 2 ? -1 : 1, nn = Math.ceil(n / 2); add('x', dir, (((Math.floor(i / 2) + 0.5) / nn + (dir > 0 ? 0.13 : 0.31)) % 1) * m.w * TILE); }
     }
+  },
+  // Завой по дъга: от входящото платно към изходящото. Връща обект с
+  // център/радиус/ъгли или null, ако такъв завой не съществува.
+  // turnPlan: -1 = наляво, +1 = надясно (спрямо посоката на движение).
+  makeTurn(c, side) {
+    const L = this.lanes(Game.mapId);
+    if (!L.ix) return null;
+    const inAxis = c.axis, inDir = c.dir;
+    const outAxis = inAxis === 'x' ? 'y' : 'x';
+    // надясно (+1): посоката се върти по часовниковата стрелка в екранни
+    // координати (→ става ↓, ↓ става ←); наляво (-1) — обратното.
+    const outDir = inAxis === 'x' ? (side > 0 ? inDir : -inDir) : (side > 0 ? -inDir : inDir);
+    const inLane = this.laneFor(Game.mapId, inAxis, inDir);
+    const outLane = this.laneFor(Game.mapId, outAxis, outDir);
+    // ъгълът, където входящото и изходящото платно се пресичат
+    const corner = inAxis === 'x' ? { x: outLane, y: inLane } : { x: inLane, y: outLane };
+    // десен завой = малка дъга (r=32) в ъгъла; ляв = голяма дъга (r=96)
+    // през центъра на кръстовището, както в реалното движение.
+    const r = side > 0 ? TILE : 3 * TILE;
+    const hIn = this.heading(inAxis, inDir), hOut = this.heading(outAxis, outDir);
+    const entry = { x: corner.x - Math.cos(hIn) * r, y: corner.y - Math.sin(hIn) * r };
+    const exit = { x: corner.x + Math.cos(hOut) * r, y: corner.y + Math.sin(hOut) * r };
+    const nx = Math.cos(hIn + side * Math.PI / 2), ny = Math.sin(hIn + side * Math.PI / 2);
+    const cx = entry.x + nx * r, cy = entry.y + ny * r;
+    const a0 = Math.atan2(entry.y - cy, entry.x - cx);
+    return {
+      cx, cy, r, a0, a1: a0 + side * Math.PI / 2, side,
+      entryX: entry.x, entryY: entry.y, exitX: exit.x, exitY: exit.y,
+      inAxis, inDir, outAxis, outDir, outLane, prog: 0,
+    };
+  },
+  // Две коли са в един поток, ако са на едно платно в една посока, или
+  // предната завива ОТ платното на задната, или задната завива КЪМ
+  // платното на предната. Кръстосващият трафик НЕ е „кола отпред“ —
+  // преди завойна кола спираше заради чакаща на стоп-линията насрещна
+  // и кръстовището блокираше кръгово.
+  sameFlow(c, o) {
+    const ck = c.turn ? [c.turn.outAxis, c.turn.outDir, c.turn.outLane] : [c.axis, c.dir, c.lane];
+    const ok = o.turn ? [o.turn.outAxis, o.turn.outDir, o.turn.outLane] : [o.axis, o.dir, o.lane];
+    if (ck[0] === ok[0] && ck[1] === ok[1] && Math.abs(ck[2] - ok[2]) < 8) return true;
+    if (o.turn && !c.turn && o.turn.inAxis === c.axis && o.turn.inDir === c.dir) return true;
+    return false;
   },
   update(dt) {
     const G = Game, m = G.map; if (!m || !m.outdoor) return;
     const p = G.player;
+    const L = this.lanes(m.id);
     const weatherMult = Save.data.rain ? 0.86 : (typeof V51 !== 'undefined' && V51.weatherKind() === 'cloudy' ? 0.96 : 1);
     const eventMult = (typeof V51 !== 'undefined' && V51.eventId() === 'traffic') ? 0.72 : 1;
-    const ix = 60 * TILE, iy = 42 * TILE; // център на кръстовището в града
+    const GAP = 78;       // желана дистанция до предната кола (център до център)
+    const MIN_GAP = 66;   // твърд минимум — колите никога не се застъпват
     for (const c of G.traffic) {
-      let target = c.cruise * weatherMult * eventMult; c.brake = false; c.blink = 0;
-      c.turnCd = Math.max(0, c.turnCd - dt);
-      // кола отпред в същата лента
+      // стари обекти (тестове/миграция) се нормализират към платното си
+      if (c.lane === undefined || c.lane === null) c.lane = this.laneFor(m.id, c.axis, c.dir);
+      if (!c.turn && c.axis === 'x') c.y = c.lane;
+      if (!c.turn && c.axis === 'y') c.x = c.lane;
+      c.ox = 0; c.oy = 0; // v5.7: няма визуален offset — позицията Е на платното
+      let target = c.cruise * weatherMult * eventMult;
+      c.brake = false; c.blink = 0;
+      c.turnCd = Math.max(0, (c.turnCd || 0) - dt);
+      const heading = c.turn ? c.vdir : this.heading(c.axis, c.dir);
+      const hx = Math.cos(heading), hy = Math.sin(heading);
+
+      // --- кола отпред: същата посока на движение и близка траектория ---
+      // Работи и по време на завой: гледаме проекцията напред по посоката.
       for (const o of G.traffic) {
-        if (o === c || o.axis !== c.axis || o.dir !== c.dir || Math.abs(o.lane - c.lane) > 8) continue;
-        const ahead = c.axis === 'x' ? (o.x - c.x) * c.dir : (o.y - c.y) * c.dir;
-        if (ahead > 0 && ahead < 92) { target = Math.min(target, Math.max(28, o.speed * 0.92)); c.brake = true; }
+        if (o === c || !this.sameFlow(c, o)) continue;
+        const dx = o.x - c.x, dy = o.y - c.y;
+        const ahead = dx * hx + dy * hy;
+        const sideDist = Math.abs(-dx * hy + dy * hx);
+        if (ahead > 0 && ahead < GAP + 70 && sideDist < 30) {
+          // плавно приближаване: колкото по-близо, толкова по-бавно
+          const want = ahead <= MIN_GAP ? 0 : Math.max(0, o.speed * Math.min(1, (ahead - MIN_GAP) / 70));
+          if (want < target) { target = want; c.brake = true; }
+        }
       }
-      // играч отпред — спира и бипи
+      // --- играч отпред по платното — спира плавно и (рядко) бипи ---
       if (p) {
-        const ahead = c.axis === 'x' ? (p.x - c.x) * c.dir : (p.y - c.y) * c.dir;
-        const side = c.axis === 'x' ? Math.abs(p.y - c.y) : Math.abs(p.x - c.x);
-        if (ahead > 0 && ahead < 82 && side < 32) { target = Math.min(target, ahead < 44 ? 0 : 42); c.brake = true; }
+        const dx = p.x - c.x, dy = p.y - c.y;
+        const ahead = dx * hx + dy * hy;
+        const sideDist = Math.abs(-dx * hy + dy * hx);
+        if (ahead > 0 && ahead < 110 && sideDist < 30) {
+          const want = ahead < 52 ? 0 : Math.max(0, (ahead - 52) * 1.1);
+          if (want < target) { target = want; c.brake = true; }
+        }
       }
-      if (m.id === 'town') {
-        // светофар + план за завой с мигач
-        const distToIx = c.axis === 'x' ? (ix - c.x) * c.dir : (iy - c.y) * c.dir;
-        const inIxBand = c.axis === 'x' ? Math.abs(c.y - iy) < 2.2 * TILE : Math.abs(c.x - ix) < 2.2 * TILE;
-        if (inIxBand && distToIx > -30 && distToIx < 7 * TILE) {
-          if (!c.turnPlan && c.turnCd <= 0 && distToIx > 90 && Math.random() < 0.35) c.turnPlan = Math.random() < 0.5 ? -1 : 1;
-          if (c.turnPlan && distToIx > 0) c.blink = c.turnPlan;
-          const light = this.lightFor(c.axis);
-          const emergency = c.type === 'ambulance' || c.type === 'firetruck';
-          if (!emergency && distToIx > 52 && distToIx < 190) {
-            if (light === 'red') { target = Math.min(target, distToIx < 86 ? 0 : 55); c.brake = true; }
-            else if (light === 'yellow') { target = Math.min(target, 72); c.brake = true; }
-          }
-          // v5.6: не влизай в заето кръстовище (кола от напречната посока е вътре)
-          if (distToIx > 56 && distToIx < 200) {
-            for (const o of G.traffic) {
-              if (o === c || o.axis === c.axis) continue;
-              if (Math.abs(o.x - ix) < 78 && Math.abs(o.y - iy) < 78) { target = Math.min(target, distToIx < 96 ? 0 : 48); c.brake = true; break; }
+
+      if (m.id === 'town' && L.ix) {
+        if (!c.turn) {
+          // разстояние до точката, в която започва евентуалният завой / стоп-линията
+          // стоп-линията е ПРЕДИ пешеходната пътека (центърът на колата
+          // спира на 4.9 плочки от центъра на кръстовището)
+          const stopAt = c.axis === 'x' ? L.ix - c.dir * 4.9 * TILE : L.iy - c.dir * 4.9 * TILE;
+          const distStop = c.axis === 'x' ? (stopAt - c.x) * c.dir : (stopAt - c.y) * c.dir;
+          const approaching = distStop > -4.5 * TILE && distStop < 9 * TILE; // до входната точка на завоя, която е след стоп-линията
+          if (approaching) {
+            if (!c._decided && distStop > 4 * TILE) {
+              c._decided = true; // едно решение за това преминаване: 55% направо
+              if (c.turnCd <= 0 && Math.random() < 0.45) {
+                c.turnPlan = Math.random() < 0.5 ? -1 : 1; // -1 наляво, +1 надясно
+                c._turn = this.makeTurn(c, c.turnPlan);
+                if (!c._turn) c.turnPlan = 0;
+              }
             }
-          }
-          // самият завой в центъра на кръстовището — визуално плавен (ox/oy + vdir),
-          // логическата позиция сменя лентата, но спрайтът не „телепортира“.
-          if (c.turnPlan && Math.abs(distToIx) < 14 && c.speed > 30) {
-            const newDir = c.turnPlan, oldX = c.x, oldY = c.y;
-            if (c.axis === 'x') { c.axis = 'y'; c.dir = newDir; c.lane = newDir > 0 ? 59 * TILE + 10 : 60 * TILE + 22; c.x = c.lane; c.y = iy; }
-            else { c.axis = 'x'; c.dir = newDir; c.lane = newDir > 0 ? 41 * TILE + 10 : 42 * TILE + 22; c.y = c.lane; c.x = ix; }
-            c.ox = oldX - c.x; c.oy = oldY - c.y;
-            c.turnPlan = 0; c.turnCd = rand(10, 22); c.speed = Math.min(c.speed, 95);
-          }
-        } else if (distToIx < -3 * TILE) c.turnPlan = 0;
+            if (c.turnPlan) c.blink = c.turnPlan;
+            const emergency = c.type === 'ambulance' || c.type === 'firetruck';
+            const light = this.lightFor(c.axis);
+            // стоп-линия: спира ПРЕДИ кръстовището на червено/жълто (без спешните)
+            if (!emergency && distStop > 0 && light !== 'green') {
+              const want = distStop < 14 ? 0 : Math.max(0, distStop * 0.85);
+              if (want < target) { target = want; c.brake = true; }
+            }
+            // не влизай в заето кръстовище: кола от напречната посока е вътре
+            if (distStop > -2.8 * TILE && distStop < 3.2 * TILE) {
+              for (const o of G.traffic) {
+                if (o === c) continue;
+                const oAxis = o.turn ? o.turn.outAxis : o.axis;
+                if (oAxis === c.axis && !o.turn) continue;
+                if (Math.abs(o.x - L.ix) < 2.6 * TILE && Math.abs(o.y - L.iy) < 2.6 * TILE) {
+                  const want = distStop < 14 ? 0 : Math.max(0, distStop * 0.85); // спира на/преди стоп-линията
+                  if (want < target) { target = want; c.brake = true; }
+                  break;
+                }
+              }
+            }
+            // ляв завой: дай предимство на насрещните (както в реалния трафик)
+            if (c.turnPlan === -1 && c._turn) {
+              const t = c._turn;
+              const dEntry = c.axis === 'x' ? (t.entryX - c.x) * c.dir : (t.entryY - c.y) * c.dir;
+              if (dEntry > -4 && dEntry < 3.4 * TILE) {
+                let oncoming = false;
+                for (const o of G.traffic) {
+                  if (o === c || o.turn || o.axis !== c.axis || o.dir === c.dir) continue;
+                  const oDist = c.axis === 'x' ? (L.ix - o.x) * o.dir : (L.iy - o.y) * o.dir;
+                  if (oDist > -3 * TILE && oDist < 7.5 * TILE && o.speed > 12) { oncoming = true; break; }
+                }
+                if (oncoming && (c._yieldT || 0) < 7) {
+                  c._yieldT = (c._yieldT || 0) + dt;
+                  const want = dEntry < 16 ? 0 : Math.max(0, (dEntry - 16) * 0.85);
+                  if (want < target) { target = want; c.brake = true; }
+                }
+              }
+            }
+            // начало на дъгата: стигнали сме входната точка на завоя
+            if (c.turnPlan && c._turn) {
+              const t = c._turn;
+              const dEntry = c.axis === 'x' ? (t.entryX - c.x) * c.dir : (t.entryY - c.y) * c.dir;
+              if (dEntry <= 2 && c.speed > 4) {
+                c.turn = t; c.x = t.entryX; c.y = t.entryY;
+                target = Math.min(target, t.side > 0 ? 78 : 95); // бавно в завоя
+              }
+            }
+          } else if (distStop < -4.5 * TILE) { c.turnPlan = 0; c._turn = null; c._decided = false; c._yieldT = 0; }
+        } else {
+          target = Math.min(target, c.turn.side > 0 ? 78 : 95);
+          c.blink = c.turn.side;
+        }
       }
-      c.speed += clamp(target - c.speed, -210 * dt, 85 * dt);
-      if (c.speed < 0) c.speed = 0;
-      c.wheel += c.speed * dt / 9;
-      if (c.axis === 'x') {
+
+      // --- плавно ускорение/спиране (без внезапни скокове на скоростта) ---
+      const accelMax = 62;   // px/s² тръгване
+      const brakeMax = 150;  // px/s² спиране
+      const dv = clamp(target - c.speed, -brakeMax * dt, accelMax * dt);
+      c.accel = dt > 0 ? dv / dt : 0;
+      c.speed = Math.max(0, c.speed + dv);
+      if (target === 0 && c.speed < 3) c.speed = 0;
+      if (c.accel < -25) c.brake = true;
+      c.wheel = (c.wheel || 0) + c.speed * dt / 9;
+
+      // --- движение: права линия по платното или дъга в кръстовището ---
+      if (c.turn) {
+        const t = c.turn;
+        const dAng = (c.speed * dt / t.r) * t.side;
+        t.prog += Math.abs(dAng);
+        const a = t.a0 + t.side * Math.min(t.prog, Math.PI / 2);
+        c.x = t.cx + Math.cos(a) * t.r;
+        c.y = t.cy + Math.sin(a) * t.r;
+        c.vdir = this.heading(t.inAxis, t.inDir) + t.side * Math.min(t.prog, Math.PI / 2);
+        if (t.prog >= Math.PI / 2) {
+          // излизане точно на изходящото платно
+          c.axis = t.outAxis; c.dir = t.outDir; c.lane = t.outLane;
+          c.x = t.exitX; c.y = t.exitY;
+          if (c.axis === 'x') c.y = c.lane; else c.x = c.lane;
+          c.vdir = this.heading(c.axis, c.dir);
+          c.turn = null; c._turn = null; c.turnPlan = 0; c.turnCd = rand(12, 26);
+        }
+      } else if (c.axis === 'x') {
         c.x += c.dir * c.speed * dt;
-        if (c.type === 'scooter' || c.type === 'moped') c.y = c.lane + Math.sin(G.time * 1.7 + c.weave) * 5; // скутерът лавира леко
-        if (c.type === 'motorcycle') c.y = c.lane + Math.sin(G.time * 1.15 + c.weave) * 8; // моторът лавира между колите
-        if (c.x > m.w * TILE + 4 * TILE) { c.x = -3 * TILE; c.turnPlan = 0; }
-        if (c.x < -4 * TILE) { c.x = m.w * TILE + 3 * TILE; c.turnPlan = 0; }
+        c.y = c.lane; // фиксирано на платното — без криволичене
+        c.vdir = this.heading(c.axis, c.dir);
+        // излизане от картата -> влизане от другата страна на СЪЩОТО платно,
+        // само ако мястото е свободно (иначе чака извън екрана)
+        if (c.x > m.w * TILE + 3 * TILE || c.x < -3 * TILE) {
+          const spawnX = c.dir > 0 ? -3 * TILE : m.w * TILE + 3 * TILE;
+          const blocked = G.traffic.some(o => o !== c && !o.turn && o.axis === 'x' && o.dir === c.dir && Math.abs(o.x - spawnX) < 110);
+          if (blocked) { c.x = c.dir > 0 ? m.w * TILE + 3 * TILE : -3 * TILE; c.speed = 0; }
+          else { c.x = spawnX; c.turnPlan = 0; c._turn = null; c._decided = false; }
+        }
       } else {
         c.y += c.dir * c.speed * dt;
-        if (c.type === 'scooter' || c.type === 'moped') c.x = c.lane + Math.sin(G.time * 1.7 + c.weave) * 5;
-        if (c.type === 'motorcycle') c.x = c.lane + Math.sin(G.time * 1.15 + c.weave) * 8;
-        if (c.y > m.h * TILE + 4 * TILE) { c.y = -3 * TILE; c.turnPlan = 0; }
-        if (c.y < -4 * TILE) { c.y = m.h * TILE + 3 * TILE; c.turnPlan = 0; }
+        c.x = c.lane;
+        c.vdir = this.heading(c.axis, c.dir);
+        if (c.y > m.h * TILE + 3 * TILE || c.y < -3 * TILE) {
+          const spawnY = c.dir > 0 ? -3 * TILE : m.h * TILE + 3 * TILE;
+          const blocked = G.traffic.some(o => o !== c && !o.turn && o.axis === 'y' && o.dir === c.dir && Math.abs(o.y - spawnY) < 110);
+          if (blocked) { c.y = c.dir > 0 ? m.h * TILE + 3 * TILE : -3 * TILE; c.speed = 0; }
+          else { c.y = spawnY; c.turnPlan = 0; c._turn = null; c._decided = false; }
+        }
       }
-      // v5.6: визуалният завой затихва плавно; посоката на спрайта се върти, не скача
-      if (c.ox || c.oy) { const k = Math.max(0, 1 - dt * 3.2); c.ox *= k; c.oy *= k; if (Math.abs(c.ox) < 0.5) c.ox = 0; if (Math.abs(c.oy) < 0.5) c.oy = 0; }
-      const wantDir = c.axis === 'x' ? (c.dir > 0 ? 0 : Math.PI) : (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
-      if (c.vdir === undefined) c.vdir = wantDir;
-      c.vdir += clamp(angleDiff(wantDir, c.vdir), -dt * 2.6, dt * 2.6);
-      c.honkT -= dt;
+
+      // клаксон: рядко и без текст (v5.7: известията са намалени)
+      c.honkT = (c.honkT || 0) - dt;
       if (p && c.honkT <= 0 && dist(p.x, p.y, c.x, c.y) < 3.2 * TILE) {
-        c.honkT = rand(7, 20); SFX.play((c.type === 'motorcycle' || c.type === 'moped' || c.type === 'scooter') ? 'motohorn' : 'horn'); G.shake = Math.max(G.shake, 1.6);
-        if (Math.random() < 0.35) UI.toast(choice(['Внимание на пътя! Шофьорът ти маха с юмрук. Дружелюбно.', '„Биип!“ — трафикът е жив днес.', 'Шофьорът: „ДЕЦА! НЯМА ЛИ ТУК ПЛАЦ ДЕЦА?!“']), 2200);
+        c.honkT = rand(14, 32);
+        SFX.play((c.type === 'motorcycle' || c.type === 'moped' || c.type === 'scooter') ? 'motohorn' : 'horn');
       }
     }
-    // v5.6: твърда сепарация в една лента — колите никога не се застъпват,
-    // дори след завой/спиране на светофар (следващият се връща зад предния).
-    for (const c of G.traffic) for (const o of G.traffic) {
-      if (o === c || o.axis !== c.axis || o.dir !== c.dir || Math.abs(o.lane - c.lane) > 8) continue;
-      const ahead = c.axis === 'x' ? (o.x - c.x) * c.dir : (o.y - c.y) * c.dir;
-      if (ahead > 0 && ahead < 62) {
-        const push = 62 - ahead;
-        if (c.axis === 'x') c.x -= c.dir * push; else c.y -= c.dir * push;
-        c.speed = Math.min(c.speed, o.speed);
+    // твърда сепарация по посоката на движение — никога застъпване,
+    // включително след завой или спиране на светофар. Следващият се
+    // връща назад по собствената си траектория (платно или дъга).
+    for (const c of G.traffic) {
+      const heading = c.turn ? c.vdir : this.heading(c.axis, c.dir);
+      const hx = Math.cos(heading), hy = Math.sin(heading);
+      for (const o of G.traffic) {
+        if (o === c) continue;
+        const dx = o.x - c.x, dy = o.y - c.y;
+        const ahead = dx * hx + dy * hy;
+        const sideDist = Math.abs(-dx * hy + dy * hx);
+        if (ahead > 0 && ahead < MIN_GAP && sideDist < 26 &&
+            (this.sameFlow(c, o) || Math.hypot(dx, dy) < 52)) {
+          const push = MIN_GAP - ahead;
+          if (c.turn) {
+            const t = c.turn;
+            t.prog = Math.max(0, t.prog - push / t.r);
+            const a = t.a0 + t.side * Math.min(t.prog, Math.PI / 2);
+            c.x = t.cx + Math.cos(a) * t.r;
+            c.y = t.cy + Math.sin(a) * t.r;
+          } else if (c.axis === 'x') { c.x -= c.dir * push; c.y = c.lane; }
+          else { c.y -= c.dir * push; c.x = c.lane; }
+          c.speed = Math.min(c.speed, o.speed);
+        }
       }
     }
-  }
+  },
+  // помощна за тестове/диагностика: отклонение от центъра на платното (px).
+  // По време на завой връща разстоянието до дъгата (трябва да е ~0).
+  laneDeviation(c, mapId) {
+    if (c.turn) return Math.abs(Math.hypot(c.x - c.turn.cx, c.y - c.turn.cy) - c.turn.r);
+    const lane = this.laneFor(mapId || Game.mapId, c.axis, c.dir);
+    if (lane === null) return 0;
+    return Math.abs((c.axis === 'x' ? c.y : c.x) - lane);
+  },
+  // колата е върху път (R плочка) или в кръстовището — за тестове
+  onRoad(c, map) {
+    const m = map || Game.map;
+    if (!m) return false;
+    const tx = Math.floor(c.x / TILE), ty = Math.floor(c.y / TILE);
+    if (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) return true; // извън картата = влиза/излиза
+    return m.grid[ty][tx] === 'R';
+  },
 };
+
 
 // ---------- птици ----------
 const Birds = {
@@ -631,7 +825,17 @@ function doInteract(t) {
     else if (n.kind === 'woodtrader') UI.woodTrader();
     else if (n.kind === 'huntbuyer') UI.huntHub();
     else if (n.kind === 'ivan') UI.ivanReport();
-    else if (n.kind === 'walker') { n.state = 'idle'; n.idle = Math.max(n.idle, 2.5); n.dir = Math.atan2(Game.player.y - n.y, Game.player.x - n.x); UI.toast('💬 ' + n.name + ': „' + n.line + '“', 3400); SFX.play('pop'); }
+    else if (n.kind === 'walker') {
+      n.state = 'idle'; n.idle = Math.max(n.idle, 2.5);
+      n.dir = Math.atan2(Game.player.y - n.y, Game.player.x - n.x);
+      // v5.7: човек на пътя казва нещо САМО ВЕДНЪЖ на ден. Повторно
+      // доближаване/натискане същия ден не показва текст отново.
+      if (n.talkedDay !== Game.day) {
+        n.talkedDay = Game.day;
+        UI.toast('💬 ' + n.name + ': „' + n.line + '“', 3400, null, { priority: 2, group: 'npc-talk' });
+        SFX.play('pop');
+      }
+    }
     return;
   }
   if (t.type === 'tile') {
