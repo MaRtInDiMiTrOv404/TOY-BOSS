@@ -23,11 +23,12 @@ const BUILDINGS = {
     { x: 83, y: 26, w: 10, h: 9, roof: '#b91c1c', wall: '#fef3c7', sign: '🥐 БИСТРО „ТОПЛА БАНИЦА“' },
     { x: 146, y: 52, w: 16, h: 10, roof: '#0f766e', wall: '#ccfbf1', sign: '🚗 АВТОСАЛОН „ВРУМ“' },
     { x: 130, y: 58, w: 12, h: 8, roof: '#3f6212', wall: '#ecfccb', sign: '🔫 ОРЪЖИЯ „ТОЧЕН ИЗСТРЕЛ“' },
+    { x: 168, y: 58, w: 14, h: 8, roof: '#b91c1c', wall: '#fef3c7', sign: '⛽ БЕНЗИНОСТАНЦИЯ „ТОШО ПЕТРОЛ“' },
   ],
   othertown: [{ x: 36, y: 4, w: 10, h: 7, roof: '#7a5c3a', wall: '#efe0c4', sign: 'КРЪЧМА „ПРИ КОЗАТА“' }, { x: 2, y: 3, w: 10, h: 7, roof: '#2b6cb0', wall: '#f0f5ff', sign: 'ВИЛА „ТОШО“' }],
   forest: [{ x: 43, y: 37, w: 8, h: 6, roof: '#7a4a2a', wall: '#f1e4c8', sign: 'ХИЖАТА НА ДЪРВАРЯ' }, { x: 28, y: 37, w: 6, h: 5, roof: '#8a5a33', wall: '#d9c7a8', sign: 'ОБОР 🐴' }],
 };
-const POIS = [{ x: 22, y: 19, l: 'Градина' }, { x: 75, y: 35, l: 'Магазин' }, { x: 103, y: 37, l: 'Търг' }, { x: 87, y: 67, l: 'Училище' }, { x: 91, y: 17, l: 'Бункер' }, { x: 16, y: 67, l: 'Парк' }, { x: 67, y: 60, l: 'Киоск' }, { x: 163, y: 25, l: '🐐 Кошара' }, { x: 77, y: 19, l: 'Вкъщи' }, { x: 116, y: 60, l: 'Лозата' }, { x: 126, y: 30, l: 'Районно' }, { x: 139, y: 36, l: 'Митница' }, { x: 60, y: 86, l: '🌲 Гора ↓' }, { x: 132, y: 17, l: 'Цех' }, { x: 87, y: 35, l: 'Бистро' }, { x: 153, y: 62, l: '🏍 Автосалон' }, { x: 136, y: 66, l: '🔫 Оръжия' }];
+const POIS = [{ x: 22, y: 19, l: 'Градина' }, { x: 75, y: 35, l: 'Магазин' }, { x: 103, y: 37, l: 'Търг' }, { x: 87, y: 67, l: 'Училище' }, { x: 91, y: 17, l: 'Бункер' }, { x: 16, y: 67, l: 'Парк' }, { x: 67, y: 60, l: 'Киоск' }, { x: 163, y: 25, l: '🐐 Кошара' }, { x: 77, y: 19, l: 'Вкъщи' }, { x: 116, y: 60, l: 'Лозата' }, { x: 126, y: 30, l: 'Районно' }, { x: 139, y: 36, l: 'Митница' }, { x: 60, y: 86, l: '🌲 Гора ↓' }, { x: 132, y: 17, l: 'Цех' }, { x: 87, y: 35, l: 'Бистро' }, { x: 153, y: 62, l: '🏍 Автосалон' }, { x: 136, y: 66, l: '🔫 Оръжия' }, { x: 175, y: 67, l: '⛽ Бензиностанция' }];
 const Render = {
   canvas: null, ctx: null, zoom: 1, dpr: 0, dprCap: 1, cam: { x: 0, y: 0 }, t: 0, snapCam: true,
   _ents: [], _frameMs: 16, _adaptT: 0, _miniT: 0, _vig: null, _glow: null, _winGlow: null,
@@ -331,11 +332,11 @@ const Render = {
       case 'N': ctx.fillStyle = '#3f4a5a'; rr(ctx, x + 7, y + 6, 18, 22, 3); ctx.fill(); ctx.fillStyle = '#2c3543'; ctx.fillRect(x + 5, y + 3, 22, 5); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 10, y + 10, 2, 14); break;
       case 'K': ctx.fillStyle = '#d64545'; ctx.fillRect(x, y + 6, TILE, TILE - 6); for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#d64545'; ctx.fillRect(x + i * 8, y, 8, 8); } ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('K', x + 16, y + 24); ctx.textAlign = 'left'; break;
       case 'i': { // текстова табела — нов играч да намира гората/фермата/салона
-        const txt = m.id === 'forest' ? (ty < 35 ? '🦌 ЛОВ' : 'ГРАД ↑') : m.id === 'othertown' ? '← ГРАД' : (ty > 70 && tx < 100) ? '🌲 ГОРА ↓' : tx >= 120 && tx < 145 && ty > 60 ? '🔫 ОРЪЖИЯ' : tx > 140 && ty > 60 ? '🏍 АВТОСАЛОН' : tx > 140 && ty < 50 ? '🐐 КОШАРА' : tx > 150 ? 'ДРУГ ГРАД →' : 'ЦЕХ';
+        const txt = m.id === 'forest' ? (ty < 15 ? '🎣 РИБОЛОВ' : ty < 35 ? '🦌 ЛОВ' : 'ГРАД ↑') : m.id === 'othertown' ? '← ГРАД' : (ty > 70 && tx < 100) ? '🌲 ГОРА ↓' : tx >= 160 && ty > 55 ? '⛽ БЕНЗИНОСТАНЦИЯ' : tx >= 120 && tx < 145 && ty > 60 ? '🔫 ОРЪЖИЯ' : tx > 140 && ty > 60 ? '🏍 АВТОСАЛОН' : tx > 140 && ty < 50 ? '🐐 КОШАРА' : tx > 150 ? 'ДРУГ ГРАД →' : 'ЦЕХ';
         const w = Math.max(52, txt.length * 7.4);
         ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 30, 10, 3, 0, 0, 6.28); ctx.fill();
         ctx.fillStyle = '#6b6b6b'; ctx.fillRect(x + 14, y + 14, 4, 17);
-        ctx.fillStyle = txt.indexOf('ГОРА') >= 0 || txt.indexOf('ЛОВ') >= 0 ? '#14532d' : txt.indexOf('КОШАРА') >= 0 ? '#713f12' : txt.indexOf('ОРЪЖИЯ') >= 0 ? '#3f6212' : '#1e3a8a';
+        ctx.fillStyle = txt.indexOf('ГОРА') >= 0 || txt.indexOf('ЛОВ') >= 0 || txt.indexOf('РИБОЛОВ') >= 0 ? '#14532d' : txt.indexOf('КОШАРА') >= 0 ? '#713f12' : txt.indexOf('ОРЪЖИЯ') >= 0 ? '#3f6212' : txt.indexOf('БЕНЗИНО') >= 0 ? '#991b1b' : '#1e3a8a';
         rr(ctx, x + 16 - w / 2, y - 4, w, 19, 4); ctx.fill();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; rr(ctx, x + 16 - w / 2, y - 4, w, 19, 4); ctx.stroke(); ctx.lineWidth = 1;
         ctx.fillStyle = '#fff'; ctx.font = '900 10.5px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -359,6 +360,8 @@ const Render = {
       case 'c': ctx.fillStyle = '#8a6a4a'; ctx.fillRect(x - 4, y + 8, TILE + 8, 14); ctx.fillStyle = '#2b2b33'; rr(ctx, x + 6, y - 2, 20, 14, 2); ctx.fill(); ctx.fillStyle = '#22d3ee'; ctx.fillRect(x + 8, y, 16, 9); ctx.fillStyle = '#d9d9e0'; ctx.fillRect(x + 10, y + 22, 12, 4); break;
       case 't': ctx.fillStyle = '#2b2b33'; rr(ctx, x + 2, y + 4, TILE - 4, 18, 2); ctx.fill(); ctx.fillStyle = '#7dd3fc'; ctx.fillRect(x + 5, y + 7, TILE - 10, 12); ctx.fillStyle = '#444'; ctx.fillRect(x + 13, y + 22, 6, 4); break;
       case 'e': ctx.fillStyle = '#8a5a33'; rr(ctx, x + 1, y + 1, TILE - 2, TILE - 2, 3); ctx.fill(); ctx.fillStyle = '#ff8b94'; ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6); ctx.fillStyle = '#fff'; rr(ctx, x + 5, y + 4, TILE - 10, 8, 3); ctx.fill(); break;
+      case 'p': ctx.fillStyle = '#b91c1c'; rr(ctx, x + 6, y + 2, 20, 28, 3); ctx.fill(); ctx.fillStyle = '#f8fafc'; rr(ctx, x + 10, y + 6, 12, 9, 2); ctx.fill(); ctx.fillStyle = '#111827'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⛽', x + 16, y + 25); ctx.textAlign = 'left'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x + 26, y + 10); ctx.quadraticCurveTo(x + 31, y + 20, x + 27, y + 28); ctx.stroke(); break;
+      case 'f': ctx.fillStyle = '#8a5a33'; ctx.fillRect(x, y + 8, TILE, 16); ctx.fillStyle = '#a86b3d'; for (let i = 0; i < 4; i++) ctx.fillRect(x + 2 + i * 8, y + 8, 2, 16); ctx.fillStyle = '#5e3d22'; ctx.fillRect(x + 3, y + 22, 4, 8); ctx.fillRect(x + 25, y + 22, 4, 8); ctx.font = '13px sans-serif'; ctx.fillText('🎣', x + 8, y + 20); break;
       case 'k': ctx.fillStyle = '#9ca3af'; ctx.fillRect(x, y + 4, TILE, TILE - 4); ctx.fillStyle = '#d1d5db'; ctx.fillRect(x + 2, y + 6, TILE - 4, 6); ctx.fillStyle = '#374151'; ctx.fillRect(x + 8, y + 16, 16, 10); break;
     }
   },
@@ -821,7 +824,7 @@ const Render = {
     if (m.id === 'town') {
       for (const p of POIS) { c.fillStyle = '#facc15'; c.fillRect(p.x * sx - 1, p.y * sy - 1, 3, 3); }
       c.font = '800 8px system-ui'; c.textAlign = 'center';
-      for (const p of POIS) { if (!/Кошара|Автосалон|Гора|Цех|Митница|Оръжия/.test(p.l)) continue; const lx = clamp(p.x * sx, 26, cv.width - 26), ly = clamp(p.y * sy - 4, 9, cv.height - 3); c.fillStyle = 'rgba(15,23,42,0.85)'; const w = c.measureText(p.l).width + 6; c.fillRect(lx - w / 2, ly - 8, w, 10); c.fillStyle = '#fff'; c.fillText(p.l, lx, ly); }
+      for (const p of POIS) { if (!/Кошара|Автосалон|Гора|Цех|Митница|Оръжия|Бензиностанция/.test(p.l)) continue; const lx = clamp(p.x * sx, 26, cv.width - 26), ly = clamp(p.y * sy - 4, 9, cv.height - 3); c.fillStyle = 'rgba(15,23,42,0.85)'; const w = c.measureText(p.l).width + 6; c.fillRect(lx - w / 2, ly - 8, w, 10); c.fillStyle = '#fff'; c.fillText(p.l, lx, ly); }
       c.textAlign = 'left';
       // приети срещи — златни пулсиращи точки
       for (const mm of Save.data.msgs.msgr) {

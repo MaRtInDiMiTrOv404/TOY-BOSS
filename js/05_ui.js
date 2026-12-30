@@ -259,7 +259,7 @@ const UI = {
           if (g.id === 'car' || g.id === 'van') Save.data.vehicles[g.id] = { map: 'town', x: (g.id === 'car' ? 98 : 101) * TILE + 16, y: 12 * TILE + 16 };
           if (g.id === 'scooter' || g.id === 'motor') { Save.data.vehicles[g.id] = { map: 'town', x: (g.id === 'scooter' ? 95 : 104) * TILE + 16, y: 12 * TILE + 16, dir: 0 }; UI.toast((g.id === 'scooter' ? '🛵 Скутерът' : '🏍 Моторът') + ' те чака на паркинга пред магазина. E за качване · ↑ газ · ↓ спирачка · ←/→ завиване. Без товар — само скорост!', 4800); }
           if (g.id === 'computer') { MAPS.home.grid[2][11] = 'c'; Render.invalidate(MAPS.home); Save.data.mail.unshift({ from: 'Магазинът', subj: 'Компютърът е доставен', body: 'Поставете го на бюрото вкъщи. Не го поставяйте в кошарата. Козите не харесват Костенурка ОС.' }); }
-          if (g.id === 'manager') { Save.data.managerPaidDay = Game.day; UI.toast('🧑‍💼 Иван е нает и започва ВЕДНАГА: опакова и изпраща поръчките от сайта, парите влизат сами в баланса. Заплата 40 лв/ден от утре.', 5500); TG.notify('Помощникът Иван', 'Здрасти, шефе! Поръчките от сайта вече са моя работа — ти само дръж стока на склад.'); }
+          if (g.id === 'manager') { Save.data.managerPaidDay = Game.day; UI.toast('🧑‍💼 Иван е нает и започва ВЕДНАГА: опакова и изпраща поръчките от сайта, парите влизат сами в баланса. Заплата 75 лв/ден от утре.', 5500); TG.notify('Помощникът Иван', 'Здрасти, шефе! Поръчките от сайта вече са моя работа — ти само дръж стока на склад.'); }
           if (g.id === 'horseCart') { Save.data.vehicles.horseCart = { map: 'forest', x: 36 * TILE + 16, y: 41 * TILE + 16, dir: -Math.PI / 2 }; UI.toast('🐴 Конят с каруцата те чака на поляната в гората (на юг по булеварда).', 4600); }
           if (g.id === 'chainsaw') UI.toast('🪚 Резачката е твоя! Гората е на юг по булеварда — E до дърво.', 4200);
           if (g.id === 'van') UI.toast('🚐 Бусът е на паркинга. Само стока (99 бр.) — вносът без склад се взима от митницата до Районното.', 4600);
@@ -544,7 +544,7 @@ const UI = {
       body.appendChild(el('p', '', 'Чакащи поръчки в сайта: <b>' + s.orders.length + '</b>' + (s.orders.length && !s.orders.some(o => Site.canFulfill(o)) ? ' — ⚠ няма стока за тях!' : '')));
       const farmItems = Object.keys(Save.data.ivanFarm.items || {}).map(id => Economy.itemName(id) + ' ×' + Save.data.ivanFarm.items[id]).join(', ');
       body.appendChild(el('p', '', '🐐 От животните днес: <b>' + Save.data.ivanFarm.n + ' продукта</b> (~' + Save.data.ivanFarm.sum + ' лв)' + (farmItems ? ' — ' + farmItems : '') + ' → ' + (Save.data.owned.warehouse ? 'склада' : 'рафта у дома') + '.'));
-      body.appendChild(el('p', 'muted small', 'Иван взима стока от раницата, рафта у дома И склада, изпраща с Еконт, събира сам млякото/яйцата/вълната от животните и ги складира. Заплата: 40 лв/ден.'));
+      body.appendChild(el('p', 'muted small', 'Иван взима стока от раницата, рафта у дома И склада, изпраща с Еконт, събира сам млякото/яйцата/вълната от животните и ги складира. Заплата: 75 лв/ден.'));
       body.appendChild(this.btn('Бизнес център (приходи по канали)', 'primary', () => UI.biz()));
       body.appendChild(this.btn('Довиждане', '', () => UI.closeAll()));
     });
@@ -630,7 +630,7 @@ const UI = {
   woodTrader() {
     this.openPanel('woodtrader', '🪵 Дърварят бай Кольо — гората', body => {
       const F = Save.data.forest, inBag = Economy.count('wood'), total = F.cartWood + inBag;
-      body.appendChild(el('p', 'big', '„' + choice(['Дърва! Режеш с резачка, товариш каруцата, аз плащам 18 лв на трупа. Просто като пън.', 'Конят е добър, каруцата — здрава, гората — пълна. Останалото е твое.']) + '“'));
+      body.appendChild(el('p', 'big', '„' + choice(['Дърва! Режеш с резачка, товариш каруцата, аз плащам 12 лв на трупа. Просто като пън.', 'Конят е добър, каруцата — здрава, гората — пълна. Останалото е твое.']) + '“'));
       body.appendChild(el('p', 'muted', 'Каруца: <b>' + F.cartWood + '/' + Save.data.forest.cartCap + ' трупи</b> · в раницата: <b>' + inBag + '/5</b> · отрязани дървета: ' + F.chopped + ' · продадени трупи: ' + F.sold + ' (' + F.earned + ' лв)'));
       const list = el('div', 'shop-list'); body.appendChild(list);
       const gear = [

@@ -16,15 +16,15 @@ const ITEMS = {
   slingshot: { n: 'Прашка', k: 'craft', v: 10, recipe: { stick: 1, rope: 1, cap: 1 } },
   kite: { n: 'Хвърчило', k: 'craft', v: 16, recipe: { paper: 2, stick: 2, rope: 1 } },
   duckfamily: { n: 'Патено семейство', k: 'craft', v: 22, recipe: { duck: 2, marker: 1, cap: 2 } },
-  egg: { n: 'Яйце (все още топло)', k: 'farm', v: 6 }, milk: { n: 'Козе мляко', k: 'farm', v: 14 }, wool: { n: 'Вълна', k: 'farm', v: 30 },
-  truffle: { n: 'Трюфел', k: 'farm', v: 80 }, alpacawool: { n: 'Алпакова вълна', k: 'farm', v: 70 }, cowmilk: { n: 'Краве мляко', k: 'farm', v: 40 },
-  wood: { n: 'Дърва за огрев (трупа)', k: 'res', v: 18 },
+  egg: { n: 'Яйце (все още топло)', k: 'farm', v: 4 }, milk: { n: 'Козе мляко', k: 'farm', v: 9 }, wool: { n: 'Вълна', k: 'farm', v: 20 },
+  truffle: { n: 'Трюфел', k: 'farm', v: 52 }, alpacawool: { n: 'Алпакова вълна', k: 'farm', v: 46 }, cowmilk: { n: 'Краве мляко', k: 'farm', v: 26 },
+  wood: { n: 'Дърва за огрев (трупа)', k: 'res', v: 12 },
   chickenbox: { n: 'Кокошка в кашон', k: 'special', v: 0 }, goldbar: { n: 'Златна барета', k: 'special', v: 110 },
   press: { n: 'Преса за играчки', k: 'machine' }, toolcart: { n: 'Тележка с инструменти', k: 'machine' },
   // от Китай
   cn_plush: { n: 'Плюшено мече (Китай)', k: 'toy', v: 6 }, cn_ball: { n: 'Топка (Китай)', k: 'toy', v: 2 }, cn_car: { n: 'Количка (Китай)', k: 'toy', v: 3 }, cn_robot: { n: 'Робот (Китай)', k: 'toy', v: 9 }, cn_marker: { n: 'Бял маркер (Китай)', k: 'res' }, cn_cap: { n: 'Шишен капак (Китай)', k: 'res' },
   // от мандрата
-  cheese: { n: 'Сирене „Зорница“', k: 'farm', v: 60 }, cheese2: { n: 'Кашкавал „Тошо“', k: 'farm', v: 150 }, scarf: { n: 'Алпаков шал', k: 'farm', v: 180 }, sweater: { n: 'Плетен пуловер', k: 'farm', v: 110 }, truffleoil: { n: 'Трюфелово масло', k: 'farm', v: 220 }, eggbox: { n: 'Яйца в кутия (6 бр.)', k: 'farm', v: 45 },
+  cheese: { n: 'Сирене „Зорница“', k: 'farm', v: 42 }, cheese2: { n: 'Кашкавал „Тошо“', k: 'farm', v: 105 }, scarf: { n: 'Алпаков шал', k: 'farm', v: 125 }, sweater: { n: 'Плетен пуловер', k: 'farm', v: 78 }, truffleoil: { n: 'Трюфелово масло', k: 'farm', v: 155 }, eggbox: { n: 'Яйца в кутия (6 бр.)', k: 'farm', v: 32 },
   // „специална стока“ — фикционална, от дилъра в Лозата. Полицията я обръща внимание!
   leaf_bag: { n: '„Билкова смес“ (уж за чай)', k: 'shady', v: 0 }, cyber_candy: { n: 'Кибер бонбони „Турбо“', k: 'shady', v: 0 }, mystery_powder: { n: 'Бяла пудра за поници', k: 'shady', v: 0 }, goat_tonic: { n: 'Козьи капки „МегаМу“', k: 'shady', v: 0 },
 };
@@ -53,7 +53,7 @@ const Ledger = {
     let v = 0; const L = Save.data.logistics || {};
     for (const src of [Save.data.inv, Save.data.wh, L.shelf || {}, L.vanCargo || {}]) for (const id in src) if (ITEMS[id]) v += (ITEMS[id].v || 0) * src[id];
     for (const o of (L.customs || [])) if (ITEMS[o.id]) v += (ITEMS[o.id].v || 0) * o.qty;
-    v += (Save.data.forest ? Save.data.forest.cartWood || 0 : 0) * 18;
+    v += (Save.data.forest ? Save.data.forest.cartWood || 0 : 0) * 12;
     return Math.round(v);
   },
   netWorth() {
@@ -68,10 +68,10 @@ const Ledger = {
   title() { return this.TITLE[this.titleLevel()][1]; },
 };
 const DRUGS = [
-  { id: 'cyber_candy', n: 'Кибер бонбони „Турбо“', buy: 28, sell: 52, desc: 'Официално за деца. Неофициално — за три нощи без сън.' },
-  { id: 'leaf_bag', n: '„Билкова смес“ (уж за чай)', buy: 40, sell: 70, desc: 'Опаковката пише „за чай“. Чайът в града вече не е същият.' },
-  { id: 'goat_tonic', n: 'Козьи капки „МегаМу“', buy: 55, sell: 95, desc: 'Козите ги обожават. Прекалено много. Не давай на кози.' },
-  { id: 'mystery_powder', n: 'Бяла пудра за поници', buy: 90, sell: 160, desc: 'Поническата индустрия е странна. Много странна.' },
+  { id: 'cyber_candy', n: 'Кибер бонбони „Турбо“', buy: 40, sell: 54, desc: 'Официално за деца. Неофициално — за три нощи без сън.' },
+  { id: 'leaf_bag', n: '„Билкова смес“ (уж за чай)', buy: 56, sell: 74, desc: 'Опаковката пише „за чай“. Чайът в града вече не е същият.' },
+  { id: 'goat_tonic', n: 'Козьи капки „МегаМу“', buy: 78, sell: 100, desc: 'Козите ги обожават. Прекалено много. Не давай на кози.' },
+  { id: 'mystery_powder', n: 'Бяла пудра за поници', buy: 128, sell: 168, desc: 'Поническата индустрия е странна. Много странна.' },
 ];
 
 const Economy = {
@@ -153,7 +153,7 @@ const Economy = {
   newWant() {
     const pool = Math.random() < 0.5 ? Object.keys(ITEMS).filter(k => ITEMS[k].k === 'craft') : Object.keys(ITEMS).filter(k => ITEMS[k].k === 'toy');
     const item = choice(pool), v = ITEMS[item].v * this.saleMult();
-    return { item, max: Math.max(2, Math.round(v * rand(0.9, 1.7))), strikes: 0, counter: null };
+    return { item, max: Math.max(2, Math.round(v * rand(0.8, 1.3))), strikes: 0, counter: null };
   },
   offer(want, price) {
     if (price <= want.max) return { ok: true };
@@ -378,7 +378,7 @@ const Economy = {
     const n = this.animalsInPasture().length;
     if (!n) { UI.toast(Save.data.owned.barn ? 'Няма кого да храниш. Бай Мишо при оградата продава животни.' : 'Първо купи кошара.'); return null; }
     const r = this.feedAnimals();
-    if (!r.hayUsed) { SFX.play('deny'); UI.toast('⚠ Няма сено! Трябват ' + r.need + ' бали за ' + n + ' животни. Купи при бай Мишо (8 лв) или коси трева в полето.', 4600, null, { priority: 3, group: 'farm-hay' }); return r; }
+    if (!r.hayUsed) { SFX.play('deny'); UI.toast('⚠ Няма сено! Трябват ' + r.need + ' бали за ' + n + ' животни. Купи при бай Мишо (12 лв) или коси трева в полето.', 4600, null, { priority: 3, group: 'farm-hay' }); return r; }
     SFX.play('moo');
     UI.toast('🌾 Нахранени ' + r.fed + '/' + n + ' животни (−' + r.hayUsed + ' сено, остават ' + Save.data.farm.hay + ').' +
       (r.missing ? ' ⚠ Сеното не стигна за всички — трябват още ' + r.missing + ' бали (бай Мишо продава).' : ' ' + choice(['Козите са доволни. Засега.', 'Прасето благодари с дълбоко „грю“.', 'Кокошките кудкудякаха три пъти. Това е комплимент.'])),
@@ -447,7 +447,7 @@ const Economy = {
       if (f.hayWarnDay !== Game.day || Game.time - (this._hayWarnT || -999) > 180) {
         f.hayWarnDay = Game.day; this._hayWarnT = Game.time;
         UI.toast('⚠ Иван: „Сеното свърши, шефе! Още ' + report.hayMissing + ' бали трябват, иначе част от животните остават гладни. Бай Мишо продава по 8 лв.“', 5200, null, { priority: 3, group: 'ivan-hay' });
-        if (typeof TG !== 'undefined') TG.notify('Помощникът Иван', 'Сеното не стига за всички ' + report.total + ' животни — трябват още ' + report.hayMissing + ' бали. Купи при бай Мишо при фермата (8 лв/бала) или коси трева.', true);
+        if (typeof TG !== 'undefined') TG.notify('Помощникът Иван', 'Сеното не стига за всички ' + report.total + ' животни — трябват още ' + report.hayMissing + ' бали. Купи при бай Мишо при фермата (12 лв/бала) или коси трева.', true);
       }
     }
     Save.save(); UI.hud();
@@ -604,7 +604,7 @@ const Economy = {
     }
   },
   // ---------- гора: резачка, кон с каруца, дърва ----------
-  WOOD_PRICE: 18, CHAINSAW_PRICE: 450, HORSE_CART_PRICE: 850,
+  WOOD_PRICE: 12, CHAINSAW_PRICE: 450, HORSE_CART_PRICE: 850,
   cartNear(x, y, tiles) {
     tiles = tiles || 7;
     if (Game.driving === 'horseCart') return dist(Game.player.x, Game.player.y, x, y) < tiles * TILE;
@@ -740,13 +740,13 @@ const Cards = {
 
 // ---------- сайт и реклами ----------
 const ADS = [
-  { cost: 15, min: 3, power: 4, label: 'Малка кампания — „споделя се в групата на бабите“' },
-  { cost: 60, min: 8, power: 8, label: 'Средна кампания — „плакати в училището“' },
-  { cost: 250, min: 15, power: 20, label: 'Вирусна — „козата пее в ЛайкБук“' },
-  { cost: 100, min: 2, power: 12, label: 'Пост от инфлуенсъра Коза Фръцка (125 хил. последователи)' },
+  { cost: 35, min: 3, power: 2.2, label: 'Малка кампания — „споделя се в групата на бабите“' },
+  { cost: 130, min: 8, power: 4.5, label: 'Средна кампания — „плакати в училището“' },
+  { cost: 550, min: 15, power: 9, label: 'Вирусна — „козата пее в ЛайкБук“' },
+  { cost: 240, min: 2, power: 6, label: 'Пост от инфлуенсъра Коза Фръцка (125 хил. последователи)' },
 ];
 // маржа за дропшипинг (продава се директно от доставчика)
-const DROPSHIP_COST = { cn_plush: 1.2, cn_ball: 0.8, cn_car: 1.0, cn_robot: 2.4, cn_marker: 0.3, cn_cap: 0.1 };
+const DROPSHIP_COST = { cn_plush: 3.6, cn_ball: 2.4, cn_car: 3.0, cn_robot: 7.2, cn_marker: 0.9, cn_cap: 0.3 };
 const Site = {
   level() { return Math.floor(Save.data.site.sales / 5); },
   trafficMult() { const s = Save.data.site; return (1 + this.level() * 0.25) * (1 + (s.quality || 0) * 0.08) * (Save.data.playtime < s.adUntil ? s.adPower : 1) * (1 + Save.data.rep * 0.01); },
@@ -756,7 +756,7 @@ const Site = {
   canFulfill(o) { return o.status === 'packed' || Economy.total(o.item) > 0 || (Save.data.owned.dropship && DROPSHIP_COST[o.item] !== undefined); },
   newOrder(it, priceMult, ttl, ad) {
     const s = Save.data.site;
-    const o = { id: Date.now() + Math.random(), item: it.item, price: Math.max(1, Math.round(it.price * (priceMult || 1) * rand(0.9, 1.1))), t: ttl || (Save.data.owned.manager ? 600 : 300), buyer: choice(KID_NAMES), status: 'new', ad: !!ad };
+    const o = { id: Date.now() + Math.random(), item: it.item, price: Math.max(1, Math.round(it.price * (priceMult || 1) * rand(0.85, 1.02))), t: ttl || (Save.data.owned.manager ? 600 : 300), buyer: choice(KID_NAMES), status: 'new', ad: !!ad };
     s.orders.push(o);
     return o;
   },
@@ -766,7 +766,7 @@ const Site = {
     if (!s.items.length) return;
     // органични поръчки: темпът расте с трафика (реклама/ниво/качество) и може да
     // ражда няколко поръчки наведнъж при голям трафик — вече няма твърд таван от 5
-    s._acc = (s._acc || 0) + dt * this.trafficMult() / 70;
+    s._acc = (s._acc || 0) + dt * this.trafficMult() / 120;
     let spawned = 0;
     while (s._acc >= 1) {
       s._acc -= 1;
@@ -887,12 +887,12 @@ const SHOP_GOODS = [
   { id: 'motor', name: 'Мотор „Вихър“', price: 1300, desc: 'Най-бързият в града, с километраж. Без товар — само скорост.' },
   { id: 'car', name: 'Кола „Врубон“', price: 900, desc: 'Бърза, червена, два места. Не побира кози.' },
   { id: 'van', name: 'Бус „Тошо Експрес“', price: 1400, desc: 'Само стока, капацитет 99 бр. Вносът без склад се взима с него от митницата. Животни НЕ вози.' },
-  { id: 'chainsaw', name: 'Резачка (моторен трион)', price: 450, desc: 'Реже дърва в гората (на юг по булеварда). Трупа = 18 лв при дърваря.' },
+  { id: 'chainsaw', name: 'Резачка (моторен трион)', price: 450, desc: 'Реже дърва в гората (на юг по булеварда). Трупа = 12 лв при дърваря.' },
   { id: 'horseCart', name: 'Кон с каруца', price: 850, desc: 'Чака те на поляната в гората. Носи 30 трупи, кара се с газ/спирачка/волан.' },
-  { id: 'warehouse', name: 'Склад (сградата до магазина)', price: 800, desc: 'Пази играчки и стока. Учителките не влизат там.' },
-  { id: 'bot', name: 'Бот „Пакетиране 3000“', price: 800, desc: 'Компютърна услуга: опакова поръчките от сайта вместо теб.' },
-  { id: 'manager', name: 'Помощникът Иван (наем)', price: 1500, desc: 'Наем: 40 лв/ден. Събира сам продукцията от животните (рафт/склад), храни ги и изпраща поръчки автоматично.' },
-  { id: 'dropship', name: 'Дропшипинг договор', price: 400, desc: 'Доставчика праща директно на клиента — китайските стоки се изпращат сами.' },
+  { id: 'warehouse', name: 'Склад (сградата до магазина)', price: 1200, desc: 'Пази играчки и стока. Учителките не влизат там.' },
+  { id: 'bot', name: 'Бот „Пакетиране 3000“', price: 1200, desc: 'Компютърна услуга: опакова поръчките от сайта вместо теб.' },
+  { id: 'manager', name: 'Помощникът Иван (наем)', price: 2200, desc: 'Наем: 75 лв/ден. Събира сам продукцията от животните (рафт/склад), храни ги и изпраща поръчки автоматично.' },
+  { id: 'dropship', name: 'Дропшипинг договор', price: 700, desc: 'Доставчика праща директно на клиента — китайските стоки се изпращат сами.' },
 ];
 
 // ---------- търг ----------

@@ -75,7 +75,7 @@ const V5 = {
       returns: spendBy.returns || 0, margin: revenue ? Math.round(gross / revenue * 100) : 0 };
   },
   cashRunway() {
-    const dailyFixed = (typeof Factory !== 'undefined' ? Factory.fixedPerDay() : 0) + (Save.data.owned.manager ? 40 : 0) + 12;
+    const dailyFixed = (typeof Factory !== 'undefined' ? Factory.fixedPerDay() : 0) + (Save.data.owned.manager ? 75 : 0) + 12;
     return dailyFixed ? Math.floor(Save.data.money / dailyFixed) : 99;
   },
   kpi() {
@@ -123,13 +123,13 @@ const V5 = {
     if (g.day === Game.day && g.list.length) return g.list;
     const st = Save.data.stats, s = Save.data.site;
     const pool = [
-      { id: 'sales', label: 'Продай 3 поръчки от сайта', need: 3, reward: 25, base: s.sales || 0, cur: () => Save.data.site.sales || 0 },
-      { id: 'meals', label: 'Яж 2 пъти днес (босът се храни)', need: 2, reward: 10, base: st.meals || 0, cur: () => Save.data.stats.meals || 0 },
-      { id: 'lesson', label: 'Завърши 1 урок в Академията', need: 1, reward: 20, base: st.lessons || 0, cur: () => Save.data.stats.lessons || 0 },
-      { id: 'stock', label: 'Зареди стока/суровини (20 бр.)', need: 20, reward: 15, base: st.stockBought || 0, cur: () => Save.data.stats.stockBought || 0 },
-      { id: 'produce', label: 'Произведи 10 играчки в цеха', need: 10, reward: 30, base: st.produced || 0, cur: () => Save.data.stats.produced || 0 },
-      { id: 'wood', label: 'Продай 15 трупи дърва', need: 15, reward: 20, base: st.woodSold || 0, cur: () => Save.data.stats.woodSold || 0 },
-      { id: 'earn', label: 'Изкарай 100 лв приход днес', need: 100, reward: 20, base: 0, cur: () => Ledger.todaySum('earn') },
+      { id: 'sales', label: 'Продай 3 поръчки от сайта', need: 3, reward: 12, base: s.sales || 0, cur: () => Save.data.site.sales || 0 },
+      { id: 'meals', label: 'Яж 2 пъти днес (босът се храни)', need: 2, reward: 5, base: st.meals || 0, cur: () => Save.data.stats.meals || 0 },
+      { id: 'lesson', label: 'Завърши 1 урок в Академията', need: 1, reward: 10, base: st.lessons || 0, cur: () => Save.data.stats.lessons || 0 },
+      { id: 'stock', label: 'Зареди стока/суровини (20 бр.)', need: 20, reward: 8, base: st.stockBought || 0, cur: () => Save.data.stats.stockBought || 0 },
+      { id: 'produce', label: 'Произведи 10 играчки в цеха', need: 10, reward: 15, base: st.produced || 0, cur: () => Save.data.stats.produced || 0 },
+      { id: 'wood', label: 'Продай 15 трупи дърва', need: 15, reward: 10, base: st.woodSold || 0, cur: () => Save.data.stats.woodSold || 0 },
+      { id: 'earn', label: 'Изкарай 100 лв приход днес', need: 100, reward: 10, base: 0, cur: () => Ledger.todaySum('earn') },
     ];
     // избираме 3 според състоянието: винаги хранене/приход + релевантни
     const picks = [pool[6], pool[1]];
@@ -186,9 +186,9 @@ const V5 = {
     if (Game.day > 1 && Game.day % 7 === 1) {
       const week = this.pnl(7);
       if (week.net > 0) {
-        const tax = Math.max(1, Math.round(week.net * 0.05 * Academy.taxMult()));
+        const tax = Math.max(1, Math.round(week.net * 0.09 * Academy.taxMult()));
         Ledger.spend(tax, 'tax'); Save.data.business.taxPaid += tax;
-        TG.notify('Данъчна служба „Усмивка“', 'Седмичен данък: ' + tax + ' лв (5% от печалбата ' + week.net + ' лв' + (Academy.taxMult() < 1 ? ', с облекчение от курс Финанси' : '') + '). Бизнесът расте, държавата забелязва.');
+        TG.notify('Данъчна служба „Усмивка“', 'Седмичен данък: ' + tax + ' лв (9% от печалбата ' + week.net + ' лв' + (Academy.taxMult() < 1 ? ', с облекчение от курс Финанси' : '') + '). Бизнесът расте, държавата забелязва.');
       }
     }
     this.ensureGoals();
@@ -256,7 +256,7 @@ if (typeof Site !== 'undefined' && Site.trafficMult) {
       const texts = ['Бърза доставка, детето е щастливо!', 'Качеството е топ, ще поръчам пак.', 'Опаковката мирише на гордост.', 'Тошо е бос. Това е ревюто.'];
       b.reviews.unshift({ stars, text: choice(texts), item: o.item, day: Game.day });
       b.reviews = b.reviews.slice(0, 12);
-    } else if (roll > 1 - 0.028 * Academy.returnMult() && Game.time - (b._returnT || -99) > 90) {
+    } else if (roll > 1 - 0.05 * Academy.returnMult() && Game.time - (b._returnT || -99) > 90) {
       b._returnT = Game.time; b.returns++;
       const refund = Math.max(1, Math.round(net * 0.9));
       Ledger.spend(refund, 'returns');
@@ -290,7 +290,7 @@ UI.biz = function () {
     [['Конверсия', k.conv + '%', 'поръчки / посещения'], ['Средна поръчка', k.aov + ' лв', 'AOV'],
      ['Брутен марж (7 дни)', k.margin + '%', 'след COGS'], ['Склад (стойност)', k.stock + ' лв', 'замразени пари'],
      ['Оборот на склад', k.turnover, 'COGS / склад (7 дни)'], ['Връщания', k.returns, 'общо'],
-     ['Данъци платени', Save.data.business.taxPaid + ' лв', '5% седмично от печалбата'], ['Баланс', Save.data.money + ' лв', 'кеш']].forEach(([n, v, note]) =>
+     ['Данъци платени', Save.data.business.taxPaid + ' лв', '9% седмично от печалбата'], ['Баланс', Save.data.money + ' лв', 'кеш']].forEach(([n, v, note]) =>
       grid.appendChild(el('div', 'item', '<b>' + n + '</b><span>' + v + '</span><em>' + note + '</em>')));
     body.appendChild(el('h3', '', 'Доставчици и преговори'));
     body.appendChild(el('p', 'small muted', 'Преговаряй веднъж дневно с всеки доставчик. Успех = трайна отстъпка до −18% (курс Финанси помага). Текуща обща отстъпка включва и академичен бонус.'));
@@ -385,10 +385,10 @@ UI.settings = function (fromMenu) {
   });
 };
 UI.credits = function () {
-  UI.openPanel('credits', '🏆 ИГРАЧКОВИЯТ БОС 4 — v5.4', body => {
-    body.appendChild(el('div', 'with-spr', Sprites.img('cert', 'big') + '<div><b>v5.4 „Лов, оръжия и видими цели“</b><small>Магазин за оръжия „Точен изстрел“ до автосалона: въздушни пушки свободно, ловен курс с уроци и тест отключва ИЖ-27, гладкоцевни и карабини. First-person лов в гората при бай Ловчо (оглеждане ←/→, мерник в центъра), уловът се продава по килограм (кг × цена/кг). Целите се виждат в малък чип и на телефон, известията са драстично по-малко. Плюс всичко от v5.3: животни, мотори, обучение в 9 етапа/31 стъпки, Академия, цех и километраж.</small></div>'));
+  UI.openPanel('credits', '🏆 ИГРАЧКОВИЯТ БОС 4 — v5.5', body => {
+    body.appendChild(el('div', 'with-spr', Sprites.img('cert', 'big') + '<div><b>v5.5 „Лов 2.0, гориво и риболов“</b><small>Ловът е пренаписан: голям четлив дивеч, прицелване във всички посоки, zoom с оптика, люлеене според оръжието, животни, които пасат и бягат при пропуск, и сесия с резултат. Колата, бусът, скутерът и моторът харчат гориво — бензиностанция югоизток (3 лв/литър), индикатор на километража, туба за спешни случаи. Риболов на горското езеро: 3 въдици, стръв, кълване с тайминг, вадене с напрежение, риба по килограм. Икономиката е по-трудна: по-скъп внос и реклами, по-високи заплати/наем/данък — богатството идва от скалиране и курсове. Обучение в 10 етапа/34 стъпки.</small></div>'));
     body.appendChild(el('p', '', 'Игра, която учи на реален бизнес и труд: марж, паричен поток, ROAS/CAC, склад, качество, преговори и дисциплина — с хумор и без скука.'));
     body.appendChild(el('p', 'small muted', 'Всичко в играта е фикция и пародия. „Специалните стоки“, полицията и дилърът Чочо са измислени и не описват реални хора, стоки или дейности.'));
-    body.appendChild(el('p', 'small muted', 'Версия: v5.4 · Ванилия HTML/CSS/JS · Canvas спрайтове, без външни файлове · 3 профила + autosave · PWA (може да се инсталира на телефон).'));
+    body.appendChild(el('p', 'small muted', 'Версия: v5.5 · Ванилия HTML/CSS/JS · Canvas спрайтове, без външни файлове · 3 профила + autosave · PWA (може да се инсталира на телефон).'));
   });
 };

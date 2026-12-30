@@ -62,8 +62,8 @@ const Game = {
         if (Save.data.playtime >= Save.data.forest.trees[key]) { if (MAPS.forest.grid[ty] && MAPS.forest.grid[ty][tx] === 'o') MAPS.forest.grid[ty][tx] = 'T'; delete Save.data.forest.trees[key]; }
         else if (MAPS.forest.grid[ty] && MAPS.forest.grid[ty][tx] === 'T') MAPS.forest.grid[ty][tx] = 'o';
       }
-      if (typeof V52 !== 'undefined') V52.hint('map_forest', '🌲 Гората: бай Кольо е на поляната. Резачка + каруца → трупи по 18 лв.');
-      if (!Save.data.owned.chainsaw || !Save.data.owned.horseCart) setTimeout(() => { if (Game.mapId === 'forest') UI.toast('🌲 Бай Кольо е на поляната на север (следвай пътя): резачка 450 лв + кон с каруца 850 лв. После E до дърво → трупи в каруцата → продай при него по 18 лв.', 5600, null, { priority: 1, group: 'forest-guide' }); }, 600);
+      if (typeof V52 !== 'undefined') V52.hint('map_forest', '🌲 Гората: бай Кольо е на поляната. Резачка + каруца → трупи по 12 лв.');
+      if (!Save.data.owned.chainsaw || !Save.data.owned.horseCart) setTimeout(() => { if (Game.mapId === 'forest') UI.toast('🌲 Бай Кольо е на поляната на север (следвай пътя): резачка 450 лв + кон с каруца 850 лв. После E до дърво → трупи в каруцата → продай при него по 12 лв.', 5600, null, { priority: 1, group: 'forest-guide' }); }, 600);
     }
     if (id === 'home') {
       const want = Save.data.owned.computer ? 'c' : '.';
@@ -192,6 +192,7 @@ class Player {
       this._specKey = specKey;
     }
     const spec = this._spec, inp = Input.driveInput();
+    if (typeof Fuel !== 'undefined' && Fuel.isFuelVehicle(Game.driving) && !Fuel.hasFuel(Game.driving)) { if (inp.gas > 0) Fuel.emptyWarn(Game.driving); inp.gas = 0; if (this.speed <= 8) inp.brake = 0; } // празен резервоар: няма газ/задна, спирачката работи
     this.gas = inp.gas; this.braking = inp.brake > 0 || inp.hand > 0; this.handbrake = inp.hand > 0;
     // воланът се връща плавно към центъра
     this.steer += clamp(inp.steer - this.steer, -dt * 7, dt * 7);
@@ -224,6 +225,7 @@ class Player {
     const moved = Math.hypot(this.x - ox, this.y - oy), wanted = Math.abs(this.speed) * dt;
     this.wheelAngle += (this.speed * dt) / 9; // колелата/спиците се въртят според реалната скорост
     if (typeof V51 !== 'undefined') V51.driveTick(moved, Math.abs(this.speed) * KMH_FACTOR);
+    if (typeof Fuel !== 'undefined') Fuel.consume(Game.driving, moved, speedRatio, inp.gas);
     if (wanted > 1 && moved < wanted * 0.35) { // удар в стена/дърво/сграда
       if (Math.abs(this.speed) > 90) { Game.shake = Math.max(Game.shake, 4); SFX.play('hammer'); UI.toast(choice(['Бум! ' + (Game.driving === 'horseCart' ? 'Конят те гледа осъдително.' : 'Бронята помни.'), 'Стената спечели този рунд. Спирачката е ↓ / S, ръчната — Space.']), 2200); }
       this.speed *= 0.25;
@@ -503,6 +505,11 @@ function findTarget() {
       if (!['vendor', 'farmtrader', 'customs', 'woodtrader', 'ivan'].includes(n.kind)) continue;
       const d = dist(p.x, p.y, n.x, n.y); if (d < 2.6 * TILE) consider(d, { type: 'npc', npc: n, label: n.name });
     }
+    // бензиностанцията се обслужва и от превозното средство (паркирай до колонката, спри и E)
+    if (Game.mapId === 'town' && typeof Fuel !== 'undefined' && Fuel.isFuelVehicle(Game.driving)) {
+      const d = dist(p.x, p.y, 173 * TILE + 16, 67 * TILE + 16);
+      if (d < 4.2 * TILE) consider(d - 25, { type: 'tile', tx: 171, ty: 67, kind: 'fuel', label: '⛽ Бензиностанция — зареди ' + VEHICLE_SPEC[Game.driving].label + ' (' + Fuel.level(Game.driving).toFixed(1) + '/' + Fuel.cap(Game.driving) + ' л)' });
+    }
     // митницата се обслужва и от буса (паркирай до рампата, спри и натисни E)
     if (Game.mapId === 'town') {
       const d = dist(p.x, p.y, 139 * TILE + 16, 35 * TILE + 16);
@@ -576,6 +583,8 @@ function doInteract(t) {
       case 'homeshelf': UI.homeShelf(); return;
       case 'customs': UI.customs(); return;
       case 'woodpile': UI.woodTrader(); return;
+      case 'fuel': UI.fuelStation(); return;
+      case 'fishing': UI.fishingHub(); return;
       case 'counter': if (Game.mapId === 'tavern') UI.tavern(); else if (Game.mapId === 'factory') UI.factory(); else if (Game.mapId === 'bistro') UI.bistro(); else if (Game.mapId === 'salon') UI.salon(); else if (Game.mapId === 'gunshop') UI.gunshop(); else UI.shop(); return;
       case 'kitchen': UI.kitchen(); return;
       case 'podium': UI.auction(); return;
@@ -595,7 +604,7 @@ function doInteract(t) {
   if (t.type === 'toy') startChannel(t);
   if (t.type === 'tree') {
     if (!Save.data.owned.chainsaw) { SFX.play('deny'); UI.toast('Трябва ти резачка (моторен трион) — 450 лв при дърваря бай Кольо на поляната в гората или в магазина.'); return; }
-    if (Save.data.forest.cartWood >= Save.data.forest.cartCap && Economy.count('wood') >= 5) { SFX.play('deny'); UI.toast('Каруцата и раницата са пълни с дърва. Продай ги при бай Кольо (18 лв/трупа).'); return; }
+    if (Save.data.forest.cartWood >= Save.data.forest.cartCap && Economy.count('wood') >= 5) { SFX.play('deny'); UI.toast('Каруцата и раницата са пълни с дърва. Продай ги при бай Кольо (12 лв/трупа).'); return; }
     Game.player.channel = { t: 0, dur: [2.8, 2.1, 1.5][Save.data.forest.sawLevel || 0], kind: 'tree', tx: t.tx, ty: t.ty, sfxT: 0 };
     Game.player.dir = Math.atan2(t.ty * TILE + 16 - Game.player.y, t.tx * TILE + 16 - Game.player.x);
     SFX.play('chainsaw');

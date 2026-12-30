@@ -216,7 +216,7 @@ UI.biz = function () {
     const loan = Save.data.loan;
     const bank = el('div', 'bank-box'); body.appendChild(bank);
     const daysHeld = loan.amount ? Game.day - loan.takenDay : 0;
-    bank.appendChild(el('p', '', loan.amount ? 'Дълг: <b class="money">' + loan.amount + ' лв</b> (' + daysHeld + ' дни · лихва 2%/ден)' + (daysHeld >= 5 ? ' · <b style="color:#ff8a8a">ЛИХВАРЯТ ЗВЪНИ НА ПОЛИЦИЯТА!</b>' : '') : 'Нямаш дълг. Лихвата е 2% на ден — заемай само за сделка с гаранционен печалб.' + (loan.repaid ? ' Отдадено досега: ' + loan.repaid + ' лв.' : '')));
+    bank.appendChild(el('p', '', loan.amount ? 'Дълг: <b class="money">' + loan.amount + ' лв</b> (' + daysHeld + ' дни · лихва 3%/ден)' + (daysHeld >= 5 ? ' · <b style="color:#ff8a8a">ЛИХВАРЯТ ЗВЪНИ НА ПОЛИЦИЯТА!</b>' : '') : 'Нямаш дълг. Лихвата е 3% на ден — заемай само за сделка с гаранционен печалб.' + (loan.repaid ? ' Отдадено досега: ' + loan.repaid + ' лв.' : '')));
     const brow = el('div', 'btn-row'); bank.appendChild(brow);
     [500, 1500, 5000].forEach(amt => brow.appendChild(UI.btn('Заем ' + amt + ' лв', 'primary small', () => {
       Ledger.earn(amt, 'bank'); loan.amount += amt; loan.takenDay = Game.day; SFX.play('coin');
@@ -241,9 +241,9 @@ const Bourse = {
   tick() {
     const b = Save.data.bourse;
     b.prev = Object.assign({}, b.stocks);
-    for (const k in b.stocks) b.stocks[k] = Math.max(2, Math.round(b.stocks[k] * (1 + rand(-0.12, 0.18)) * 100) / 100);
+    for (const k in b.stocks) b.stocks[k] = Math.max(2, Math.round(b.stocks[k] * (1 + rand(-0.16, 0.13)) * 100) / 100);
     if (Math.random() < 0.25) {
-      const k = choice(Object.keys(b.stocks)), f = rand(0.72, 1.42);
+      const k = choice(Object.keys(b.stocks)), f = rand(0.68, 1.32);
       b.stocks[k] = Math.max(2, Math.round(b.stocks[k] * f * 100) / 100);
       const up = f > 1;
       const ev = up ? choice(['вирусно видео с коза', 'дивидент от мандра', 'спечелен обществен поръчки за играчки', 'Фръцка спомена компанията']) : choice(['скандал с развалени яйца', 'одит от групата на бабите', 'паднал рекламен пазар', 'коза изяде отчета']);
@@ -257,10 +257,10 @@ const Bourse = {
   trade(k, qty) {
     const b = Save.data.bourse, price = b.stocks[k];
     if (qty > 0) {
-      const cost = Math.round(price * qty) + 1;
-      if (Save.data.money < cost) { SFX.play('deny'); UI.toast('Нямаш ' + cost + ' лв (с комисионна 1 лв).'); return; }
+      const cost = Math.round(price * qty * 1.03) + 2;
+      if (Save.data.money < cost) { SFX.play('deny'); UI.toast('Нямаш ' + cost + ' лв (с комисионна 3% + 2 лв).'); return; }
       Ledger.spend(cost, 'bourse'); b.own[k] = (b.own[k] || 0) + qty; SFX.play('coin');
-      UI.toast('Купи ' + qty + ' × ' + Bourse.NAMES[k] + ' по ' + price + ' лв (комисионна 1 лв).');
+      UI.toast('Купи ' + qty + ' × ' + Bourse.NAMES[k] + ' по ' + price + ' лв (комисионна 3% + 2 лв).');
     } else {
       const have = b.own[k] || 0; const sell = Math.min(have, -qty);
       if (!sell) { SFX.play('deny'); UI.toast('Нямаш акции от ' + Bourse.NAMES[k] + '.'); return; }
@@ -342,18 +342,18 @@ UI.ptest = function () {
 
 // ---------- внос: Директ.кн + Али Експрес + Али Баба ----------
 const ALIEXPRESS = [
-  { id: 'cn_plush', n: 'Плюшени мечета (10 бр)', qty: 10, price: 12, days: 1, vendor: 'aliex', desc: 'Малки, меки, с леко недоволни лица.' },
-  { id: 'cn_robot', n: 'Роботи (5 бр)', qty: 5, price: 15, days: 2, vendor: 'aliex', desc: 'Мини роботи. 3% пристигат „артистично“ без ръка.' },
-  { id: 'cn_ball', n: 'Топки (15 бр)', qty: 15, price: 8, days: 1, vendor: 'aliex', desc: 'Цветни. Едната цвете „зелено-синьо-може би“.' },
-  { id: 'cn_car', n: 'Колички (10 бр)', qty: 10, price: 9, days: 2, vendor: 'aliex', desc: 'Бързи дребки за писта в двора.' },
-  { id: 'cn_marker', n: 'Бели маркери (30 бр)', qty: 30, price: 6, days: 2, vendor: 'aliex', desc: 'Пишат на всичко, включително на теб.' },
+  { id: 'cn_plush', n: 'Плюшени мечета (10 бр)', qty: 10, price: 38, days: 1, vendor: 'aliex', desc: 'Малки, меки, с леко недоволни лица.' },
+  { id: 'cn_robot', n: 'Роботи (5 бр)', qty: 5, price: 48, days: 2, vendor: 'aliex', desc: 'Мини роботи. 3% пристигат „артистично“ без ръка.' },
+  { id: 'cn_ball', n: 'Топки (15 бр)', qty: 15, price: 26, days: 1, vendor: 'aliex', desc: 'Цветни. Едната цвете „зелено-синьо-може би“.' },
+  { id: 'cn_car', n: 'Колички (10 бр)', qty: 10, price: 30, days: 2, vendor: 'aliex', desc: 'Бързи дребки за писта в двора.' },
+  { id: 'cn_marker', n: 'Бели маркери (30 бр)', qty: 30, price: 22, days: 2, vendor: 'aliex', desc: 'Пишат на всичко, включително на теб.' },
 ];
 const ALIBABA = [
-  { id: 'cn_plush', n: 'Плюшени мечета (300 бр)', qty: 300, price: 90, days: 5, vendor: 'alibaba', defect: 0.08, desc: 'Палета. Фабрична цена. Съседите ще питат.' },
-  { id: 'cn_ball', n: 'Топки (500 бр)', qty: 500, price: 70, days: 6, vendor: 'alibaba', defect: 0.05, desc: 'Контейнер с топки. Наистина.' },
-  { id: 'cn_robot', n: 'Роботи (200 бр)', qty: 200, price: 220, days: 7, vendor: 'alibaba', defect: 0.15, desc: 'Едро. 15% без ръка. Драматично, но евтино.' },
-  { id: 'cn_cap', n: 'Шишени капаци (2000 бр)', qty: 2000, price: 25, days: 5, vendor: 'alibaba', desc: 'Кой събира 2000 капаци? Али Баба.' },
-  { id: 'mystery', n: 'Контейнер „Изненада“ (1 бр)', qty: 1, price: 150, days: 6, vendor: 'alibaba', desc: 'Какво има вътре? Митницата също не знае. Верижен mysterion.', random: true },
+  { id: 'cn_plush', n: 'Плюшени мечета (300 бр)', qty: 300, price: 540, days: 5, vendor: 'alibaba', defect: 0.08, desc: 'Палета. Фабрична цена. Съседите ще питат.' },
+  { id: 'cn_ball', n: 'Топки (500 бр)', qty: 500, price: 420, days: 6, vendor: 'alibaba', defect: 0.05, desc: 'Контейнер с топки. Наистина.' },
+  { id: 'cn_robot', n: 'Роботи (200 бр)', qty: 200, price: 1100, days: 7, vendor: 'alibaba', defect: 0.15, desc: 'Едро. 15% без ръка. Драматично, но евтино.' },
+  { id: 'cn_cap', n: 'Шишени капаци (2000 бр)', qty: 2000, price: 160, days: 5, vendor: 'alibaba', desc: 'Кой събира 2000 капаци? Али Баба.' },
+  { id: 'mystery', n: 'Контейнер „Изненада“ (1 бр)', qty: 1, price: 320, days: 6, vendor: 'alibaba', desc: 'Какво има вътре? Митницата също не знае. Верижен mysterion.', random: true },
 ];
 UI.imports = function (tab) {
   UI.openPanel('imports', '🚚 Внос — едро и дребно', body => {

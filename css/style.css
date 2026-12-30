@@ -982,3 +982,18 @@ body.big-text .tut-text,body.big-text .intro-text{font-size:17.5px}
   .hunt-msg{bottom:calc(92px + env(safe-area-inset-bottom));font-size:13.5px}
 }
 .row-wrap{display:flex;flex-wrap:wrap;gap:8px}
+/* v5.5: лов 2.0 (zoom бутон), риболов (голям главен бутон), гориво */
+.hunt-btn.zoom{background:rgba(30,58,95,.9);border-color:#93c5fd;min-width:64px;font-size:22px}
+.hunt-btn.fish-main{background:linear-gradient(180deg,#0284c7,#075985);border-color:#bae6fd;min-width:min(62vw,300px);min-height:68px;font-size:20px}
+.hunt-controls{flex-wrap:wrap}
+@media(max-width:700px){
+  .hunt-btn.zoom{min-width:54px}
+  .hunt-btn.fish-main{min-width:min(64vw,260px);min-height:64px;font-size:18px}
+  .hunt-controls{gap:7px;left:6px;right:6px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .hunt-btn{min-height:50px}
+  .hunt-btn.fish-main{min-height:54px}
+  .hunt-msg{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .hunt-info{font-size:11.5px}
+}

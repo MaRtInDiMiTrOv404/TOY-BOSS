@@ -124,7 +124,7 @@
       body.appendChild(UI.btn('🏭 Цех за играчки', '', () => UI.factory()));
       body.appendChild(UI.btn('⚙️ Настройки', '', () => UI.settings(false)));
       body.appendChild(UI.btn('🏆 Постижения, колекция и кариера', '', () => UI.achievements()));
-      body.appendChild(UI.btn('🏆 Кредити и версия v5.4', '', () => UI.credits()));
+      body.appendChild(UI.btn('🏆 Кредити и версия v5.5', '', () => UI.credits()));
       body.appendChild(UI.btn('Чийтове (демо)', '', () => UI.cheats()));
       body.appendChild(UI.btn('Запази и изход към менюто', '', () => { persist(); UI.closeAll(); Game.state = 'menu'; $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); refreshSlots(); }));
     });

@@ -189,14 +189,14 @@ const V53 = {
       hayRow.appendChild(el('div', 'shop-name with-spr', Sprites.img('hay') +
         '<div><b>Сено (бала)</b><small>Имаш ' + Save.data.farm.hay + ' · 1 бала храни 2 животни (сеновал: 4) · при Боян в другия град е 5 лв.</small></div>'));
       const hayActs = el('div', 'btn-row');
-      hayActs.appendChild(UI.btn('1 бала · 8 лв', 'primary small', () => V53.buyHay(1), Save.data.money < 8));
-      hayActs.appendChild(UI.btn('10 бали · 75 лв', 'small', () => V53.buyHay(10), Save.data.money < 75));
+      hayActs.appendChild(UI.btn('1 бала · 12 лв', 'primary small', () => V53.buyHay(1), Save.data.money < 12));
+      hayActs.appendChild(UI.btn('10 бали · 110 лв', 'small', () => V53.buyHay(10), Save.data.money < 110));
       hayRow.appendChild(hayActs); list.appendChild(hayRow);
       this.sellSection(body, () => V53.traderPanel());
     }, { cls: 'wide' });
   },
   buyHay(n) {
-    const cost = n >= 10 ? 75 : 8 * n;
+    const cost = n >= 10 ? 110 : 12 * n;
     if (Save.data.money < cost) { SFX.play('deny'); UI.toast('Нямаш ' + cost + ' лв за сено.'); return; }
     Ledger.spend(cost, 'farm'); Save.data.farm.hay += n; SFX.play('coin');
     UI.toast('🌾 +' + n + ' бали сено (имаш ' + Save.data.farm.hay + '). Иван и ти храните от коритото.');
@@ -233,7 +233,7 @@ const V53 = {
         ? choice(['Всички животни са обслужени, шефе — храня, събирам, чистя. Без лимит.', 'Обикалям кошарата животно по животно. Поръчките също летят.'])
         : 'Днес няма заплата, шефе. 40 лв и пак обслужвам всички животни и поръчки.') + '“'));
       if (!Site.ivanActive() && Save.data.owned.manager) body.appendChild(el('div', 'auto-banner warn',
-        '⚠ Иван е без заплата (40 лв/ден) — днес НЕ обслужва ' + sum.total + ' животни и поръчките. Осигури пари до утре сутрин.'));
+        '⚠ Иван е без заплата (75 лв/ден) — днес НЕ обслужва ' + sum.total + ' животни и поръчките. Осигури пари до утре сутрин.'));
       body.appendChild(el('p', '', '📦 Поръчки днес: <b>' + ivan.n + '</b> · приход <b class="money">+' + ivan.sum + ' лв</b> · чакащи: <b>' + s.orders.length + '</b>' +
         (s.orders.length && !s.orders.some(o => Site.canFulfill(o)) ? ' — ⚠ няма стока за тях!' : '')));
       const farmItems = Object.keys(f.items || {}).map(id => Economy.itemName(id) + ' ×' + f.items[id]).join(', ');
@@ -241,7 +241,7 @@ const V53 = {
         (f.cleaned ? ' · почистена кошара ×' + f.cleaned : '') + ' · чистота сега ' + sum.clean + '%.'));
       body.appendChild(el('p', 'muted small',
         'Иван минава през ВСИЧКИ ' + sum.total + ' животни: храни със сено (най-гладните първо), събира цялата готова продукция без лимит и чисти кошарата. ' +
-        'Ако сеното свърши, предупреждава веднага — купи при бай Мишо (8 лв/бала). ' + esc(this.breedLine())));
+        'Ако сеното свърши, предупреждава веднага — купи при бай Мишо (12 лв/бала). ' + esc(this.breedLine())));
       const row = el('div', 'btn-row');
       row.appendChild(UI.btn('🐐 Кошарата (' + sum.total + '/' + sum.cap + ')', 'primary', () => UI.farm()));
       row.appendChild(UI.btn('📊 Бизнес център', '', () => UI.biz()));
@@ -278,7 +278,7 @@ const V53 = {
       V52.hint('salon53', '🏍 Автосалонът: скутер 400 лв и мотор 1300 лв. ↑ газ · ↓ спирачка · ←/→ завиване. Без товар, само скорост.');
     }
     if (Game.mapId === 'town' && ty > 72 && tx > 45 && tx < 75) {
-      V52.hint('forest53', '🌲 Гората е на юг по булеварда (табели 🌲 ГОРА ↓). Бай Кольо: резачка 450 лв, кон с каруца 850 лв, трупи по 18 лв.');
+      V52.hint('forest53', '🌲 Гората е на юг по булеварда (табели 🌲 ГОРА ↓). Бай Кольо: резачка 450 лв, кон с каруца 850 лв, трупи по 12 лв.');
     }
     if (Game.driving === 'scooter' || Game.driving === 'motor') {
       V52.hint('moto53', '🏍 ↑ газ · ↓ спирачка · ←/→ завиване · Space ръчна · H клаксон. Километражът е долу вдясно; спри и E за слизане.');

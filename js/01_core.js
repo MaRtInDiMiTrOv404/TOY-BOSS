@@ -50,6 +50,10 @@ const SFX = {
       case 'msg': this.tone(520, 880, 0.08, 'sine', 0.1); break;
       case 'tg': this.tone(880, 880, 0.08, 'sine', 0.1); this.tone(1174, 1174, 0.14, 'sine', 0.1, 0.09); break;
       case 'pop': this.tone(300, 520, 0.07, 'sine', 0.09); break;
+      case 'shot': this.tone(220, 40, 0.22, 'sawtooth', 0.22); this.tone(900, 120, 0.12, 'square', 0.14); break;
+      case 'airshot': this.tone(700, 180, 0.1, 'triangle', 0.12); break;
+      case 'splash': this.tone(420, 140, 0.28, 'sine', 0.1); this.tone(800, 300, 0.18, 'triangle', 0.06, 0.05); break;
+      case 'reel': this.tone(1200, 1500, 0.05, 'square', 0.04); break;
       case 'whoosh': this.tone(500, 120, 0.22, 'sine', 0.06); break;
       case 'siren': for (let i = 0; i < 4; i++) this.tone(i % 2 ? 740 : 560, i % 2 ? 740 : 560, 0.22, 'square', 0.05, i * 0.22); break;
       case 'jaildoor': this.tone(140, 60, 0.3, 'square', 0.12); this.tone(320, 150, 0.16, 'square', 0.08, 0.3); break;
@@ -162,7 +166,7 @@ const Save = {
       loan: { amount: 0, takenDay: 0, repaid: 0 },
       petsDay: 0, rain: false, music: true, sfx: true,
       // ---- v5.0: академия, цех, храна, бизнес, tutorial (мигрират се за стари сейфове) ----
-      version: 5.4,
+      version: 5.5,
       settings: { quality: 'auto', mentor: true, bigText: false, showFps: false, reduceMotion: false, notify: 'less' },
       needs: { hunger: 100, energy: 100, meals: 0, warned30: false, warned15: false },
       academy: { tracks: { marketing: { level: 0, lessons: {}, best: {} }, shop: { level: 0, lessons: {}, best: {} }, production: { level: 0, lessons: {}, best: {} }, finance: { level: 0, lessons: {}, best: {} } }, certs: [] },
@@ -182,6 +186,8 @@ const Save = {
       v53: { stats: { animalsBought: 0, animalsSold: 0, animalsBorn: 0, ivanServed: 0, motoKm: 0, bizSeen: 0 } },
       // ---- v5.4: магазин за оръжия, ловен курс, first-person лов, улов по кг ----
       v54: { weapons: {}, ammo: { pellets: 0, shells: 0, bullets22: 0, bullets308: 0 }, course: { enrolled: false, lessons: {}, cert: false, best: 0 }, catch: [], stats: { shots: 0, hits: 0, caught: 0, soldKg: 0, soldValue: 0, hunts: 0 } },
+      // ---- v5.5: гориво (литри по превозно средство + туби), риболов (въдици/стръв/улов) ----
+      v55: { fuel: { car: 40, van: 55, scooter: 6, motor: 12 }, cans: 0, lowWarn: {}, rods: {}, bait: { worm: 0, corn: 0, lure: 0 }, fishCatch: [], stats: { fuelBought: 0, fuelUsed: 0, cansUsed: 0, fishCaught: 0, fishSoldKg: 0, fishSoldValue: 0, casts: 0 } },
       stats: { sales: 0, ads: 0, lessons: 0, meals: 0, produced: 0, woodSold: 0, stockBought: 0, earnTotal: 0, spendTotal: 0 },
       lastSeen: 0,
       pos: { map: 'town', x: 75 * TILE, y: 40 * TILE },
@@ -253,7 +259,7 @@ const Save = {
       this.data.logistics = Object.assign(this.defaults().logistics, d.logistics || {});
       this.data.ivanFarm = Object.assign(this.defaults().ivanFarm, d.ivanFarm || {});
       this.data.forest = Object.assign(this.defaults().forest, d.forest || {});
-      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats', 'v51', 'vehiclePaint', 'v52', 'v53', 'v54']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
+      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats', 'v51', 'vehiclePaint', 'v52', 'v53', 'v54', 'v55']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
       for (const k of ['cn', 'wh', 'jobsDone', 'job', 'cardgame']) if (d[k] !== undefined) this.data[k] = d[k];
       if (Array.isArray(d.cards)) this.data.cards = d.cards;
       // предпазители за липсващи/повредени масиви от стари сейфове
@@ -344,7 +350,7 @@ const Save = {
       if (!this.data.v52.tut.rewarded || typeof this.data.v52.tut.rewarded !== 'object') this.data.v52.tut.rewarded = {};
       if (!this.data.v52.seen || typeof this.data.v52.seen !== 'object' || Array.isArray(this.data.v52.seen)) this.data.v52.seen = {};
       if (!this.data.v52.chapters || typeof this.data.v52.chapters !== 'object' || Array.isArray(this.data.v52.chapters)) this.data.v52.chapters = {};
-      this.data.v52.tut.step = clamp(Math.round(this.data.v52.tut.step || 0), 0, 31);
+      this.data.v52.tut.step = clamp(Math.round(this.data.v52.tut.step || 0), 0, 34);
       this.data.v52.tut.done = !!this.data.v52.tut.done;
       this.data.v52.tut.started = !!this.data.v52.tut.started;
       this.data.v52.tut.later = !!this.data.v52.tut.later;
@@ -387,7 +393,25 @@ const Save = {
           this.data.v52.tut.step = 27; this.data.v52.tut.done = false; this.data.v52.tut.started = true; this.data.v52.tut.later = false;
         }
       }
-      this.data.version = 5.4;
+      // v5.5: гориво + риболов. Стар сейф: резервоарите започват ПЪЛНИ, пари/имущество не се пипат.
+      const hadV55 = !!(d.v55 && typeof d.v55 === 'object');
+      const V55 = this.data.v55, FUEL_CAP55 = { car: 40, van: 55, scooter: 6, motor: 12 };
+      if (!V55.fuel || typeof V55.fuel !== 'object') V55.fuel = {};
+      for (const k in FUEL_CAP55) V55.fuel[k] = hadV55 && isFinite(+V55.fuel[k]) ? clamp(+V55.fuel[k], 0, FUEL_CAP55[k]) : FUEL_CAP55[k];
+      V55.cans = Math.max(0, Math.floor(+V55.cans || 0));
+      if (!V55.lowWarn || typeof V55.lowWarn !== 'object' || Array.isArray(V55.lowWarn)) V55.lowWarn = {};
+      if (!V55.rods || typeof V55.rods !== 'object' || Array.isArray(V55.rods)) V55.rods = {};
+      if (!V55.bait || typeof V55.bait !== 'object') V55.bait = {};
+      for (const k of ['worm', 'corn', 'lure']) V55.bait[k] = Math.max(0, Math.floor(+V55.bait[k] || 0));
+      if (!Array.isArray(V55.fishCatch)) V55.fishCatch = [];
+      V55.fishCatch = V55.fishCatch.filter(c => c && c.sp && isFinite(+c.kg) && +c.kg > 0).slice(0, 80)
+        .map(c => ({ sp: String(c.sp), kg: Math.round(+c.kg * 100) / 100, price: Math.max(0, Math.round(+c.price || 0)), value: Math.max(0, Math.round(+c.value || 0)), day: Math.max(1, Math.floor(+c.day || 1)) }));
+      if (!V55.stats || typeof V55.stats !== 'object') V55.stats = {};
+      for (const k of ['fuelBought', 'fuelUsed', 'cansUsed', 'fishCaught', 'fishSoldKg', 'fishSoldValue', 'casts']) V55.stats[k] = Math.max(0, +V55.stats[k] || 0);
+      if (!hadV55 && this.data.v52.tut.done && this.data.v52.tut.step >= 31) {
+        this.data.v52.tut.step = 31; this.data.v52.tut.done = false; this.data.v52.tut.started = true; this.data.v52.tut.later = false;
+      }
+      this.data.version = 5.5;
       if (!this.data.site.ivan || typeof this.data.site.ivan !== 'object') this.data.site.ivan = { n: 0, sum: 0 };
       if (!this.data.inv || typeof this.data.inv !== 'object') this.data.inv = {};
       if (!this.data.wh || typeof this.data.wh !== 'object') this.data.wh = {};

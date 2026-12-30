@@ -7,11 +7,11 @@
 
 // ---------- цех ----------
 const FACTORY_MACHINES = {
-  table: { n: 'Ръчна работна маса', sprite: 'machine_table', price: 600, sec: 42, quality: 0.84, maint: 4, desc: 'Евтина и бавна. За начало и за душата.' },
-  press: { n: 'Пластмасова преса', sprite: 'machine_press', price: 1800, sec: 24, quality: 0.91, maint: 11, desc: 'Бърза за топки, кубчета и патенца.' },
-  printer: { n: '3D принтер „ТошоЛейър“', sprite: 'machine_printer', price: 3500, sec: 15, quality: 0.965, maint: 19, desc: 'Точни детайли, малко дефекти.' },
-  robotline: { n: 'Робот линия', sprite: 'machine_robotline', price: 9000, sec: 8, quality: 0.987, maint: 44, desc: 'Фабрика в миниатюра. Скъпа поддръжка, огромна скорост.' },
-  packer: { n: 'Опаковъчна машина', sprite: 'machine_packer', price: 2200, sec: 0, quality: 0.03, maint: 9, desc: 'Не произвежда сама: +3% качество и +12% скорост на целия цех, по-малко връщания.' },
+  table: { n: 'Ръчна работна маса', sprite: 'machine_table', price: 600, sec: 42, quality: 0.84, maint: 7, desc: 'Евтина и бавна. За начало и за душата.' },
+  press: { n: 'Пластмасова преса', sprite: 'machine_press', price: 1800, sec: 24, quality: 0.91, maint: 32, desc: 'Бърза за топки, кубчета и патенца.' },
+  printer: { n: '3D принтер „ТошоЛейър“', sprite: 'machine_printer', price: 3500, sec: 15, quality: 0.965, maint: 32, desc: 'Точни детайли, малко дефекти.' },
+  robotline: { n: 'Робот линия', sprite: 'machine_robotline', price: 9000, sec: 8, quality: 0.987, maint: 75, desc: 'Фабрика в миниатюра. Скъпа поддръжка, огромна скорост.' },
+  packer: { n: 'Опаковъчна машина', sprite: 'machine_packer', price: 2200, sec: 0, quality: 0.03, maint: 15, desc: 'Не произвежда сама: +3% качество и +12% скорост на целия цех, по-малко връщания.' },
 };
 const FACTORY_PRODUCTS = {
   made_ball: { recipe: { raw_plastic: 2, raw_packaging: 1 }, importCost: 0.4 },
@@ -21,7 +21,7 @@ const FACTORY_PRODUCTS = {
   made_puzzle: { recipe: { raw_plastic: 2, raw_paint: 2, raw_packaging: 1 }, importCost: 1.6 },
   made_robot: { recipe: { raw_plastic: 3, raw_electronics: 2, raw_packaging: 1 }, importCost: 2.6 },
 };
-const RAW_BASE = { raw_plastic: 1.2, raw_fabric: 2.0, raw_electronics: 4.5, raw_packaging: 0.5, raw_paint: 1.0 };
+const RAW_BASE = { raw_plastic: 2.3, raw_fabric: 3.8, raw_electronics: 8.5, raw_packaging: 1.0, raw_paint: 1.9 };
 const RAW_SUPPLIERS = [
   { id: 'local', n: 'Местен склад „Бързия“', mult: 1.15, days: 0, defect: 0.01, desc: 'Веднага, надежден, малко по-скъп.' },
   { id: 'bulk', n: 'Едро „Палета & Ко“', mult: 0.88, days: 2, defect: 0.04, desc: 'По-евтино, пристига след 2 дни.' },
@@ -37,9 +37,9 @@ const Factory = {
     for (const id in FACTORY_MACHINES) { const mm = this.machine(id); m += mm.n * FACTORY_MACHINES[id].maint * (1 + mm.lvl * 0.35); }
     return Math.round(m * Academy.maintMult());
   },
-  rentPerDay() { return this.F().rented ? Math.round(120 * Academy.rentMult()) : 0; },
-  wagePerDay() { return this.F().workers * 55; },
-  fixedPerDay() { return this.rentPerDay() + this.maintPerDay() + this.wagePerDay() + (this.has() ? 15 : 0); },
+  rentPerDay() { return this.F().rented ? Math.round(190 * Academy.rentMult()) : 0; },
+  wagePerDay() { return this.F().workers * 85; },
+  fixedPerDay() { return this.rentPerDay() + this.maintPerDay() + this.wagePerDay() + (this.has() ? 35 : 0); },
   // бройки в секунда и средно качество
   rate() {
     let r = 0, qSum = 0;
@@ -83,13 +83,13 @@ const Factory = {
     const f = this.F();
     if (this.has()) return false;
     if (kind === 'buy') {
-      if (Save.data.money < 6000) { SFX.play('deny'); UI.toast('Цехът струва 6000 лв. Наеми го първо (800 лв депозит + 120 лв/ден).'); return false; }
+      if (Save.data.money < 6000) { SFX.play('deny'); UI.toast('Цехът струва 6000 лв. Наеми го първо (800 лв депозит + 190 лв/ден).'); return false; }
       Ledger.spend(6000, 'factory'); f.owned = true; f.rented = false;
       UI.toast('🏭 Цехът е ТВОЙ! Без наем, само ток и поддръжка. Купи машини и суровини.', 5200);
     } else {
-      if (Save.data.money < 800) { SFX.play('deny'); UI.toast('Депозитът за наем е 800 лв (+120 лв/ден).'); return false; }
+      if (Save.data.money < 800) { SFX.play('deny'); UI.toast('Депозитът за наем е 800 лв (+190 лв/ден).'); return false; }
       Ledger.spend(800, 'factory'); f.rented = true; f.rentDay = Game.day;
-      UI.toast('🏭 Нае цеха: депозит 800 лв, наем 120 лв/ден. Купи машини и суровини — производството плаща наема.', 5200);
+      UI.toast('🏭 Нае цеха: депозит 800 лв, наем 190 лв/ден. Купи машини и суровини — производството плаща наема.', 5200);
     }
     Save.news('Цех за играчки: ' + (f.owned ? 'купен' : 'нает') + '.');
     SFX.play('coin'); Save.save(); UI.hud();
@@ -117,7 +117,7 @@ const Factory = {
   upgradeMachine(id) {
     const def = FACTORY_MACHINES[id], mm = this.machine(id);
     if (!mm.n || mm.lvl >= 3) return false;
-    const cost = Math.round(def.price * 0.55 * (mm.lvl + 1));
+    const cost = Math.round(def.price * 0.7 * (mm.lvl + 1));
     if (Save.data.money < cost) { SFX.play('deny'); UI.toast('Ъпгрейдът струва ' + cost + ' лв.'); return false; }
     Ledger.spend(cost, 'factory');
     this.F().machines[id].lvl++;
@@ -128,10 +128,10 @@ const Factory = {
   hire() {
     const f = this.F();
     if (f.workers >= 6) { UI.toast('Максимум 6 работници в този цех.'); return false; }
-    if (Save.data.money < 200) { SFX.play('deny'); UI.toast('Наемането струва 200 лв (обучение + екип). Надницата е 55 лв/ден.'); return false; }
-    Ledger.spend(200, 'wages'); f.workers++;
+    if (Save.data.money < 320) { SFX.play('deny'); UI.toast('Наемането струва 320 лв (обучение + екип). Надницата е 85 лв/ден.'); return false; }
+    Ledger.spend(320, 'wages'); f.workers++;
     SFX.play('coin'); Save.save();
-    UI.toast('🧑‍🏭 Работник №' + f.workers + ' е нает: +32% скорост, надница 55 лв/ден.', 3800);
+    UI.toast('🧑‍🏭 Работник №' + f.workers + ' е нает: +32% скорост, надница 85 лв/ден.', 3800);
     return true;
   },
   fire() { const f = this.F(); if (f.workers > 0) { f.workers--; Save.save(); UI.toast('Работникът е освободен. Надниците намаляват.'); return true; } return false; },
@@ -240,9 +240,9 @@ UI.factory = function () {
       body.appendChild(el('div', 'with-spr', Sprites.img('factory', 'big') + '<div><b>Собствено производство</b><small>Купи/наеми цеха в индустриалния район, сложи машини, купи суровини и произвеждай играчки с твой бранд — по-качествени и по-скъпи от вноса. Готовата продукция отива на рафта/в склада и се продава през сайта.</small></div>'));
       body.appendChild(el('p', 'muted', 'Себестойност срещу внос: цехово мече ~' + Factory.unitCost('made_plush').toFixed(1) + ' лв, продава се ~18 лв; вносното е ~0.7 лв, но се продава ~6 лв и чака митница. Маржът и брандът решават.'));
       const row = el('div', 'btn-row'); body.appendChild(row);
-      row.appendChild(UI.btn('Наеми: 800 лв депозит + 120 лв/ден', 'primary', () => { if (Factory.acquire('rent')) UI.factory(); }));
+      row.appendChild(UI.btn('Наеми: 800 лв депозит + 190 лв/ден', 'primary', () => { if (Factory.acquire('rent')) UI.factory(); }));
       row.appendChild(UI.btn('Купи: 6000 лв (без наем)', '', () => { if (Factory.acquire('buy')) UI.factory(); }));
-      body.appendChild(el('p', 'small muted', 'Машини: ръчна маса 600 · преса 1800 · 3D принтер 3500 · робот линия 9000 · опаковъчна 2200 лв. Работници: 200 лв наемане + 55 лв/ден. Курсът „Производство“ сваля дефектите.'));
+      body.appendChild(el('p', 'small muted', 'Машини: ръчна маса 600 · преса 1800 · 3D принтер 3500 · робот линия 9000 · опаковъчна 2200 лв. Работници: 320 лв наемане + 85 лв/ден. Курсът „Производство“ сваля дефектите.'));
       return;
     }
     body.appendChild(el('div', 'auto-banner ok', '🏭 ' + (f.owned ? 'Собствен цех' : 'Нает цех (' + Factory.rentPerDay() + ' лв/ден)') + ' · скорост <b>' + Math.round(r.perSec * 60) + ' бр/мин</b> · качество <b>' + Math.round(r.quality * 100) + '%</b> · работници <b>' + f.workers + '</b> · произведени <b>' + f.produced + '</b> · дефекти <b>' + f.defects + '</b> · фиксирани разходи <b>' + Factory.fixedPerDay() + ' лв/ден</b>'));
@@ -292,7 +292,7 @@ UI.factory = function () {
       row.appendChild(el('div', 'shop-name with-spr', Sprites.img(def.sprite) + '<div><b>' + def.n + (mm.n ? ' ×' + mm.n + ' · ниво ' + mm.lvl : '') + '</b><small>' + def.desc + (def.sec ? ' ' + def.sec + ' сек/бр, качество ' + Math.round(def.quality * 100) + '%,' : '') + ' поддръжка ' + def.maint + ' лв/ден.</small></div>'));
       const acts = el('div', 'btn-row');
       acts.appendChild(UI.btn('Купи ' + def.price + ' лв', 'primary small', () => { Factory.buyMachine(id); UI.factory(); }));
-      if (mm.n && mm.lvl < 3) acts.appendChild(UI.btn('Ъпгрейд ' + Math.round(def.price * 0.55 * (mm.lvl + 1)) + ' лв', 'small', () => { Factory.upgradeMachine(id); UI.factory(); }));
+      if (mm.n && mm.lvl < 3) acts.appendChild(UI.btn('Ъпгрейд ' + Math.round(def.price * 0.7 * (mm.lvl + 1)) + ' лв', 'small', () => { Factory.upgradeMachine(id); UI.factory(); }));
       row.appendChild(acts); mlist.appendChild(row);
     }
     const wrow = el('div', 'btn-row'); body.appendChild(wrow);
@@ -305,11 +305,11 @@ UI.factory = function () {
 // ---------- хранене ----------
 const Food = {
   EDIBLE: {
-    banitsa: { hunger: 32, energy: 6, price: 5 }, sandwich: { hunger: 38, energy: 8, price: 6 },
-    soup: { hunger: 52, energy: 12, price: 9 }, pizza: { hunger: 85, energy: 18, price: 16 },
-    salad: { hunger: 30, energy: 16, price: 8 }, juice: { hunger: 10, energy: 14, price: 4 },
-    coffee: { hunger: 2, energy: 30, price: 5 }, cake: { hunger: 22, energy: 12, price: 7 },
-    omelette: { hunger: 48, energy: 14, price: 8 }, warm_milk: { hunger: 24, energy: 20, price: 6 },
+    banitsa: { hunger: 32, energy: 6, price: 8 }, sandwich: { hunger: 38, energy: 8, price: 10 },
+    soup: { hunger: 52, energy: 12, price: 14 }, pizza: { hunger: 85, energy: 18, price: 26 },
+    salad: { hunger: 30, energy: 16, price: 13 }, juice: { hunger: 10, energy: 14, price: 7 },
+    coffee: { hunger: 2, energy: 30, price: 8 }, cake: { hunger: 22, energy: 12, price: 11 },
+    omelette: { hunger: 48, energy: 14, price: 13 }, warm_milk: { hunger: 24, energy: 20, price: 10 },
     egg: { hunger: 8, energy: 4 }, milk: { hunger: 16, energy: 10 }, cowmilk: { hunger: 20, energy: 12 },
     cheese: { hunger: 30, energy: 10 }, eggbox: { hunger: 40, energy: 10 },
   },
@@ -471,7 +471,7 @@ UI.salon = function () {
 UI.woodTrader = function () {
   UI.openPanel('woodtrader', '🪵 Дърварят бай Кольо — гората', body => {
     const F = Save.data.forest, inBag = Economy.count('wood'), total = F.cartWood + inBag;
-    body.appendChild(el('p', 'big', '„' + choice(['Дърва! Режеш с резачка, товариш каруцата, аз плащам 18 лв на трупа. Договорите плащат повече.', 'Конят е добър, каруцата — здрава, гората — пълна. Останалото е твое.']) + '“'));
+    body.appendChild(el('p', 'big', '„' + choice(['Дърва! Режеш с резачка, товариш каруцата, аз плащам 12 лв на трупа. Договорите плащат повече.', 'Конят е добър, каруцата — здрава, гората — пълна. Останалото е твое.']) + '“'));
     body.appendChild(el('p', 'muted', 'Каруца: <b>' + F.cartWood + '/' + F.cartCap + ' трупи</b> · в раницата: <b>' + inBag + '/5</b> · отрязани дървета: ' + F.chopped + ' · продадени: ' + F.sold + ' (' + F.earned + ' лв) · изпълнени договори: ' + (F.contractsDone || 0)));
     const list = el('div', 'shop-list'); body.appendChild(list);
     const gear = [
@@ -509,10 +509,10 @@ UI.woodTrader = function () {
       body.appendChild(el('p', '', '📜 Договор: <b>' + (C.have || 0) + '/' + C.qty + ' трупи</b> по <b>' + C.price + ' лв</b> (вместо 18) + бонус ' + C.bonus + ' лв · срок: ден ' + C.deadline + ' (днес е ден ' + Game.day + '). Продавай тук — договорните трупи се броят първи.'));
     } else {
       if (C && !C.done && Game.day > C.deadline) body.appendChild(el('p', 'muted small', 'Предишният договор изтече. Бай Кольо не се сърди — много.'));
-      body.appendChild(UI.btn('📜 Вземи договор: 60 трупи по 24 лв + 150 лв бонус (5 дни)', 'primary', () => {
-        F.contract = { qty: 60, have: 0, price: 24, bonus: 150, deadline: Game.day + 5, done: false };
+      body.appendChild(UI.btn('📜 Вземи договор: 60 трупи по 16 лв + 80 лв бонус (5 дни)', 'primary', () => {
+        F.contract = { qty: 60, have: 0, price: 16, bonus: 80, deadline: Game.day + 5, done: false };
         Save.save(); SFX.play('coin');
-        UI.toast('📜 Договор сключен: 60 трупи по 24 лв + 150 лв бонус до ден ' + F.contract.deadline + '. Режи, товари, продавай!', 4600);
+        UI.toast('📜 Договор сключен: 60 трупи по 16 лв + 80 лв бонус до ден ' + F.contract.deadline + '. Режи, товари, продавай!', 4600);
         UI.woodTrader();
       }));
     }

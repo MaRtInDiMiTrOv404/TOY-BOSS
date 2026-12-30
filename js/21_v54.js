@@ -7,55 +7,55 @@
 
 // ---------- данни: оръжия, боеприпаси, дивеч ----------
 const WEAPONS = [
-  { id: 'air_sparrow', cls: 'air', icon: '🎯', n: 'Въздушна пушка „Врабче“ 4.5 мм', price: 180, power: 1, acc: 0.55, mag: 1, reload: 1.1, ammo: 'pellets', desc: 'Евтин старт за птици. Един изстрел, после презареждане.' },
-  { id: 'air_hawk', cls: 'air', icon: '🎯', n: 'Въздушна пушка „Сокол“ PCP', price: 450, power: 2, acc: 0.75, mag: 8, reload: 0.5, ammo: 'pellets', desc: 'Магазин 8 чашки, точна и бърза. Взима и фазан.' },
-  { id: 'air_eagle', cls: 'air', icon: '🎯', n: 'Въздушна пушка „Орел“ PRO', price: 850, power: 3, acc: 0.9, mag: 12, reload: 0.35, ammo: 'pellets', desc: 'Най-точната въздушна. Птиците нямат шанс.' },
-  { id: 'izh27', cls: 'smooth', icon: '🔫', n: 'ИЖ-27 (гладкоцевна, 12 кал.)', price: 1200, power: 5, acc: 0.7, mag: 2, reload: 1.6, ammo: 'shells', desc: 'Класическата двуцевка. Заек, лисица, язовец, патица.' },
-  { id: 'hatsan', cls: 'smooth', icon: '🔫', n: 'Хатсан „Ескорт“ (помпа, 12 кал.)', price: 1500, power: 6, acc: 0.76, mag: 5, reload: 1.2, ammo: 'shells', desc: '5 патрона, по-силна. Взима и сърна отблизо.' },
-  { id: 'baikal', cls: 'smooth', icon: '🔫', n: 'Байкал МР-155 (полуавтомат)', price: 1900, power: 7, acc: 0.82, mag: 5, reload: 0.9, ammo: 'shells', desc: 'Бърза и силна гладкоцевна за сериозен лов.' },
-  { id: 'carbine22', cls: 'carbine', icon: '🔭', n: 'Карабина .22 LR „Точност“', price: 1600, power: 4, acc: 0.92, mag: 10, reload: 0.8, ammo: 'bullets22', desc: 'Много точна. Птици, заек и лисица отдалеч.' },
-  { id: 'carbine308', cls: 'carbine', icon: '🔭', n: 'Карабина .308 „Елен“', price: 2800, power: 9, acc: 0.95, mag: 5, reload: 1.1, ammo: 'bullets308', desc: 'За едър дивеч: сърна, дива свиня, елен, вълк.' },
-  { id: 'carbine_pro', cls: 'carbine', icon: '🔭', n: 'Карабина „Снайпер Бос“ .30-06', price: 4500, power: 12, acc: 0.98, mag: 5, reload: 1.0, ammo: 'bullets308', desc: 'Върхът. Нищо в гората не е прекалено голямо.' },
+  { id: 'air_sparrow', cls: 'air', icon: '🎯', n: 'Въздушна пушка „Врабче“ 4.5 мм', price: 240, power: 1, acc: 0.55, mag: 1, reload: 1.1, ammo: 'pellets', desc: 'Евтин старт за птици. Един изстрел, после презареждане.' },
+  { id: 'air_hawk', cls: 'air', icon: '🎯', n: 'Въздушна пушка „Сокол“ PCP', price: 590, power: 2, acc: 0.75, mag: 8, reload: 0.5, ammo: 'pellets', desc: 'Магазин 8 чашки, точна и бърза. Взима и фазан.' },
+  { id: 'air_eagle', cls: 'air', icon: '🎯', n: 'Въздушна пушка „Орел“ PRO', price: 1100, power: 3, acc: 0.9, mag: 12, reload: 0.35, ammo: 'pellets', desc: 'Най-точната въздушна. Птиците нямат шанс.' },
+  { id: 'izh27', cls: 'smooth', icon: '🔫', n: 'ИЖ-27 (гладкоцевна, 12 кал.)', price: 1550, power: 5, acc: 0.7, mag: 2, reload: 1.6, ammo: 'shells', desc: 'Класическата двуцевка. Заек, лисица, язовец, патица.' },
+  { id: 'hatsan', cls: 'smooth', icon: '🔫', n: 'Хатсан „Ескорт“ (помпа, 12 кал.)', price: 1950, power: 6, acc: 0.76, mag: 5, reload: 1.2, ammo: 'shells', desc: '5 патрона, по-силна. Взима и сърна отблизо.' },
+  { id: 'baikal', cls: 'smooth', icon: '🔫', n: 'Байкал МР-155 (полуавтомат)', price: 2450, power: 7, acc: 0.82, mag: 5, reload: 0.9, ammo: 'shells', desc: 'Бърза и силна гладкоцевна за сериозен лов.' },
+  { id: 'carbine22', cls: 'carbine', icon: '🔭', n: 'Карабина .22 LR „Точност“', price: 2100, power: 4, acc: 0.92, mag: 10, reload: 0.8, ammo: 'bullets22', desc: 'Много точна. Птици, заек и лисица отдалеч.' },
+  { id: 'carbine308', cls: 'carbine', icon: '🔭', n: 'Карабина .308 „Елен“', price: 3650, power: 9, acc: 0.95, mag: 5, reload: 1.1, ammo: 'bullets308', desc: 'За едър дивеч: сърна, дива свиня, елен, вълк.' },
+  { id: 'carbine_pro', cls: 'carbine', icon: '🔭', n: 'Карабина „Снайпер Бос“ .30-06', price: 5900, power: 12, acc: 0.98, mag: 5, reload: 1.0, ammo: 'bullets308', desc: 'Върхът. Нищо в гората не е прекалено голямо.' },
 ];
 const AMMO = {
-  pellets: { n: 'Чашки 4.5 мм', pack: 50, price: 10, icon: '🫧' },
-  shells: { n: 'Патрони 12 кал.', pack: 10, price: 35, icon: '🧨' },
-  bullets22: { n: 'Патрони .22 LR', pack: 20, price: 30, icon: '🔩' },
-  bullets308: { n: 'Патрони .308', pack: 10, price: 60, icon: '🔩' },
+  pellets: { n: 'Чашки 4.5 мм', pack: 50, price: 16, icon: '🫧' },
+  shells: { n: 'Патрони 12 кал.', pack: 10, price: 55, icon: '🧨' },
+  bullets22: { n: 'Патрони .22 LR', pack: 20, price: 48, icon: '🔩' },
+  bullets308: { n: 'Патрони .308', pack: 10, price: 95, icon: '🔩' },
 };
 // need = минимална сила на оръжието; kg = средно тегло; price = лв/кг; size = размер на екрана
 const SPECIES = [
-  { id: 'sparrow', n: 'Врабче', icon: '🐦', kind: 'bird', need: 1, kg: 0.03, price: 200, size: 0.035, speed: 0.55, col: '#8a6a4a', w: 10 },
-  { id: 'quail', n: 'Пъдпъдък', icon: '🐦', kind: 'bird', need: 1, kg: 0.12, price: 120, size: 0.045, speed: 0.7, col: '#a8895a', w: 5 },
-  { id: 'dove', n: 'Гугутка', icon: '🕊', kind: 'bird', need: 1, kg: 0.18, price: 90, size: 0.055, speed: 0.5, col: '#c9b8a8', w: 8 },
-  { id: 'magpie', n: 'Сврака', icon: '🐦', kind: 'bird', need: 1, kg: 0.22, price: 60, size: 0.06, speed: 0.62, col: '#2b2b33', w: 5 },
-  { id: 'pigeon', n: 'Гълъб', icon: '🕊', kind: 'bird', need: 1, kg: 0.32, price: 70, size: 0.065, speed: 0.58, col: '#7a8699', w: 8 },
-  { id: 'crow', n: 'Врана', icon: '🐦', kind: 'bird', need: 2, kg: 0.5, price: 40, size: 0.075, speed: 0.52, col: '#1f2430', w: 4 },
-  { id: 'woodpigeon', n: 'Гривяк', icon: '🕊', kind: 'bird', need: 2, kg: 0.45, price: 80, size: 0.075, speed: 0.6, col: '#5a6b7d', w: 6 },
-  { id: 'pheasant', n: 'Фазан', icon: '🦚', kind: 'bird', need: 2, kg: 1.2, price: 45, size: 0.09, speed: 0.48, col: '#b45309', w: 5 },
-  { id: 'duck', n: 'Патица', icon: '🦆', kind: 'bird', need: 3, kg: 1.1, price: 40, size: 0.085, speed: 0.66, col: '#2f7a5c', w: 4 },
-  { id: 'goose', n: 'Гъска', icon: '🪿', kind: 'bird', need: 4, kg: 3, price: 35, size: 0.11, speed: 0.5, col: '#e5e0d5', w: 3 },
-  { id: 'hare', n: 'Заек', icon: '🐇', kind: 'game', need: 4, kg: 3.5, price: 18, size: 0.09, speed: 0.85, col: '#9a7b5a', w: 7 },
-  { id: 'fox', n: 'Лисица', icon: '🦊', kind: 'game', need: 4, kg: 6, price: 22, size: 0.12, speed: 0.7, col: '#d2691e', w: 6 },
-  { id: 'badger', n: 'Язовец', icon: '🦡', kind: 'game', need: 5, kg: 9, price: 16, size: 0.12, speed: 0.45, col: '#6b7280', w: 4 },
-  { id: 'roe', n: 'Сърна', icon: '🦌', kind: 'game', need: 6, kg: 22, price: 20, size: 0.17, speed: 0.75, col: '#a06a3a', w: 5 },
-  { id: 'wolf', n: 'Вълк', icon: '🐺', kind: 'game', need: 7, kg: 35, price: 25, size: 0.18, speed: 0.8, col: '#5a6068', w: 3 },
-  { id: 'mouflon', n: 'Муфлон', icon: '🐏', kind: 'game', need: 7, kg: 45, price: 16, size: 0.19, speed: 0.6, col: '#7a5a3a', w: 3 },
-  { id: 'boar', n: 'Дива свиня', icon: '🐗', kind: 'game', need: 8, kg: 65, price: 14, size: 0.2, speed: 0.65, col: '#4a3a30', w: 4 },
-  { id: 'deer', n: 'Елен', icon: '🦌', kind: 'game', need: 9, kg: 110, price: 18, size: 0.24, speed: 0.7, col: '#8a5a33', w: 3 },
+  { id: 'sparrow', n: 'Врабче', icon: '🐦', kind: 'bird', need: 1, kg: 0.03, price: 130, size: 0.035, speed: 0.55, col: '#8a6a4a', w: 10 },
+  { id: 'quail', n: 'Пъдпъдък', icon: '🐦', kind: 'bird', need: 1, kg: 0.12, price: 78, size: 0.045, speed: 0.7, col: '#a8895a', w: 5 },
+  { id: 'dove', n: 'Гугутка', icon: '🕊', kind: 'bird', need: 1, kg: 0.18, price: 58, size: 0.055, speed: 0.5, col: '#c9b8a8', w: 8 },
+  { id: 'magpie', n: 'Сврака', icon: '🐦', kind: 'bird', need: 1, kg: 0.22, price: 39, size: 0.06, speed: 0.62, col: '#2b2b33', w: 5 },
+  { id: 'pigeon', n: 'Гълъб', icon: '🕊', kind: 'bird', need: 1, kg: 0.32, price: 46, size: 0.065, speed: 0.58, col: '#7a8699', w: 8 },
+  { id: 'crow', n: 'Врана', icon: '🐦', kind: 'bird', need: 2, kg: 0.5, price: 26, size: 0.075, speed: 0.52, col: '#1f2430', w: 4 },
+  { id: 'woodpigeon', n: 'Гривяк', icon: '🕊', kind: 'bird', need: 2, kg: 0.45, price: 52, size: 0.075, speed: 0.6, col: '#5a6b7d', w: 6 },
+  { id: 'pheasant', n: 'Фазан', icon: '🦚', kind: 'bird', need: 2, kg: 1.2, price: 29, size: 0.09, speed: 0.48, col: '#b45309', w: 5 },
+  { id: 'duck', n: 'Патица', icon: '🦆', kind: 'bird', need: 3, kg: 1.1, price: 26, size: 0.085, speed: 0.66, col: '#2f7a5c', w: 4 },
+  { id: 'goose', n: 'Гъска', icon: '🪿', kind: 'bird', need: 4, kg: 3, price: 23, size: 0.11, speed: 0.5, col: '#e5e0d5', w: 3 },
+  { id: 'hare', n: 'Заек', icon: '🐇', kind: 'game', need: 4, kg: 3.5, price: 12, size: 0.09, speed: 0.85, col: '#9a7b5a', w: 7 },
+  { id: 'fox', n: 'Лисица', icon: '🦊', kind: 'game', need: 4, kg: 6, price: 14, size: 0.12, speed: 0.7, col: '#d2691e', w: 6 },
+  { id: 'badger', n: 'Язовец', icon: '🦡', kind: 'game', need: 5, kg: 9, price: 10, size: 0.12, speed: 0.45, col: '#6b7280', w: 4 },
+  { id: 'roe', n: 'Сърна', icon: '🦌', kind: 'game', need: 6, kg: 22, price: 13, size: 0.17, speed: 0.75, col: '#a06a3a', w: 5 },
+  { id: 'wolf', n: 'Вълк', icon: '🐺', kind: 'game', need: 7, kg: 35, price: 16, size: 0.18, speed: 0.8, col: '#5a6068', w: 3 },
+  { id: 'mouflon', n: 'Муфлон', icon: '🐏', kind: 'game', need: 7, kg: 45, price: 10, size: 0.19, speed: 0.6, col: '#7a5a3a', w: 3 },
+  { id: 'boar', n: 'Дива свиня', icon: '🐗', kind: 'game', need: 8, kg: 65, price: 9, size: 0.2, speed: 0.65, col: '#4a3a30', w: 4 },
+  { id: 'deer', n: 'Елен', icon: '🦌', kind: 'game', need: 9, kg: 110, price: 12, size: 0.24, speed: 0.7, col: '#8a5a33', w: 3 },
 ];
 const HUNT_COURSE = {
-  price: 300, pass: 70,
+  price: 450, pass: 70,
   lessons: [
     { t: 'Безопасност на първо място', txt: 'Оръжието винаги се смята за заредено. Цевта никога не сочи към човек, пръстът е извън спусъка до изстрела, а зад целта трябва да е чисто. В гората се стреля само по ясно разпознат дивеч.', q: 'Кое е първото правило?', opts: ['Стреляй бързо', 'Цевта никога към човек, пръст извън спусъка', 'Зареждай вкъщи'], a: 1 },
     { t: 'Кое оръжие за кой дивеч', txt: 'Въздушната пушка е за дребни птици. Гладкоцевната (ИЖ-27 и др.) е за птици, заек, лисица и язовец. Карабината е за едър дивеч: сърна, дива свиня, елен. Слабо оръжие срещу голямо животно само го плаши.', q: 'С какво се ловува елен?', opts: ['Въздушна пушка', 'Карабина .308', 'Прашка'], a: 1 },
-    { t: 'Уловът се продава по килограм', txt: 'Изкупувачът плаща тегло × цена за килограм според вида. Лисица ~6 кг × 22 лв = ~132 лв. Елен ~110 кг × 18 лв = ~1980 лв. Патроните са разход — смятай, преди да стреляш.', q: 'Лисица 6 кг по 22 лв/кг е…', opts: ['28 лв', '132 лв', '62 лв'], a: 1 },
+    { t: 'Уловът се продава по килограм', txt: 'Изкупувачът плаща тегло × цена за килограм според вида. Лисица ~6 кг × 14 лв = ~84 лв. Елен ~110 кг × 12 лв = ~1320 лв. Патроните са разход — смятай, преди да стреляш.', q: 'Лисица 6 кг по 14 лв/кг е…', opts: ['20 лв', '84 лв', '62 лв'], a: 1 },
   ],
   test: [
     { q: 'Кога се слага пръст на спусъка?', opts: ['Винаги', 'Само в момента на изстрела', 'При носене'], a: 1 },
     { q: 'Въздушна пушка срещу елен?', opts: ['Става отблизо', 'Не върши работа — трябва карабина', 'Става с много чашки'], a: 1 },
     { q: 'ИЖ-27 е…', opts: ['Карабина', 'Гладкоцевна двуцевка 12 кал.', 'Въздушна пушка'], a: 1 },
-    { q: 'Сърна 22 кг по 20 лв/кг = ?', opts: ['42 лв', '220 лв', '440 лв'], a: 2 },
+    { q: 'Сърна 22 кг по 13 лв/кг = ?', opts: ['42 лв', '286 лв', '440 лв'], a: 1 },
     { q: 'Преди изстрел проверяваш…', opts: ['Само целта', 'Целта и какво има зад нея', 'Нищо'], a: 1 },
     { q: 'Ловното оръжие се купува…', opts: ['Свободно от всеки', 'След ловен курс със сертификат', 'Само онлайн'], a: 1 },
   ],
@@ -77,7 +77,7 @@ const Hunt = {
     const w = this.weapon(id), d = this.D();
     if (!w) return { ok: false, msg: 'Няма такова оръжие.' };
     if (d.weapons[id]) return { ok: false, msg: 'Вече имаш ' + w.n + '.' };
-    if (this.locked(w)) return { ok: false, msg: '🔒 ' + w.n + ' иска ловен курс със сертификат. Курсът е тук при бай Пушка (300 лв, уроци + тест).' };
+    if (this.locked(w)) return { ok: false, msg: '🔒 ' + w.n + ' иска ловен курс със сертификат. Курсът е тук при бай Пушка (450 лв, уроци + тест).' };
     if (Save.data.money < w.price) return { ok: false, msg: 'Нямаш достатъчно пари: трябват ' + w.price + ' лв.' };
     Ledger.spend(w.price, 'shop');
     d.weapons[id] = true;
@@ -108,7 +108,7 @@ const Hunt = {
   completeLesson(i, answer) {
     const d = this.D(), l = HUNT_COURSE.lessons[i];
     if (!l) return { ok: false, msg: 'Няма такъв урок.' };
-    if (!d.course.enrolled) return { ok: false, msg: 'Първо се запиши за курса (300 лв).' };
+    if (!d.course.enrolled) return { ok: false, msg: 'Първо се запиши за курса (450 лв).' };
     if (i > 0 && !d.course.lessons[i - 1]) return { ok: false, msg: 'Уроците са по ред — първо урок ' + i + '.' };
     if (answer !== l.a) return { ok: false, msg: 'Грешен отговор — прочети урока пак.' };
     d.course.lessons[i] = true;
@@ -192,7 +192,7 @@ const Hunt = {
   },
   start(weaponId) {
     const owned = this.ownedWeapons();
-    if (!owned.length) return { ok: false, msg: 'Нямаш оръжие. Въздушна пушка се купува в магазина 🔫 ОРЪЖИЯ (югоизток до автосалона), от 180 лв.' };
+    if (!owned.length) return { ok: false, msg: 'Нямаш оръжие. Въздушна пушка се купува в магазина 🔫 ОРЪЖИЯ (югоизток до автосалона), от 240 лв.' };
     const w = this.weapon(weaponId) && this.D().weapons[weaponId] ? this.weapon(weaponId) : owned[owned.length - 1];
     this.weaponId = w.id;
     this.active = true; this.view = 0; this.animals = []; this.spawnT = 0.4; this.reloadT = 0; this.recoil = 0;
@@ -514,7 +514,7 @@ function mainGoals54() {
     { icon: '👑', label: nextTitle ? 'Следваща титла „' + nextTitle[1] + '“' : 'Най-високата титла е твоя', cur: nw, need: nextTitle ? nextTitle[0] : nw, fmt: v => UI.fmt(v) + ' лв нетна стойност' },
     { icon: '🎯', label: 'Купи въздушна пушка (магазин 🔫 ОРЪЖИЯ)', cur: Hunt.ownedWeapons().some(w => w.cls === 'air') ? 1 : 0, need: 1 },
     { icon: '🦌', label: 'Първи улов на лов (гората, бай Ловчо)', cur: Math.min(1, d.stats.caught), need: 1 },
-    { icon: '🎓', label: 'Ловен курс със сертификат (300 лв при бай Пушка)', cur: d.course.cert ? 1 : 0, need: 1 },
+    { icon: '🎓', label: 'Ловен курс със сертификат (450 лв при бай Пушка)', cur: d.course.cert ? 1 : 0, need: 1 },
     { icon: '⚖️', label: 'Продай дивеч за 1000 лв общо', cur: Math.min(1000, d.stats.soldValue), need: 1000, fmt: v => UI.fmt(v) + ' лв' },
     { icon: '🏭', label: 'Собствен/нает цех за играчки', cur: (Save.data.factory.owned || Save.data.factory.rented) ? 1 : 0, need: 1 },
     { icon: '🎓', label: 'Сертификати от Академията: 4', cur: Math.min(4, (Save.data.academy.certs || []).length), need: 4 },
@@ -714,7 +714,7 @@ UI.huntHub = function () {
     body.appendChild(el('p', 'muted', '„Поляната е твоя, бос. Оглеждай се наляво-надясно, мерникът е в центъра. Уловът плащам по килограм — тегло × цена според вида.“'));
     const owned = Hunt.ownedWeapons();
     if (!owned.length) {
-      body.appendChild(el('p', '', 'Нямаш оръжие. Въздушна пушка от 180 лв се купува в града: магазин 🔫 ОРЪЖИЯ (югоизток до автосалона, маркер на миникартата).'));
+      body.appendChild(el('p', '', 'Нямаш оръжие. Въздушна пушка от 240 лв се купува в града: магазин 🔫 ОРЪЖИЯ (югоизток до автосалона, маркер на миникартата).'));
     } else {
       body.appendChild(el('h3', '', '🦌 Избери оръжие и тръгвай'));
       for (const w of owned) {
