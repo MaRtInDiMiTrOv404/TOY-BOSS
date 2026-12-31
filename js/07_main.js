@@ -107,6 +107,7 @@
     if (typeof V52 !== 'undefined') V52.onStart(fresh, Save.slotInfo(slot).name); // нова игра: увод → tutorial; продължаване: без увод, едно соло „добре дошъл“
     if (!fresh && typeof V5 !== 'undefined') V5.offline();
     V5.ensureGoals();
+    if (typeof Sched !== 'undefined') Sched.onStart(fresh); // v7.0: първа поръчка + обучение (и за стар сейф)
     UI.hud();
   }
   function pauseMenu() {
@@ -126,7 +127,8 @@
       body.appendChild(UI.btn('🎮 Изглед: ' + ((Save.data.settings && Save.data.settings.view3d !== false) ? '3D първо лице' : '2D отгоре'), '', () => { const st = Save.data.settings; st.view3d = !(st.view3d !== false); Save.save(); if (typeof R3D !== 'undefined') R3D.setEnabled(st.view3d); pauseMenu(); }));
       body.appendChild(UI.btn('⚙️ Настройки', '', () => UI.settings(false)));
       body.appendChild(UI.btn('🏆 Постижения, колекция и кариера', '', () => UI.achievements()));
-      body.appendChild(UI.btn('🏆 Кредити и версия v6.1', '', () => UI.credits()));
+      body.appendChild(UI.btn('🏭 Босът по график (производство, поръчки, имоти, банка)', '', () => UI.sched('home')));
+      body.appendChild(UI.btn('🏆 Кредити и версия v7.0', '', () => UI.credits()));
       body.appendChild(UI.btn('Чийтове (демо)', '', () => UI.cheats()));
       body.appendChild(UI.btn('Запази и изход към менюто', '', () => { persist(); UI.closeAll(); Game.state = 'menu'; $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); refreshSlots(); }));
     });
@@ -146,7 +148,7 @@
       for (const a of Game.animals) a.update(dt);
       Traffic.update(dt); Birds.update(dt);
       Site.tick(dt); Daily.tick(); Economy.ivanTick(dt); if (typeof V5 !== 'undefined') V5.tick(dt); if (typeof V51 !== 'undefined') V51.tick(dt);
-      Phone.update(dt); OLX.update(dt);
+      Phone.update(dt); OLX.update(dt); if (typeof Sched !== 'undefined') Sched.tick(dt);
       if (Game.state === 'play') {
         Game.player.update(dt);
         for (const n of Game.npcs) n.update(dt);

@@ -291,6 +291,7 @@ UI.factory = function () {
       body.appendChild(el('p', 'small muted', 'Машини: ръчна маса 600 · преса 1800 · 3D принтер 3500 · робот линия 9000 · опаковъчна 2200 € Работници: 320 € наемане + 100 €/ден. Курсът „Производство“ сваля дефектите.'));
       return;
     }
+    body.appendChild(UI.btn('🧸 Фигурки на 3 станции, поръчки и дистрибутори (v7.0) → 🏭 Бос', 'primary', () => UI.sched('make')));
     body.appendChild(el('div', 'auto-banner ok', '🏭 ' + (f.owned ? 'Собствен цех' : 'Нает цех (' + Factory.rentPerDay() + ' €/ден)') + ' · скорост <b>' + Math.round(r.perSec * 60) + ' бр/мин</b> · качество <b>' + Math.round(r.quality * 100) + '%</b> · работници <b>' + f.workers + '</b> · произведени <b>' + f.produced + '</b> · дефекти <b>' + f.defects + '</b> · фиксирани разходи <b>' + Factory.fixedPerDay() + ' €/ден</b>'));
     if (f.rented) body.appendChild(UI.btn('Изкупи цеха — 4500 € (край на наема)', 'primary small', () => { if (Factory.buyOut()) UI.factory(); }));
     // опашка

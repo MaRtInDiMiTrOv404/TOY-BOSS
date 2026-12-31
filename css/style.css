@@ -1279,3 +1279,11 @@ body.driving #lookZone{width:42%}
 }
 /* баджът за известия не стои върху отворен панел */
 #panelWrap:not(.hidden) ~ #notifyBadge{display:none!important}
+
+/* v7.0 „Босът по график“: мини-игра на станциите (телефон-first, големи цели) */
+.sched-track{position:relative;height:44px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid var(--line);overflow:hidden;margin:14px 0}
+.sched-zone{position:absolute;top:0;bottom:0}
+.sched-zone.good{left:27.5%;width:45%;background:rgba(34,197,94,.35)}
+.sched-zone.premium{left:40%;width:20%;background:rgba(34,197,94,.75)}
+.sched-marker{position:absolute;top:2px;bottom:2px;width:8px;margin-left:-4px;border-radius:4px;background:#ffcf5c;box-shadow:0 0 10px rgba(255,207,92,.9)}
+#hudSched{cursor:pointer}

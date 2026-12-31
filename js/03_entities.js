@@ -791,7 +791,7 @@ function findTarget() {
   for (const n of Game.npcs) {
     if (n.kind === 'teacher') continue; const d = dist(p.x, p.y, n.x, n.y); if (d < 1.8 * TILE) {
       const L = { kid: 'Говори с ' + n.name, older: 'Говори с ' + n.name + ' (карти)', keeper: 'Говори с ' + n.name, auctioneer: 'Говори с ' + n.name, mom: 'Говори с мама', vendor: n.name, shady: 'Говори с ' + n.name + ' (тихо)', police: 'Говори с ' + n.name, dealer: 'Говори тихо с ' + n.name, buyer: 'Продай на ' + n.name, pet: n.name + ' 🐾', farmtrader: '🐐 Бай Мишо — купи/продай животни + сено (фермата)', customs: '📦 Митница — вземи вноса с буса', woodtrader: '🪵 Дърварят бай Кольо — резачка, кон с каруца, продажба на дърва', huntbuyer: '🦌 Бай Ловчо — лов (first person) + изкупува дивеч по килограм', ivan: '🧑‍🌾 Говори с Иван (отчет: поръчки + всички животни)', walker: 'Говори с ' + n.name };
-      consider(d, { type: 'npc', npc: n, label: L[n.kind] || n.name });
+      consider(d, { type: 'npc', npc: n, label: n.schedOrderId ? '🧸 Достави поръчката на ' + n.name : (L[n.kind] || n.name) });
     }
   }
   for (const a of Game.animals) { const d = dist(p.x, p.y, a.x, a.y); if (d < 1.4 * TILE) consider(d, { type: 'animal', a, label: a.ready && Economy.isAdult(a) ? 'Вземи от ' + a.name : Economy.isAdult(a) ? 'Погали ' + a.name : 'Погали ' + a.name + ' (' + Economy.ageLabel(a) + ')' }); }
@@ -823,7 +823,8 @@ function doInteract(t) {
   }
   if (t.type === 'npc') {
     const n = t.npc;
-    if (n.kind === 'kid') UI.negotiate(n.want, n.name, sold => { n.want = Economy.newWant(); if (n.meetId) Phone.finishMeeting(n.meetId, sold); });
+    if (n.schedOrderId && typeof Sched !== 'undefined') { const r = Sched.deliverOrder(n.schedOrderId); if (!r.ok && r.why === 'липсва стока') UI.sched('orders'); }
+    else if (n.kind === 'kid') UI.negotiate(n.want, n.name, sold => { n.want = Economy.newWant(); if (n.meetId) Phone.finishMeeting(n.meetId, sold); });
     else if (n.kind === 'older') UI.sellCards(n);
     else if (n.kind === 'keeper') { if (Game.mapId === 'factory') UI.factory(); else if (Game.mapId === 'bistro') UI.bistro(); else if (Game.mapId === 'salon') UI.salon(); else if (Game.mapId === 'gunshop') UI.gunshop(); else UI.shop(); }
     else if (n.kind === 'auctioneer') UI.auction();

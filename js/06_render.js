@@ -945,6 +945,14 @@ const Render = {
   },
   meetingMarkers(ctx) {
     if (Game.mapId !== 'town') return;
+    if (typeof Sched !== 'undefined') for (const o of Sched.S().orders) {
+      if (o.status !== 'accepted') continue;
+      const px = o.spot.x * TILE + 16, py = o.spot.y * TILE + 16;
+      const pulse = 10 + Math.sin(this.t * 4) * 3;
+      ctx.strokeStyle = 'rgba(45,212,191,0.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py + 6, pulse, 0, 6.28); ctx.stroke();
+      ctx.fillStyle = '#2dd4bf'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🧸', px, py - 16 - Math.sin(this.t * 3) * 2); ctx.textAlign = 'left';
+    }
     for (const m of Save.data.msgs.msgr) {
       if (m.status !== 'accepted') continue;
       const px = m.place[0] * TILE + 16, py = m.place[1] * TILE + 16;
@@ -1014,6 +1022,12 @@ const Render = {
       c.font = '800 8px system-ui'; c.textAlign = 'center';
       for (const p of POIS) { if (!/Кошара|Автосалон|Гора|Цех|Митница|Оръжия|Бензиностанция/.test(p.l)) continue; const lx = clamp(p.x * sx, 26, cv.width - 26), ly = clamp(p.y * sy - 4, 9, cv.height - 3); c.fillStyle = 'rgba(15,23,42,0.85)'; const w = c.measureText(p.l).width + 6; c.fillRect(lx - w / 2, ly - 8, w, 10); c.fillStyle = '#fff'; c.fillText(p.l, lx, ly); }
       c.textAlign = 'left';
+      if (typeof Sched !== 'undefined') for (const o of Sched.S().orders) {
+        if (o.status !== 'accepted') continue;
+        const r2 = 2.4 + Math.sin(this.t * 5) * 0.8;
+        c.fillStyle = '#2dd4bf'; c.beginPath(); c.arc(o.spot.x * sx, o.spot.y * sy, r2, 0, 6.28); c.fill();
+        c.strokeStyle = 'rgba(45,212,191,0.7)'; c.beginPath(); c.arc(o.spot.x * sx, o.spot.y * sy, r2 + 1.8, 0, 6.28); c.stroke();
+      }
       // приети срещи — златни пулсиращи точки
       for (const mm of Save.data.msgs.msgr) {
         if (mm.status !== 'accepted' || mm.map !== 'town') continue;

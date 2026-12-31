@@ -18,7 +18,7 @@
 
   section('старт и миграция');
   ok('играта се зарежда, меню състояние', Game.state === 'menu');
-  ok('сейф версия 6.1 EUR', Save.data.version === 6.1 && Save.data.currency === 'EUR', Save.data.version);
+  ok('сейф версия 7.0 EUR', Save.data.version === 7.0 && Save.data.currency === 'EUR', Save.data.version);
   // стар v4 сейф със сертификати и липсващи v5 полета
   const old = JSON.parse(JSON.stringify(Save.defaults()));
   delete old.academy; delete old.factory; delete old.needs; delete old.business;
@@ -389,7 +389,7 @@
   delete Save.data.v52.seen.test_hint;
   ok('контекстна подсказка: само веднъж', V52.hint('test_hint', '💡 Тестова подсказка') === true && V52.hint('test_hint', '💡 Пак') === false);
   Notify.clear();
-  ok('глави: 13 теми по поръчката', TUT_CHAPTERS.length === 13 &&
+  ok('глави: 14 теми (13 + v7.0 „Босът по график“)', TUT_CHAPTERS.length === 14 &&
     ['basics', 'driving', 'horse', 'online', 'import', 'farm', 'factory', 'academy', 'business', 'police', 'saves', 'hunting', 'fuel-fish'].every(id => TUT_CHAPTERS.some(c => c.id === id)));
   ok('глави: всяка има стъпки и съвет', TUT_CHAPTERS.every(c => c.steps.length >= 3 && c.tip.length > 20));
   UI.tutorials();
@@ -413,7 +413,7 @@
   Save.applyRaw(JSON.stringify(old52));
   ok('миграция v5.3: животните се пазят като възрастни', Save.data.farm.animals.length === 3 && Save.data.farm.animals.every(a => Economy.isAdult(a)));
   ok('миграция v5.3: ферма/v53 полета', Save.data.farm.clean === 80 && !!Save.data.farm.breedNext && !!Save.data.v53.stats && Save.data.owned.scooter === false && Save.data.vehicles.motor === null);
-  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 6.1);
+  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 7.0);
 
   section('v5.3 продажба на животни');
   Save.applyRaw(JSON.stringify(Save.defaults()));
@@ -553,7 +553,7 @@
   old53.money = 7777; old53.settings.notify = 'all';
   old53.v52.tut = { step: 27, done: true, started: true, later: false, rewarded: { move: true } };
   Save.applyRaw(JSON.stringify(old53));
-  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 6.1 &&
+  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 7.0 &&
     Object.keys(Save.data.v54.weapons).length === 0 && Save.data.v54.catch.length === 0 && Save.data.v54.course.cert === false);
   ok('миграция v5.4: известията стават тихи, обучението продължава с лов', Save.data.settings.notify === 'less' &&
     Save.data.v52.tut.step === 27 && Save.data.v52.tut.done === false);
@@ -660,7 +660,7 @@
   old54.v54.weapons = { air_sparrow: true }; old54.v54.catch = [{ sp: 'fox', kg: 6, price: 22, value: 132, day: 3 }];
   old54.v52.tut = { step: 31, done: true, started: true, later: false, rewarded: {} };
   Save.applyRaw(JSON.stringify(old54));
-  ok('миграция v5.5→v5.7: пари/оръжие/улов запазени, версия 5.8', Save.data.money === 4321 && Save.data.version === 6.1 &&
+  ok('миграция v5.5→v5.7: пари/оръжие/улов запазени, версия 5.8', Save.data.money === 4321 && Save.data.version === 7.0 &&
     Save.data.v54.weapons.air_sparrow && Save.data.v54.catch.length === 1 && Save.data.owned.car === true);
   ok('миграция v5.5: резервоарите започват пълни', Fuel.level('car') === 40 && Fuel.level('van') === 55 && Fuel.level('scooter') === 6 && Fuel.level('motor') === 12);
   ok('миграция v5.5: обучението продължава с гориво/риболов', Save.data.v52.tut.step === 31 && Save.data.v52.tut.done === false && TUT_STEPS.length === 34 && TUT_STAGES.length === 10);
@@ -890,7 +890,7 @@
   save55.version = 5.5; save55.money = 999; save55.v55.fuel.car = 13.5;
   Save.applyRaw(JSON.stringify(save55));
   ok('миграция v5.5→v5.7: пари и гориво запазени, версия 5.8',
-    Save.data.version === 6.1 && Save.data.money === 999 && Save.data.v55.fuel.car === 13.5);
+    Save.data.version === 7.0 && Save.data.money === 999 && Save.data.v55.fuel.car === 13.5);
   Notify.clear();
 
 
@@ -1035,7 +1035,7 @@
   save56.version = 5.6; save56.money = 1234; save56.v55.fuel.car = 21.5;
   Save.applyRaw(JSON.stringify(save56));
   ok('миграция v5.6→v5.7: пари и гориво запазени, версия 5.8',
-    Save.data.version === 6.1 && Save.data.money === 1234 && Save.data.v55.fuel.car === 21.5);
+    Save.data.version === 7.0 && Save.data.money === 1234 && Save.data.v55.fuel.car === 21.5);
   Notify.clear();
 
 
@@ -1079,7 +1079,7 @@
     v58css.includes('#panel.tut-panel{') && v58css.includes('height:min(760px,calc(100dvh - 24px))') &&
     v58css.includes('#panel.tut-panel .panel-body{flex:1;min-height:0;overflow-y:auto') &&
     v58css.includes('#panelWrap{position:fixed;inset:0}'));
-  ok('версия: index носи v6.1', (typeof __INDEX !== 'undefined' ? __INDEX : '').includes('v6.1 · 3D · EUR'));
+  ok('версия: index носи v7.0', (typeof __INDEX !== 'undefined' ? __INDEX : '').includes('v7.0 · Босът по график · EUR'));
 
   // --- поведение: всички стъпки се рисуват в същата карта, без свиване ---
   Game.state = 'play'; Game.mapId = 'town'; Game.map = MAPS.town;
@@ -1132,8 +1132,8 @@
   save57.v52.tut = { step: 12, done: false, started: true, later: true, rewarded: { move: true } };
   save57.v52.chapters = { basics: true };
   Save.applyRaw(JSON.stringify(save57));
-  ok('миграция v5.7→v6.1: пари, стъпка/„по-късно“ и глави на обучението запазени, версия 6.1',
-    Save.data.version === 6.1 && Save.data.money === 777 && Save.data.v52.tut.step === 12 &&
+  ok('миграция v5.7→v7.0: пари, стъпка/„по-късно“ и глави на обучението запазени, версия 7.0',
+    Save.data.version === 7.0 && Save.data.money === 777 && Save.data.v52.tut.step === 12 &&
     Save.data.v52.tut.later === true && Save.data.v52.chapters.basics === true);
   Notify.clear();
 
@@ -1142,7 +1142,7 @@
   ok('настройки по подразбиране: 3D изглед включен, чувствителност 1', d6.settings.view3d === true && d6.settings.lookSens === 1);
   const old6 = JSON.parse(JSON.stringify(d6)); old6.version = 5.8; delete old6.settings.view3d; delete old6.settings.lookSens; old6.money = 432; delete old6.currency;
   Save.applyRaw(JSON.stringify(old6));
-  ok('миграция: стар сейф (без view3d) получава 3D по подразбиране, парите запазени 1:1 в EUR', Save.data.settings.view3d === true && Save.data.settings.lookSens === 1 && Save.data.money === 432 && Save.data.version === 6.1 && Save.data.currency === 'EUR');
+  ok('миграция: стар сейф (без view3d) получава 3D по подразбиране, парите запазени 1:1 в EUR', Save.data.settings.view3d === true && Save.data.settings.lookSens === 1 && Save.data.money === 432 && Save.data.version === 7.0 && Save.data.currency === 'EUR');
   ok('3D: без WebGL рендерърът не се активира и играта остава на 2D', typeof R3D !== 'undefined' && R3D.active === false && R3D.init() === false && R3D.failed === true);
   const fw = d => { const y = R3D.camYaw(d); return [-Math.sin(y), -Math.cos(y)]; };
   const e0 = fw(0), eS = fw(Math.PI / 2), mv1 = R3D.moveVec(0, 1, 0), mv2 = R3D.moveVec(0, 0, 1), mv3 = R3D.moveVec(-Math.PI / 2, 1, 0);
@@ -1205,8 +1205,181 @@
   const mBeforeClear = Save.data.money;
   Factory.queueClear();
   ok('цех: изчистване на опашката връща суровини и производствен разход', Factory.F().raw.raw_plastic === 20 && Factory.F().raw.raw_packaging === 10 && Save.data.money === mBeforeClear + cost10 && Factory.F().queue.length === 0);
-  ok('EUR: валута и версия в сейфа', Save.data.currency === 'EUR' && Save.data.version === 6.1);
+  ok('EUR: валута и версия в сейфа', Save.data.currency === 'EUR' && Save.data.version === 7.0);
   ok('EUR: index показва EUR и няма „лв“', idx6.includes('EUR') && !idx6.includes('лв'));
+
+  section('v7.0 Босът по график: производство, поръчки, дистрибутори, имоти, heat, сън, миграция');
+  const reset70 = (money) => {
+    Save.applyRaw(JSON.stringify(Save.defaults()));
+    Game.day = 1; Game.clock = 9 * 60; Game.state = 'play'; Game.mapId = 'town'; Game.map = MAPS.town;
+    Game.player = new Player(75 * TILE + 16, 45 * TILE + 16);
+    Save.data.money = money; Save.data.playtime = 1000;
+    Sched.ensure(); Sched.S().lastDaily = 1; Sched._lastDaySeen = 1;
+  };
+  reset70(100);
+  ok('v7.0: нов играч започва в стая под наем, ранг Уличен продавач, версия 7.0',
+    Sched.prop().n === 'Стая под наем' && Sched.rentPerDay() === 12 && Sched.rankName() === 'Уличен продавач' && Save.data.version === 7.0);
+  // производство без материали / без пари — честен принцип от v6.1
+  const m70 = Save.data.money;
+  const noMat = Sched.startBatch('fig_duck', 'standard', 1);
+  ok('v7.0 производство: без материали НЕ става и пише какво липсва',
+    noMat.ok === false && noMat.missing.some(x => x.includes('Пластмаса')) && Save.data.money === m70 && Sched.S().wip.length === 0, noMat.missing.join(','));
+  Save.data.factory.raw = { raw_plastic: 10, raw_fabric: 10, raw_electronics: 5, raw_packaging: 10, raw_paint: 10 };
+  Save.data.money = 0;
+  const noMoney = Sched.startBatch('fig_duck', 'standard', 1);
+  ok('v7.0 производство: с материали, но без пари за производство — пак не става',
+    noMoney.ok === false && noMoney.missing.some(x => x.includes('пари')) && Save.data.factory.raw.raw_plastic === 10);
+  ok('v7.0: заключен продукт по ранг (Робо-Тошо) казва кой ранг трябва',
+    Sched.startCheck('fig_robot', 'standard', 1).missing.some(x => x.includes('ранг')));
+  // с материали и пари: резервиране + 3 станции + качество/вариант
+  Save.data.money = 500;
+  const rawBefore = Object.assign({}, Save.data.factory.raw);
+  const started = Sched.startBatch('fig_duck', 'neon', 2);
+  ok('v7.0 производство: материалите се резервират и се плаща производствен разход',
+    started.ok === true && Save.data.factory.raw.raw_plastic === rawBefore.raw_plastic - 4 &&
+    Save.data.factory.raw.raw_paint === rawBefore.raw_paint - 4 && Save.data.factory.raw.raw_packaging === rawBefore.raw_packaging - 2 &&
+    Save.data.money === 500 - started.cost && started.cost > 0);
+  const capFull = Sched.startBatch('fig_cat', 'standard', 1);
+  ok('v7.0: стаята има 1 станция — втора партида чака по-голям имот',
+    capFull.ok === false && capFull.missing.some(x => x.includes('станция')));
+  let st70 = Sched.doStation(started.batch.id, 0.9);
+  ok('v7.0: станция 1/3 сглобяване → следва боядисване', st70.done === false && st70.stage === 1);
+  Sched.doStation(started.batch.id, 0.85);
+  st70 = Sched.doStation(started.batch.id, 0.95);
+  ok('v7.0: 3 станции с добър тайминг дават премиум вариант в склада',
+    st70.done === true && st70.quality === 'premium' && Sched.S().stock['fig_duck|neon|premium'] === 2);
+  const badBatch = Sched.startBatch('fig_cat', 'standard', 1).batch;
+  Sched.doStation(badBatch.id, 0.1); Sched.doStation(badBatch.id, 0.2);
+  const badDone = Sched.doStation(badBatch.id, 0.1);
+  ok('v7.0: лош тайминг дава обикновено качество', badDone.quality === 'ordinary' && Sched.S().stock['fig_cat|standard|ordinary'] === 1);
+  // поръчка → приемане → доставка лице в лице → пари + репутация (+бакшиш за премиум)
+  const ord70 = Sched.genOrder({ legal: true, quiet: true, prod: 'fig_duck', variant: 'neon', quality: 'any', qty: 1, name: 'Тест Клиент' });
+  ok('v7.0: поръчката има продукт/вариант/брой/цена/място', ord70.price > 0 && ord70.spot && ord70.status === 'new');
+  Sched.acceptOrder(ord70.id);
+  Game.player.x = ord70.spot.x * TILE + 16; Game.player.y = ord70.spot.y * TILE + 16;
+  const moneyBeforeDeliver = Save.data.money, repBeforeDeliver = Sched.S().rep;
+  const delivered = Sched.deliverOrder(ord70.id, { rng: () => 0.99 });
+  ok('v7.0: доставка при клиента плаща цена + бакшиш за премиум и вдига репутация',
+    delivered.ok === true && delivered.net === ord70.price + delivered.tip && delivered.tip > 0 &&
+    Save.data.money === moneyBeforeDeliver + delivered.net && Sched.S().rep > repBeforeDeliver &&
+    Sched.S().stock['fig_duck|neon|premium'] === 1 && ord70.status === 'done');
+  Game.player.x = 10 * TILE; Game.player.y = 10 * TILE;
+  const ordFar = Sched.genOrder({ legal: true, quiet: true, prod: 'fig_duck', variant: 'neon', qty: 1 });
+  Sched.acceptOrder(ordFar.id);
+  ok('v7.0: доставка от разстояние не става — трябва лице в лице',
+    Sched.deliverOrder(ordFar.id).ok === false && ordFar.status === 'accepted');
+  Sched.declineOrder(ordFar.id); ordFar.status = 'expired';
+  // контраоферта: приета / върната средна / клиентът си тръгва
+  const c1 = Sched.genOrder({ legal: true, quiet: true, prod: 'fig_duck', variant: 'standard', qty: 1 });
+  const c1price = c1.price;
+  const counterOk = Sched.counterOrder(c1.id, 0.1, () => 0);
+  ok('v7.0 контраоферта: клиентът приема +10%', counterOk.accepted === true && c1.price === Math.round(c1price * 1.1));
+  const c2 = Sched.genOrder({ legal: true, quiet: true, prod: 'fig_duck', variant: 'standard', qty: 1 });
+  const counterMid = Sched.counterOrder(c2.id, 0.2, () => Sched.counterChance(c2, 0.2) + 0.1);
+  ok('v7.0 контраоферта: клиентът връща средна цена', counterMid.countered === true && c2.status === 'new' && c2.price > 0);
+  const c3 = Sched.genOrder({ legal: true, quiet: true, prod: 'fig_duck', variant: 'standard', qty: 1 });
+  const counterWalk = Sched.counterOrder(c3.id, 0.2, () => 0.999);
+  ok('v7.0 контраоферта: алчността гони клиента', counterWalk.walked === true && c3.status === 'declined');
+  // дистрибутор: продава и носи пари минус комисионна; риск при heat
+  Save.data.money = 1000;
+  const hire70 = Sched.hireDistributor({ cut: 0.25, skill: 1 });
+  ok('v7.0: дистрибутор се наема срещу 200 € с комисионна', hire70.ok === true && Save.data.money === 800);
+  Sched.giveToDistributor(hire70.dist.id, 'fig_duck|neon|premium', 1);
+  const moneyBeforeDist = Save.data.money;
+  const distDay = Sched.distributorDay(() => 0.5);
+  ok('v7.0: дистрибуторът продава и носи пари минус комисионна',
+    distDay.sold === 1 && distDay.net === distDay.gross - distDay.cut && distDay.cut > 0 &&
+    Save.data.money === moneyBeforeDist + distDay.net);
+  Economy.add('cyber_candy', 2);
+  Sched.giveToDistributor(hire70.dist.id, 'cyber_candy', 2);
+  Save.data.police.heat = 80;
+  const distRisk = Sched.distributorDay(() => 0);
+  ok('v7.0: специална стока при висок heat се конфискува от дистрибутора',
+    distRisk.lost === 2 && !hire70.dist.stock.cyber_candy);
+  Save.data.police.heat = 0;
+  // имот: ъпгрейд, дневен наем, покупка, работник
+  Sched.S().rep = 10; Save.data.money = 1000;
+  const up70 = Sched.upgradeProperty();
+  ok('v7.0 имот: стая → апартамент срещу депозит, наем 35 €/ден',
+    up70.ok === true && Sched.prop().n === 'Апартамент' && Sched.rentPerDay() === 35 && Save.data.money === 400);
+  const worker70 = Sched.hireWorker();
+  ok('v7.0: работник се наема в апартамента (150 € + 45 €/ден)', worker70.ok === true && Save.data.money === 250);
+  Save.data.money = 500;
+  const day70 = Sched.daily({ force: true, noOrders: true, rng: () => 0.99 });
+  ok('v7.0: дневният цикъл плаща наем + надница като реални разходи',
+    day70.rent === 35 && day70.wages === 45 && day70.paid === 80 && Save.data.money === 420);
+  Save.data.money = 10000;
+  const buy70 = Sched.buyProperty();
+  ok('v7.0 имот: покупката сваля наема до ток/поддръжка', buy70.ok === true && Sched.rentPerDay() === 7);
+  // heat: расте от специално, глоба + конфискация, легалното е безопасно, бягство
+  Economy.add('leaf_bag', 3);
+  const legalBefore = Sched.stockCount();
+  Sched.addHeat(60);
+  ok('v7.0 heat: расте и се вижда в HUD индикатора', Sched.heat() === 60);
+  const moneyBeforeFine = Save.data.money;
+  const check70 = Sched.policeCheck({ force: true, rng: () => 0.5 });
+  ok('v7.0 полиция: глоба + конфискация на специалното, легалните фигурки остават',
+    check70.fine === 90 && check70.confiscated === 3 && Economy.count('leaf_bag') === 0 &&
+    Sched.stockCount() === legalBefore && Save.data.money === moneyBeforeFine - 90 && Sched.heat() === 15);
+  Save.data.police.heat = 70; Save.data.needs.energy = 100;
+  const flee70 = Sched.policeCheck({ force: true, flee: true, rng: () => 0 });
+  ok('v7.0 полиция: бягството е опция (енергия −20, heat +10)', flee70.fled === true && Save.data.needs.energy === 80 && Sched.heat() === 80);
+  // банка / фирма / данък
+  const dep70 = Sched.bankDeposit(200);
+  const wd70 = Sched.bankWithdraw(50);
+  ok('v7.0 банка: внасяне и теглене местят кеш ↔ баланс', dep70.ok && wd70.ok && Sched.S().bank.balance === 150);
+  const firm70 = Sched.registerFirm();
+  ok('v7.0 фирма: регистрация срещу 500 €', firm70.ok === true && Sched.S().bank.firm === 1);
+  // сън → нов ден, енергия, наем, нови поръчки, heat пада
+  reset70(500);
+  Sched.S().orders = []; Save.data.needs.energy = 20; Save.data.police.heat = 50;
+  Game.mapId = 'home'; Game.map = MAPS.home;
+  const dayBeforeSleep = Game.day;
+  Economy.sleep();
+  ok('v7.0 сън: нов ден, енергия 100, наем платен, нови поръчки, heat паднал',
+    Game.day === dayBeforeSleep + 1 && Save.data.needs.energy === 100 && Save.data.money === 500 - 12 &&
+    Sched.S().orders.some(o => o.status === 'new') && Sched.heat() < 50);
+  // миграция от v6.1 сейф: пари/инвентар/цех се пазят
+  const save61 = JSON.parse(JSON.stringify(Save.defaults()));
+  delete save61.sched; save61.version = 6.1; save61.money = 1234; save61.inv = { ball: 3 };
+  save61.factory.owned = true;
+  Save.applyRaw(JSON.stringify(save61));
+  ok('v7.0 миграция от v6.1: пари/инвентар запазени, sched добавен, цехът дава имот „Цех“',
+    Save.data.version === 7.0 && Save.data.money === 1234 && Save.data.inv.ball === 3 &&
+    !!Save.data.sched && Sched.prop().n === 'Цех' && !!Sched.S().ownedProps[2]);
+  // нов играч: може да прогресира, но бавно (без експлойт)
+  reset70(5);
+  Sched.onStart(true);
+  const firstOrder = Sched.S().orders.find(o => o.status === 'new');
+  ok('v7.0 нов играч: стая + първа поръчка + стартов комплект части',
+    !!firstOrder && Save.data.factory.raw.raw_plastic >= 2 && Sched.prop().n === 'Стая под наем');
+  const simBatch = Sched.startBatch('fig_duck', 'standard', 1);
+  Sched.doStation(simBatch.batch.id, 0.6); Sched.doStation(simBatch.batch.id, 0.6);
+  const simDone = Sched.doStation(simBatch.batch.id, 0.6);
+  Sched.acceptOrder(firstOrder.id);
+  Game.player.x = firstOrder.spot.x * TILE + 16; Game.player.y = firstOrder.spot.y * TILE + 16;
+  const simDeliver = Sched.deliverOrder(firstOrder.id, { rng: () => 0.99 });
+  ok('v7.0 симулация нов играч: произвежда и доставя, печели малко и бавно',
+    simDone.done === true && simDeliver.ok === true && Save.data.money > 5 && Save.data.money < 60 &&
+    Sched.S().rep > 0 && Save.data.money < 200 && Sched.upgradeProperty().ok === false);
+  // UI: хъб табове, станция, телефонни приложения се рисуват
+  ['home', 'make', 'orders', 'dist', 'props', 'bank', 'guide'].forEach(tab => UI.sched(tab));
+  ok('v7.0 UI: всички табове на 🏭 Бос се отварят', UI.isOpen('sched'));
+  Save.data.factory.raw.raw_plastic += 4; Save.data.factory.raw.raw_paint += 2; Save.data.factory.raw.raw_packaging += 2;
+  Save.data.money += 100;
+  const uiBatch = Sched.startBatch('fig_duck', 'standard', 1);
+  if (uiBatch.ok) UI.schedStation(uiBatch.batch.id);
+  ok('v7.0 UI: мини-играта на станцията се отваря', !uiBatch.ok || UI.isOpen('sched-station'));
+  if (Sched._miniTimer) { clearInterval(Sched._miniTimer); Sched._miniTimer = null; }
+  Save.data.owned.phone = true;
+  Phone.open();
+  Sched.phoneApp('schedmap');
+  ok('v7.0 UI: телефонът има приложения, картата на кварталите се отваря', UI.isOpen('sched-map'));
+  UI.closeAll(true);
+  const idx70 = (typeof __INDEX !== 'undefined' ? __INDEX : ''), css70 = (typeof __CSS !== 'undefined' ? __CSS : '');
+  ok('v7.0 index/CSS: модулът, HUD чипът и стиловете на мини-играта са включени',
+    idx70.includes('js/25_schedule.js') && idx70.includes('id="hudSched"') && css70.includes('.sched-track'));
+
 
   globalThis.__RESULT = { pass, fail, lines };
 })();

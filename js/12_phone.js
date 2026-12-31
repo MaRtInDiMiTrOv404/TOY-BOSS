@@ -84,7 +84,7 @@ const Phone = {
         const grid = el('div', 'phone-apps'); body.appendChild(grid);
         const unStreet = Save.data.msgs.msgr.filter(m => m.type === 'street' && m.status === 'new').length;
         const unMsgr = Save.data.msgs.msgr.filter(m => m.type !== 'street' && m.status === 'new').length;
-        [['tg', '📨', 'Телеграм', unStreet], ['msgr', '💬', 'Месинджър', unMsgr], ['olx', '🛒', 'ОЛХ', ''], ['bourse', '📈', 'Борса', ''], ['biz', '🧾', 'Бизнес', ''], ['music', Save.data.music ? '🎵' : '🔇', 'Музика ' + (Save.data.music ? 'вкл' : 'изкл'), ''], ['sfx', Save.data.sfx !== false ? '🔊' : '🔈', 'Звук ' + (Save.data.sfx !== false ? 'вкл' : 'изкл'), '']].forEach(([id, ico, label, badge]) => {
+        [['tg', '📨', 'Телеграм', unStreet], ['msgr', '💬', 'Месинджър', unMsgr], ['schedmsg', '🧸', 'Съобщения', (typeof Sched !== 'undefined' ? Sched.S().orders.filter(o => o.status === 'new').length : '')], ['schedmap', '🗺', 'Карта', ''], ['schedbank', '🏦', 'Банка', ''], ['schedprod', '🏭', 'Продукти', ''], ['schedprops', '🏠', 'Имоти', ''], ['scheddist', '🧑‍🤝‍🧑', 'Дистрибутори', ''], ['olx', '🛒', 'ОЛХ', ''], ['bourse', '📈', 'Борса', ''], ['biz', '🧾', 'Бизнес', ''], ['music', Save.data.music ? '🎵' : '🔇', 'Музика ' + (Save.data.music ? 'вкл' : 'изкл'), ''], ['sfx', Save.data.sfx !== false ? '🔊' : '🔈', 'Звук ' + (Save.data.sfx !== false ? 'вкл' : 'изкл'), '']].forEach(([id, ico, label, badge]) => {
           const b = el('button', 'papp', '<span class="pico">' + ico + '</span><span class="plabel">' + label + '</span>' + (badge ? '<span class="pbadge">' + badge + '</span>' : ''));
           b.onclick = () => { SFX.play('pop'); app.launch(id); }; grid.appendChild(b);
         });
@@ -99,6 +99,7 @@ const Phone = {
   launch(id) {
     if (id === 'tg') { this.view = 'tg'; this.paint(); return; }
     if (id === 'msgr') { this.view = 'msgr'; this.paint(); return; }
+    if (id.startsWith('sched') && typeof Sched !== 'undefined') { Sched.phoneApp(id); return; }
     if (id === 'olx') { UI.closeAll(); UI.olx(); return; }
     if (id === 'bourse') { UI.closeAll(); UI.bourse(); return; }
     if (id === 'biz') { UI.closeAll(); UI.biz(); return; }

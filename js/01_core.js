@@ -166,7 +166,9 @@ const Save = {
       loan: { amount: 0, takenDay: 0, repaid: 0 },
       petsDay: 0, rain: false, music: true, sfx: true,
       // ---- v5.0: академия, цех, храна, бизнес, tutorial (мигрират се за стари сейфове) ----
-      version: 6.1, currency: 'EUR',
+      version: 7.0, currency: 'EUR',
+      // ---- v7.0: „Босът по график“ (25_schedule.js) — имот, производство, поръчки, дистрибутори, банка ----
+      sched: { property: 0, ownedProps: {}, workers: 0, distributors: [], orders: [], clients: {}, rep: 0, stock: {}, wip: [], seq: 1, arrears: 0, bank: { balance: 0, firm: 0, taxPaid: 0, receipts: 0 }, stats: { produced: 0, delivered: 0, counterOk: 0, counterNo: 0, distSold: 0, distEarned: 0, fines: 0, confiscated: 0, rentPaid: 0, wagesPaid: 0, referrals: 0 }, lastDaily: 0, nextOrderAt: 0, guideSeen: false, lastSummary: '', sleptDay: 0 },
       settings: { quality: 'auto', mentor: true, bigText: false, showFps: false, reduceMotion: false, notify: 'less', view3d: true, lookSens: 1 },
       needs: { hunger: 100, energy: 100, meals: 0, warned30: false, warned15: false },
       academy: { tracks: { marketing: { level: 0, lessons: {}, best: {} }, shop: { level: 0, lessons: {}, best: {} }, production: { level: 0, lessons: {}, best: {} }, finance: { level: 0, lessons: {}, best: {} } }, certs: [] },
@@ -259,7 +261,7 @@ const Save = {
       this.data.logistics = Object.assign(this.defaults().logistics, d.logistics || {});
       this.data.ivanFarm = Object.assign(this.defaults().ivanFarm, d.ivanFarm || {});
       this.data.forest = Object.assign(this.defaults().forest, d.forest || {});
-      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats', 'v51', 'vehiclePaint', 'v52', 'v53', 'v54', 'v55']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
+      for (const k of ['ads', 'funnel', 'cert', 'police', 'crimes', 'olx', 'bourse', 'msgs', 'quests', 'hits', 'pt', 'ledger', 'loan', 'settings', 'needs', 'academy', 'factory', 'business', 'tutorial', 'goals', 'mentor', 'street', 'vehiclesUp', 'stats', 'v51', 'vehiclePaint', 'v52', 'v53', 'v54', 'v55', 'sched']) this.data[k] = Object.assign(this.defaults()[k], d[k] || {});
       for (const k of ['cn', 'wh', 'jobsDone', 'job', 'cardgame']) if (d[k] !== undefined) this.data[k] = d[k];
       if (Array.isArray(d.cards)) this.data.cards = d.cards;
       // предпазители за липсващи/повредени масиви от стари сейфове
@@ -412,7 +414,7 @@ const Save = {
         this.data.v52.tut.step = 31; this.data.v52.tut.done = false; this.data.v52.tut.started = true; this.data.v52.tut.later = false;
       }
       this.data.currency = 'EUR'; // v6.1: валутата е евро; сумата в сейфа се запазва 1:1, прогресът не се нулира
-      this.data.version = 6.1;
+      this.data.version = 7.0; // v7.0: sched полетата се допълват от Sched.ensure(), пари/прогрес/инвентар се пазят
       if (!this.data.site.ivan || typeof this.data.site.ivan !== 'object') this.data.site.ivan = { n: 0, sum: 0 };
       if (!this.data.inv || typeof this.data.inv !== 'object') this.data.inv = {};
       if (!this.data.wh || typeof this.data.wh !== 'object') this.data.wh = {};

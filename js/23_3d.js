@@ -1209,6 +1209,7 @@ const R3D = {
     const marks = [];
     if (typeof V52 !== 'undefined') { const tg = V52.target(); if (tg && tg.map === Game.mapId) marks.push(['tut', tg.x * S + S / 2, tg.y * S + S / 2, 0xffd24a]); }
     for (const m of Save.data.msgs.msgr) if (m.status === 'accepted' && m.map === Game.mapId) marks.push(['m' + m.id, m.place[0] * S + S / 2, m.place[1] * S + S / 2, 0xffb347]);
+    if (typeof Sched !== 'undefined' && Game.mapId === 'town') for (const o of Sched.S().orders) if (o.status === 'accepted') marks.push(['sched' + o.id, o.spot.x * S + S / 2, o.spot.y * S + S / 2, 0x2dd4bf]);
     for (const k in this._markers) { const g = this._markers[k]; g.visible = false; }
     for (const [k, x, z, c] of marks) { const g = this.makeMarker(k, c); g.visible = true; g.position.set(x, 0, z); g.children[0].scale.setScalar(1 + Math.sin(this.t * 4) * 0.15); }
     // дъжд
