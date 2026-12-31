@@ -6,17 +6,17 @@
                  дъжд; обработка на поръчки
    ===================================================================== */
 const AUDIENCES = {
-  kids: { n: 'Деца 6–10', cpm: 7, fit: { toy: 1.4, craft: 1.3, farm: 0.4, special: 1, cards: 0.5 } },
-  parents: { n: 'Родители', cpm: 16, fit: { toy: 1.2, craft: 1.5, farm: 1.1, special: 1, cards: 0.6 } },
-  collectors: { n: 'Колекционери', cpm: 26, fit: { toy: 0.5, craft: 0.5, farm: 0.3, special: 1.6, cards: 1.8 } },
-  farmers: { n: 'Фермери и гурмани', cpm: 13, fit: { toy: 0.3, craft: 0.5, farm: 1.7, special: 1.2, cards: 0.4 } },
-  all: { n: 'Всички', cpm: 10, fit: {} },
+  kids: { n: 'Деца 6–10', cpm: 9, fit: { toy: 1.4, craft: 1.3, farm: 0.4, special: 1, cards: 0.5 } },
+  parents: { n: 'Родители', cpm: 20, fit: { toy: 1.2, craft: 1.5, farm: 1.1, special: 1, cards: 0.6 } },
+  collectors: { n: 'Колекционери', cpm: 32, fit: { toy: 0.5, craft: 0.5, farm: 0.3, special: 1.6, cards: 1.8 } },
+  farmers: { n: 'Фермери и гурмани', cpm: 16, fit: { toy: 0.3, craft: 0.5, farm: 1.7, special: 1.2, cards: 0.4 } },
+  all: { n: 'Всички', cpm: 13, fit: {} },
 };
 const CREATIVES = { image: { n: 'Снимка', cpm: 1, ctr: 1, note: 'Евтино, спокойно' }, video: { n: 'Видео (15 сек)', cpm: 1.5, ctr: 1.6, note: 'Скъпо за показване, но гледат' }, meme: { n: 'Мем: котка с играчка', cpm: 0.8, ctr: 2.1, note: 'Споделя се само, купува по-рядко', cvr: 0.8 } };
 const FUNNEL = {
   tofu: [{ id: 'video', n: 'Видео „Как се прави каменен любимец“', cost: 90, ctr: 1.3 }, { id: 'meme', n: 'Мем кампания', cost: 50, ctr: 1.5, cvr: 0.9 }, { id: 'blog', n: 'Блог пост „10 играчки без пари“', cost: 70, ctr: 1.1, cvr: 1.15 }],
   mofu: [{ id: 'email', n: 'Имейл курс „Направи си играчка“', cost: 140, cvr: 1.45 }, { id: 'retarget', n: 'Ретаргетинг (спомня си посетителите)', cost: 120, cvr: 1.3 }],
-  bofu: [{ id: 'freeship', n: 'Безплатна доставка над 20 лв', cost: 0, cvr: 1.12, aov: 1.2 }, { id: 'bundle', n: 'Комплект „3 за цената на 2“', cost: 0, aov: 1.4 }, { id: 'coupon', n: 'Купон −10%', cost: 0, cvr: 1.3, aov: 0.9 }],
+  bofu: [{ id: 'freeship', n: 'Безплатна доставка над 20 €', cost: 0, cvr: 1.12, aov: 1.2 }, { id: 'bundle', n: 'Комплект „3 за цената на 2“', cost: 0, aov: 1.4 }, { id: 'coupon', n: 'Купон −10%', cost: 0, cvr: 1.3, aov: 0.9 }],
 };
 const SUPPLIER = [
   { id: 'cn_plush', n: 'Плюшени мечета', qty: 100, price: 240, days: 3, desc: 'Меки. Миришат на фабрика за мечета.' },
@@ -39,16 +39,16 @@ const COURIERS = { econt: { n: 'Еконт', fee: 5, loss: 0 }, speedy: { n: 'С
 
 // ---------- мисии ----------
 const QUEST_POOL = [
-  { id: 'sell3', label: 'Продай 3 играчки на деца', need: 3, reward: 10 },
-  { id: 'ship1', label: 'Изпрати 2 поръчки от сайта', need: 2, reward: 12 },
-  { id: 'olx1', label: 'Продай 1 обява на ОЛХ', need: 1, reward: 10 },
-  { id: 'duel1', label: 'Печели 1 дуел с карти', need: 1, reward: 10 },
-  { id: 'farm2', label: 'Събери 2 фермерски продукта', need: 2, reward: 9 },
-  { id: 'buyolx', label: 'Купи нещо от ОЛХ пазара', need: 1, reward: 8 },
-  { id: 'craft1', label: 'Изработи 2 играчки', need: 2, reward: 8 },
-  { id: 'street1', label: 'Продай 2 „специални стоки“ на улицата (рисково!)', need: 2, reward: 22 },
-  { id: 'bourse1', label: 'Обърни 1 сделка на борсата', need: 1, reward: 8 },
-  { id: 'meet1', label: 'Отговори на 1 среща от Месинджъра', need: 1, reward: 9 },
+  { id: 'sell3', label: 'Продай 3 играчки на деца', need: 3, reward: 7 },
+  { id: 'ship1', label: 'Изпрати 2 поръчки от сайта', need: 2, reward: 8 },
+  { id: 'olx1', label: 'Продай 1 обява на ОЛХ', need: 1, reward: 7 },
+  { id: 'duel1', label: 'Печели 1 дуел с карти', need: 1, reward: 7 },
+  { id: 'farm2', label: 'Събери 2 фермерски продукта', need: 2, reward: 6 },
+  { id: 'buyolx', label: 'Купи нещо от ОЛХ пазара', need: 1, reward: 6 },
+  { id: 'craft1', label: 'Изработи 2 играчки', need: 2, reward: 6 },
+  { id: 'street1', label: 'Продай 2 „специални стоки“ на улицата (рисково!)', need: 2, reward: 15 },
+  { id: 'bourse1', label: 'Обърни 1 сделка на борсата', need: 1, reward: 6 },
+  { id: 'meet1', label: 'Отговори на 1 среща от Месинджъра', need: 1, reward: 6 },
 ];
 const Quest = {
   ensure() {
@@ -62,7 +62,7 @@ const Quest = {
   progress(id, n = 1) {
     for (const q of Save.data.quests.list) if (q.id === id && !q.claimed && q.have < q.need) {
       q.have += n;
-      if (q.have >= q.need) { SFX.play('tg'); UI.toast('🎯 Мисия готова: „' + q.label + '“ — наградата е в раницата (Мисии).', 3800, null, { priority: 2, group: 'quest' }); TG.notify('Задачник', 'Мисия готова: ' + q.label + '. Награда: ' + q.reward + ' лв.', true); }
+      if (q.have >= q.need) { SFX.play('tg'); UI.toast('🎯 Мисия готова: „' + q.label + '“ — наградата е в раницата (Мисии).', 3800, null, { priority: 2, group: 'quest' }); TG.notify('Задачник', 'Мисия готова: ' + q.label + '. Награда: ' + q.reward + ' €', true); }
     }
   },
   claim(i) {
@@ -89,7 +89,7 @@ const Daily = {
     if (loan.amount > 0) {
       loan.amount = Math.round(loan.amount * (1 + (typeof Academy !== 'undefined' ? Academy.loanRate() : 0.02)));
       const held = Game.day - loan.takenDay;
-      if (held === 3) TG.notify('Банка „Дядо Панда“', 'Дългът ти е ' + loan.amount + ' лв. „Плащаш ли скоро? Питам за приятел.“');
+      if (held === 3) TG.notify('Банка „Дядо Панда“', 'Дългът ти е ' + loan.amount + ' € „Плащаш ли скоро? Питам за приятел.“');
       if (held >= 5) { Crime.add(8, '🏋️ Лихварят от банка „Дядо Панда“ подаде сигнал — полицията те следи за дълга!'); }
     }
     // дъжд
@@ -104,24 +104,24 @@ const Daily = {
     const ivan = d.site.ivan || { n: 0, sum: 0 };
     const farmY = d.ivanFarm || { n: 0, sum: 0, items: {} };
     const farmItems = Object.keys(farmY.items || {}).map(id => Economy.itemName(id) + ' ×' + farmY.items[id]).join(', ');
-    const yesterday = (farmY.n ? ' Вчера събрах от животните: ' + farmItems + ' (~' + farmY.sum + ' лв, складирани ' + (d.owned.warehouse ? 'в склада' : 'на рафта у дома') + ').' : '') +
+    const yesterday = (farmY.n ? ' Вчера събрах от животните: ' + farmItems + ' (~' + farmY.sum + ' €, складирани ' + (d.owned.warehouse ? 'в склада' : 'на рафта у дома') + ').' : '') +
       ((farmY.served || farmY.fed) ? ' Обслужих ' + (farmY.served || 0) + ' животни, нахраних ' + (farmY.fed || 0) + (farmY.cleaned ? ', почистих кошарата ' + farmY.cleaned + ' пъти' : '') + '.' : '') +
-      (ivan.n ? ' Вчера изпратих ' + ivan.n + ' поръчки за +' + ivan.sum + ' лв (вече са в баланса).' : '');
+      (ivan.n ? ' Вчера изпратих ' + ivan.n + ' поръчки за +' + ivan.sum + ' € (вече са в баланса).' : '');
     if (!d.owned.manager) return;
     if (d.money < 75) {
-      UI.toast('⚠ Иван е без заплата (75 лв) — днес НЕ обработва поръчки и НЕ обслужва животните (' + Economy.animalsInPasture().length + ' бр. чакат теб).', 5200, null, { priority: 3, group: 'ivan' });
+      UI.toast('⚠ Иван е без заплата (75 €) — днес НЕ обработва поръчки и НЕ обслужва животните (' + Economy.animalsInPasture().length + ' бр. чакат теб).', 5200, null, { priority: 3, group: 'ivan' });
       TG.notify('Помощникът Иван', 'Няма заплата — днес почивам. Поръчките и всички ' + Economy.animalsInPasture().length + ' животни чакат теб (храна, събиране, чистене).' + yesterday, true);
       d.site.ivan = { n: 0, sum: 0 }; d.ivanFarm = { n: 0, sum: 0, items: {}, served: 0, fed: 0, cleaned: 0, hayUsed: 0 };
       return;
     }
-    Ledger.spend(75, 'salary');
+    Ledger.spend(90, 'salary');
     d.managerPaidDay = Game.day;
     d.site.ivan = { n: 0, sum: 0 }; d.ivanFarm = { n: 0, sum: 0, items: {}, served: 0, fed: 0, cleaned: 0, hayUsed: 0 };
     // сутрешна грижа за ВСИЧКИ животни: храна + цялата продукция + чистене, без лимит
     const care = Economy.ivanCareAll({ morning: true });
-    TG.notify('Помощникът Иван', 'Дневен отчет: заплата 75 лв.' +
+    TG.notify('Помощникът Иван', 'Дневен отчет: заплата 75 €' +
       (care.total ? ' Обслужих всички ' + care.served + ' животни: нахраних ' + care.fed + ' (−' + care.hayUsed + ' сено, остават ' + d.farm.hay + '), събрах ' + care.collected + ' готови продукта' + (care.cleaned ? ', почистих кошарата (чистота ' + Math.round(d.farm.clean) + '%)' : '') + '.' : ' В кошарата няма животни.') +
-      (care.hayMissing ? ' ⚠ Сеното не стигна — трябват още ' + care.hayMissing + ' бали (бай Мишо, 8 лв/бала).' : '') +
+      (care.hayMissing ? ' ⚠ Сеното не стигна — трябват още ' + care.hayMissing + ' бали (бай Мишо, 8 €/бала).' : '') +
       yesterday +
       (!farmY.n && !ivan.n && !care.collected ? ' Спокойна смяна. Разгледах каталога с манджи.' : '') +
       ' Днес пак събирам от всички животни и обработвам поръчките автоматично.');
@@ -172,8 +172,8 @@ const Daily = {
       const aud = AUDIENCES[c.audience], cre = CREATIVES[c.creative];
       let fit = 1; { let f = 0; for (const it of s.items) { const k = ITEMS[it.item] ? ITEMS[it.item].k : 'toy'; f += aud.fit[k] === undefined ? 1 : aud.fit[k]; } fit = f / s.items.length; }
       const cpm = aud.cpm * cre.cpm * rand(0.85, 1.15), imp = Math.round(cost / cpm * 1000);
-      const ctr = 0.011 * cre.ctr * fb.ctr * rand(0.8, 1.2), clicks = Math.round(imp * ctr);
-      const cvr = 0.014 * (1 + lvl * 0.08) * fb.cvr * (typeof Academy !== 'undefined' ? Academy.adMult() : (Save.data.cert.marketing ? 1.3 : 1)) * (typeof V5 !== 'undefined' ? V5.season().mult : 1) * (cre.cvr || 1) * fit * rand(0.8, 1.2);
+      const ctr = 0.009 * cre.ctr * fb.ctr * rand(0.8, 1.2), clicks = Math.round(imp * ctr);
+      const cvr = 0.011 * (1 + lvl * 0.08) * fb.cvr * (typeof Academy !== 'undefined' ? Academy.adMult() : (Save.data.cert.marketing ? 1.3 : 1)) * (typeof V5 !== 'undefined' ? V5.season().mult : 1) * (cre.cvr || 1) * fit * rand(0.8, 1.2);
       // конверсии: биномно приближение без цикъл върху хиляди кликове
       const mean = clicks * cvr;
       let conv = Math.max(0, Math.round(mean + (Math.random() + Math.random() + Math.random() - 1.5) * Math.sqrt(Math.max(1, mean))));
@@ -195,10 +195,10 @@ const Daily = {
     if (totalConv) {
       SFX.play('coin');
       const auto = Site.ivanActive();
-      TG.notify('ЛайкБук Ads', 'Кампаниите донесоха ' + totalConv + ' поръчки (разход ' + totalCost + ' лв). ' + (auto ? 'Иван ги опакова и изпраща автоматично — парите влизат в баланса, виж Бизнес центъра.' : 'Обработи ги в „МоятСайт“ (опаковане + Еконт) или наеми Иван за пълно авто.'), true);
+      TG.notify('ЛайкБук Ads', 'Кампаниите донесоха ' + totalConv + ' поръчки (разход ' + totalCost + ' €). ' + (auto ? 'Иван ги опакова и изпраща автоматично — парите влизат в баланса, виж Бизнес центъра.' : 'Обработи ги в „МоятСайт“ (опаковане + Еконт) или наеми Иван за пълно авто.'), true);
       UI.toast('📣 Рекламите: +' + totalConv + ' поръчки! ' + (auto ? 'Иван ги обработва 💰' : 'Обработи ги в „МоятСайт“.'), 4200, null, { priority: 2, group: 'orders' });
     } else if (totalCost) {
-      TG.notify('ЛайкБук Ads', 'Днес кампаниите похарчиха ' + totalCost + ' лв без поръчки. Смени аудитория/креатив или провери цените.');
+      TG.notify('ЛайкБук Ads', 'Днес кампаниите похарчиха ' + totalCost + ' € без поръчки. Смени аудитория/креатив или провери цените.');
     }
     Save.save(); UI.hud();
   },
@@ -221,7 +221,7 @@ const Daily = {
       // митница при Али Баба
       if (o.vendor === 'alibaba' && o.customs) {
         if (Math.random() < 0.3) {
-          if (Save.data.money >= o.customs) { Ledger.spend(o.customs, 'imports'); TG.notify('Митница', 'Пратката от Али Баба чака такса ' + o.customs + ' лв. Платена. „Пакети? Какви пакети?“'); }
+          if (Save.data.money >= o.customs) { Ledger.spend(o.customs, 'imports'); TG.notify('Митница', 'Пратката от Али Баба чака такса ' + o.customs + ' € Платена. „Пакети? Какви пакети?“'); }
           else { o.qty = Math.round(o.qty * 0.85); TG.notify('Митница', 'Нямаше пари за таксата — задържаха 15% от бройките. Бюрокрацията е реална.'); }
         }
       }

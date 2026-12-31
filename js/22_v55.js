@@ -9,7 +9,7 @@
 
 // ---------- ГОРИВО ----------
 const FUEL = {
-  price: 3,            // лв/литър на бензиностанцията
+  price: 3,            // €/литър на бензиностанцията
   canPrice: 25,        // туба 5 л (по-скъпо — за спешни случаи)
   canLiters: 5,
   cap: { car: 40, van: 55, scooter: 6, motor: 12 },
@@ -48,7 +48,7 @@ const Fuel = {
       SFX.play('fail');
     } else if (this.pct(v) <= 0.18 && !d.lowWarn[v]) {
       d.lowWarn[v] = true; // едно предупреждение, без спам; нулира се при зареждане
-      UI.toast('⛽ Малко гориво: ' + this.level(v).toFixed(1) + '/' + this.cap(v) + ' л. Зареди на бензиностанцията югоизток (⛽ на миникартата), ' + FUEL.price + ' лв/литър.', 4600, null, { priority: 2, group: 'fuel' });
+      UI.toast('⛽ Малко гориво: ' + this.level(v).toFixed(1) + '/' + this.cap(v) + ' л. Зареди на бензиностанцията югоизток (⛽ на миникартата), ' + FUEL.price + ' €/литър.', 4600, null, { priority: 2, group: 'fuel' });
       SFX.play('alert');
     }
     return used;
@@ -60,17 +60,17 @@ const Fuel = {
     const qty = Math.round(want * 10) / 10;
     if (qty <= 0.05) return { ok: false, msg: 'Резервоарът на ' + FUEL.names[v].toLowerCase() + ' вече е пълен (' + this.cap(v) + ' л).' };
     const cost = Math.max(1, Math.round(qty * FUEL.price));
-    if (Save.data.money < cost) return { ok: false, msg: 'Нямаш ' + cost + ' лв за ' + qty.toFixed(1) + ' л (' + FUEL.price + ' лв/литър). Зареди по-малко.' };
+    if (Save.data.money < cost) return { ok: false, msg: 'Нямаш ' + cost + ' € за ' + qty.toFixed(1) + ' л (' + FUEL.price + ' €/литър). Зареди по-малко.' };
     Ledger.spend(cost, 'vehicles');
     const d = this.D();
     d.fuel[v] = Math.min(this.cap(v), this.level(v) + qty);
     if (this.pct(v) > 0.25) d.lowWarn[v] = false;
     d.stats.fuelBought = Math.round((d.stats.fuelBought + qty) * 10) / 10;
     SFX.play('pack'); Save.save(); UI.hud();
-    return { ok: true, liters: qty, cost, msg: '⛽ Заредени ' + qty.toFixed(1) + ' л за ' + cost + ' лв. ' + FUEL.names[v] + ': ' + this.level(v).toFixed(1) + '/' + this.cap(v) + ' л.' };
+    return { ok: true, liters: qty, cost, msg: '⛽ Заредени ' + qty.toFixed(1) + ' л за ' + cost + ' € ' + FUEL.names[v] + ': ' + this.level(v).toFixed(1) + '/' + this.cap(v) + ' л.' };
   },
   buyCan() {
-    if (Save.data.money < FUEL.canPrice) return { ok: false, msg: 'Тубата (' + FUEL.canLiters + ' л) струва ' + FUEL.canPrice + ' лв.' };
+    if (Save.data.money < FUEL.canPrice) return { ok: false, msg: 'Тубата (' + FUEL.canLiters + ' л) струва ' + FUEL.canPrice + ' €' };
     Ledger.spend(FUEL.canPrice, 'vehicles');
     this.D().cans++;
     SFX.play('coin'); Save.save(); UI.hud();
@@ -79,7 +79,7 @@ const Fuel = {
   useCan(v) {
     const d = this.D();
     if (!this.isFuelVehicle(v)) return { ok: false, msg: 'Избери кола, бус, скутер или мотор.' };
-    if (d.cans <= 0) return { ok: false, msg: 'Нямаш туба. Купува се на бензиностанцията ⛽ или в магазина (' + FUEL.canPrice + ' лв за ' + FUEL.canLiters + ' л).' };
+    if (d.cans <= 0) return { ok: false, msg: 'Нямаш туба. Купува се на бензиностанцията ⛽ или в магазина (' + FUEL.canPrice + ' € за ' + FUEL.canLiters + ' л).' };
     const room = this.cap(v) - this.level(v);
     if (room <= 0.05) return { ok: false, msg: 'Резервоарът вече е пълен — пази тубата за спешен случай.' };
     const qty = Math.min(FUEL.canLiters, room);
@@ -92,22 +92,22 @@ const Fuel = {
 };
 UI.fuelStation = function () {
   this.openPanel('fuel', '⛽ Бензиностанция „Тошо Петрол“', body => {
-    body.appendChild(el('p', 'muted', 'Гориво: <b>' + FUEL.price + ' лв/литър</b>. Паркирай до колонката и зареждай оттук (E). Туба ' + FUEL.canLiters + ' л = ' + FUEL.canPrice + ' лв — спасява, когато закъсаш далеч. Конят с каруцата не ползва гориво.'));
+    body.appendChild(el('p', 'muted', 'Гориво: <b>' + FUEL.price + ' €/литър</b>. Паркирай до колонката и зареждай оттук (E). Туба ' + FUEL.canLiters + ' л = ' + FUEL.canPrice + ' € — спасява, когато закъсаш далеч. Конят с каруцата не ползва гориво.'));
     const owned = Fuel.ownedVehicles();
-    if (!owned.length) body.appendChild(el('p', '', 'Нямаш превозно средство с двигател. Скутер 400 лв / кола 900 лв / бус 1400 лв / мотор 1300 лв — магазинът и автосалонът 🏍 са наблизо.'));
+    if (!owned.length) body.appendChild(el('p', '', 'Нямаш превозно средство с двигател. Скутер 400 € / кола 900 € / бус 1400 € / мотор 1300 € — магазинът и автосалонът 🏍 са наблизо.'));
     for (const v of owned) {
       const lvl = Fuel.level(v), cap = Fuel.cap(v), pct = Math.round(Fuel.pct(v) * 100);
       const row = el('div', 'client');
       row.appendChild(el('div', '', '<b>' + (v === 'car' ? '🚗' : v === 'van' ? '🚐' : v === 'scooter' ? '🛵' : '🏍') + ' ' + FUEL.names[v] + (Game.driving === v ? ' (караш го)' : '') + '</b><small>Резервоар: ' + lvl.toFixed(1) + '/' + cap + ' л (' + pct + '%) · разход ~' + FUEL.usePerKm[v] + ' л/км</small>' + UI.bar(pct, pct <= 18 ? '#ef4444' : '#f59e0b')));
       const btns = el('div', 'row-wrap');
-      [5, 10].forEach(n => btns.appendChild(UI.btn('+' + n + ' л · ' + n * FUEL.price + ' лв', 'small', () => { const r = Fuel.refuel(v, n); UI.toast(r.msg); UI.fuelStation(); }, lvl >= cap - 0.05)));
-      btns.appendChild(UI.btn('⛽ До пълно · ' + Math.max(0, Math.round((cap - lvl) * FUEL.price)) + ' лв', 'primary small', () => { const r = Fuel.refuel(v, 'full'); UI.toast(r.msg); UI.fuelStation(); }, lvl >= cap - 0.05));
+      [5, 10].forEach(n => btns.appendChild(UI.btn('+' + n + ' л · ' + n * FUEL.price + ' €', 'small', () => { const r = Fuel.refuel(v, n); UI.toast(r.msg); UI.fuelStation(); }, lvl >= cap - 0.05)));
+      btns.appendChild(UI.btn('⛽ До пълно · ' + Math.max(0, Math.round((cap - lvl) * FUEL.price)) + ' €', 'primary small', () => { const r = Fuel.refuel(v, 'full'); UI.toast(r.msg); UI.fuelStation(); }, lvl >= cap - 0.05));
       row.appendChild(btns);
       body.appendChild(row);
     }
     const canRow = el('div', 'client');
     canRow.appendChild(el('div', '', '<b>🛢 Туба с гориво (' + FUEL.canLiters + ' л)</b><small>Имаш: ' + Fuel.D().cans + ' бр. Ползва се от раницата 🎒, когато закъсаш с празен резервоар.</small>'));
-    canRow.appendChild(UI.btn('Купи туба · ' + FUEL.canPrice + ' лв', 'primary small', () => { const r = Fuel.buyCan(); UI.toast(r.msg); UI.fuelStation(); }, Save.data.money < FUEL.canPrice));
+    canRow.appendChild(UI.btn('Купи туба · ' + FUEL.canPrice + ' €', 'primary small', () => { const r = Fuel.buyCan(); UI.toast(r.msg); UI.fuelStation(); }, Save.data.money < FUEL.canPrice));
     body.appendChild(canRow);
     body.appendChild(el('p', 'small muted', 'Статистика: заредени ' + Fuel.D().stats.fuelBought + ' л · изгорени ' + Fuel.D().stats.fuelUsed + ' л · туби ползвани ' + Fuel.D().stats.cansUsed + '.'));
   });
@@ -169,7 +169,7 @@ if (typeof V51 !== 'undefined' && V51.paintSpeedo) {
     const s = this.session;
     _stop();
     if (s && (s.shots || s.n)) {
-      UI.toast('🦌 Край на лова: ' + s.n + ' уловени · ' + (Math.round(s.kg * 100) / 100) + ' кг · ~' + s.value + ' лв (' + s.hits + '/' + s.shots + ' попадения). Продай улова при бай Ловчо или бай Пушка — кг × цена/кг.', 5600, null, { priority: 2, group: 'hunt' });
+      UI.toast('🦌 Край на лова: ' + s.n + ' уловени · ' + (Math.round(s.kg * 100) / 100) + ' кг · ~' + s.value + ' € (' + s.hits + '/' + s.shots + ' попадения). Продай улова при бай Ловчо или бай Пушка — кг × цена/кг.', 5600, null, { priority: 2, group: 'hunt' });
     }
     this.session = null;
   };
@@ -259,7 +259,7 @@ if (typeof V51 !== 'undefined' && V51.paintSpeedo) {
         if (this.session) { this.session.hits++; this.session.n++; this.session.kg += item.kg; this.session.value += item.value; }
         this.burst(best.p.x / W, best.p.y / H, sp.kind === 'bird' ? '#f8fafc' : '#d9a05b', 18);
         SFX.play('coin');
-        this.msg = sp.icon + ' ПОПАДЕНИЕ! ' + sp.n + ': ' + item.kg + ' кг × ' + item.price + ' лв/кг = ' + item.value + ' лв (в раницата)';
+        this.msg = sp.icon + ' ПОПАДЕНИЕ! ' + sp.n + ': ' + item.kg + ' кг × ' + item.price + ' €/кг = ' + item.value + ' € (в раницата)';
         this.msgT = 3.2;
         result = { ok: true, catch: item, msg: this.msg };
       }
@@ -393,7 +393,7 @@ if (typeof V51 !== 'undefined' && V51.paintSpeedo) {
         const sp = this.species(a.sp);
         ctx.font = '800 ' + Math.max(12, H * 0.022) + 'px system-ui'; ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(10,20,12,0.72)';
-        const label = sp.icon + ' ' + sp.n + ' · ~' + Math.round(sp.kg * sp.price) + ' лв';
+        const label = sp.icon + ' ' + sp.n + ' · ~' + Math.round(sp.kg * sp.price) + ' €';
         const tw = ctx.measureText(label).width + 16;
         rr(ctx, p.x - tw / 2, p.y - p.r * 1.55 - 24, tw, 22, 8); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.fillText(label, p.x, p.y - p.r * 1.55 - 8); ctx.textAlign = 'left';
@@ -534,7 +534,7 @@ if (typeof V51 !== 'undefined' && V51.paintSpeedo) {
     _paintHud();
     if (!this._dom || !this.session) return;
     const s = this.session;
-    this._dom.info.innerHTML += '<span>🎯 Сесия: ' + s.n + ' улов · ' + (Math.round(s.kg * 100) / 100) + ' кг · ~' + s.value + ' лв · ' + s.hits + '/' + s.shots + ' попадения</span>';
+    this._dom.info.innerHTML += '<span>🎯 Сесия: ' + s.n + ' улов · ' + (Math.round(s.kg * 100) / 100) + ' кг · ~' + s.value + ' € · ' + s.hits + '/' + s.shots + ' попадения</span>';
   };
 })();
 
@@ -550,16 +550,16 @@ const BAITS = {
   lure: { icon: '✨', n: 'Блесна (примамка)', pack: 5, price: 45, rare: 2.1, bite: 0.8 },
 };
 const FISH = [
-  { id: 'ukley', n: 'Уклей', icon: '🐟', kg: 0.08, price: 30, w: 9, need: 1, fight: 0.5 },
-  { id: 'karakuda', n: 'Каракуда', icon: '🐠', kg: 0.4, price: 18, w: 10, need: 1, fight: 0.7 },
-  { id: 'kostur', n: 'Костур', icon: '🐟', kg: 0.35, price: 26, w: 8, need: 1, fight: 0.9 },
-  { id: 'lin', n: 'Лин', icon: '🐠', kg: 1.0, price: 28, w: 5, need: 1, fight: 1.0 },
-  { id: 'sharan', n: 'Шаран', icon: '🐡', kg: 2.2, price: 22, w: 7, need: 1, fight: 1.25 },
-  { id: 'pastarva', n: 'Пъстърва', icon: '🐟', kg: 0.6, price: 48, w: 4, need: 2, fight: 1.35 },
-  { id: 'tolstolob', n: 'Толстолоб', icon: '🐡', kg: 5, price: 16, w: 4, need: 2, fight: 1.4 },
-  { id: 'shchuka', n: 'Щука', icon: '🦈', kg: 2.8, price: 34, w: 4, need: 2, fight: 1.6 },
-  { id: 'som', n: 'Сом', icon: '🐋', kg: 6, price: 30, w: 3, need: 2, fight: 1.8 },
-  { id: 'esetra', n: 'Есетра (трофей!)', icon: '👑', kg: 12, price: 60, w: 1, need: 3, fight: 2.1 },
+  { id: 'ukley', n: 'Уклей', icon: '🐟', kg: 0.08, price: 22, w: 9, need: 1, fight: 0.5 },
+  { id: 'karakuda', n: 'Каракуда', icon: '🐠', kg: 0.4, price: 14, w: 10, need: 1, fight: 0.7 },
+  { id: 'kostur', n: 'Костур', icon: '🐟', kg: 0.35, price: 20, w: 8, need: 1, fight: 0.9 },
+  { id: 'lin', n: 'Лин', icon: '🐠', kg: 1.0, price: 21, w: 5, need: 1, fight: 1.0 },
+  { id: 'sharan', n: 'Шаран', icon: '🐡', kg: 2.2, price: 16, w: 7, need: 1, fight: 1.25 },
+  { id: 'pastarva', n: 'Пъстърва', icon: '🐟', kg: 0.6, price: 36, w: 4, need: 2, fight: 1.35 },
+  { id: 'tolstolob', n: 'Толстолоб', icon: '🐡', kg: 5, price: 12, w: 4, need: 2, fight: 1.4 },
+  { id: 'shchuka', n: 'Щука', icon: '🦈', kg: 2.8, price: 26, w: 4, need: 2, fight: 1.6 },
+  { id: 'som', n: 'Сом', icon: '🐋', kg: 6, price: 22, w: 3, need: 2, fight: 1.8 },
+  { id: 'esetra', n: 'Есетра (трофей!)', icon: '👑', kg: 12, price: 45, w: 1, need: 3, fight: 2.1 },
 ];
 const Fishing = {
   active: false, state: 'idle', rodId: null, baitId: 'worm',
@@ -574,7 +574,7 @@ const Fishing = {
     const r = this.rod(id), d = this.D();
     if (!r) return { ok: false, msg: 'Няма такава въдица.' };
     if (d.rods[id]) return { ok: false, msg: 'Вече имаш ' + r.n + '.' };
-    if (Save.data.money < r.price) return { ok: false, msg: 'Нямаш ' + r.price + ' лв за ' + r.n + '.' };
+    if (Save.data.money < r.price) return { ok: false, msg: 'Нямаш ' + r.price + ' € за ' + r.n + '.' };
     Ledger.spend(r.price, 'shop'); d.rods[id] = true;
     if (!d.bait.worm) d.bait.worm += 10;
     SFX.play('coin'); Save.save(); UI.hud();
@@ -583,7 +583,7 @@ const Fishing = {
   buyBait(id) {
     const b = BAITS[id], d = this.D();
     if (!b) return { ok: false, msg: 'Няма такава стръв.' };
-    if (Save.data.money < b.price) return { ok: false, msg: 'Нямаш ' + b.price + ' лв.' };
+    if (Save.data.money < b.price) return { ok: false, msg: 'Нямаш ' + b.price + ' €' };
     Ledger.spend(b.price, 'shop'); d.bait[id] += b.pack;
     SFX.play('coin'); Save.save(); UI.hud();
     return { ok: true, msg: 'Купено: ' + b.icon + ' ' + b.n + ' ×' + b.pack + ' (имаш ' + d.bait[id] + ').' };
@@ -615,7 +615,7 @@ const Fishing = {
     d.stats.fishSoldValue += sum;
     Ledger.earn(sum, 'farm');
     SFX.play('coin'); Save.save(); UI.hud();
-    return { ok: true, n: items.length, kg, sum, msg: 'Продадена риба: ' + items.length + ' бр., ' + kg + ' кг = +' + sum + ' лв.' };
+    return { ok: true, n: items.length, kg, sum, msg: 'Продадена риба: ' + items.length + ' бр., ' + kg + ' кг = +' + sum + ' €' };
   },
   pickFish() {
     const rod = this.rod(this.rodId) || RODS[0], bait = BAITS[this.baitId] || BAITS.worm;
@@ -624,7 +624,7 @@ const Fishing = {
   },
   start(rodId, baitId) {
     const owned = this.ownedRods();
-    if (!owned.length) return { ok: false, msg: 'Нямаш въдица. Бамбуковата е 120 лв при щанда на езерото в гората (🎣) или в магазина за оръжия.' };
+    if (!owned.length) return { ok: false, msg: 'Нямаш въдица. Бамбуковата е 120 € при щанда на езерото в гората (🎣) или в магазина за оръжия.' };
     this.rodId = this.rod(rodId) && this.D().rods[rodId] ? rodId : owned[owned.length - 1].id;
     if (baitId && BAITS[baitId]) this.baitId = baitId;
     if (!this.D().bait[this.baitId]) { const alt = Object.keys(BAITS).find(k => this.D().bait[k] > 0); if (alt) this.baitId = alt; }
@@ -656,7 +656,7 @@ const Fishing = {
     if (typeof Notify !== 'undefined') Notify.setHold(false);
     if (Game.state === 'ui') Game.state = 'play';
     const s = this.session;
-    if (s && (s.casts || s.n)) UI.toast('🎣 Край на риболова: ' + s.n + ' риби · ' + (Math.round(s.kg * 100) / 100) + ' кг · ~' + s.value + ' лв' + (s.escaped ? ' · измъкнали се: ' + s.escaped : '') + '. Продай при щанда на езерото — кг × цена/кг.', 5600, null, { priority: 2, group: 'fish' });
+    if (s && (s.casts || s.n)) UI.toast('🎣 Край на риболова: ' + s.n + ' риби · ' + (Math.round(s.kg * 100) / 100) + ' кг · ~' + s.value + ' €' + (s.escaped ? ' · измъкнали се: ' + s.escaped : '') + '. Продай при щанда на езерото — кг × цена/кг.', 5600, null, { priority: 2, group: 'fish' });
     this.session = null;
     Save.save(); UI.hud();
   },
@@ -719,7 +719,7 @@ const Fishing = {
     this.state = 'idle'; this.fish = null; this.holding = false;
     SFX.play(sp.need >= 3 ? 'ur' : 'coin');
     if (typeof navigator !== 'undefined' && navigator.vibrate) { try { navigator.vibrate([40, 40, 80]); } catch (e) { } }
-    this.msg = sp.icon + ' ' + sp.n + ': ' + item.kg + ' кг × ' + item.price + ' лв/кг = ' + item.value + ' лв (в раницата)';
+    this.msg = sp.icon + ' ' + sp.n + ': ' + item.kg + ' кг × ' + item.price + ' €/кг = ' + item.value + ' € (в раницата)';
     this.msgT = 3.6; this.paintHud();
     return { ok: true, catch: item, msg: this.msg };
   },
@@ -908,7 +908,7 @@ const Fishing = {
     const rod = this.rod(this.rodId), d = this.D(), s = this.session;
     this._dom.info.innerHTML = '<b>' + (rod ? rod.icon + ' ' + esc(rod.n) : '🎣 Риболов') + '</b>' +
       '<span>Стръв: ' + BAITS[this.baitId].icon + ' ' + BAITS[this.baitId].n + ' ×' + d.bait[this.baitId] + '</span>' +
-      '<span>🐟 Улов: ' + d.fishCatch.length + ' бр. · ' + this.catchKg() + ' кг · ~' + this.catchValue() + ' лв' +
+      '<span>🐟 Улов: ' + d.fishCatch.length + ' бр. · ' + this.catchKg() + ' кг · ~' + this.catchValue() + ' €' +
       (s ? ' · сесия ' + s.n + ' бр.' : '') + '</span>';
     this._dom.msg.textContent = this.msg || '';
     this._dom.msg.classList.toggle('hidden', !this.msg);
@@ -928,22 +928,22 @@ function fishRows55(body, back) {
     body.appendChild(el('p', 'muted', 'Нямаш риба. Езерото е в гората (табела 🎣 РИБОЛОВ) — трябва ти въдица и стръв.'));
     return;
   }
-  body.appendChild(el('p', '', '⚖️ Риба в раницата: <b>' + list.length + ' бр. · ' + Fishing.catchKg() + ' кг · общо ' + Fishing.catchValue() + ' лв</b>'));
+  body.appendChild(el('p', '', '⚖️ Риба в раницата: <b>' + list.length + ' бр. · ' + Fishing.catchKg() + ' кг · общо ' + Fishing.catchValue() + ' €</b>'));
   list.forEach((c, i) => {
     const sp = Fishing.species(c.sp) || { icon: '🐟', n: c.sp };
     const row = el('div', 'client');
-    row.appendChild(el('div', '', '<b>' + sp.icon + ' ' + esc(sp.n) + '</b><small>' + c.kg + ' кг × ' + c.price + ' лв/кг = <b>' + c.value + ' лв</b> · ден ' + c.day + '</small>'));
-    row.appendChild(UI.btn('Продай ' + c.value + ' лв', 'primary small', () => { const r = Fishing.sellFish(i); UI.toast(r.msg); back(); }));
+    row.appendChild(el('div', '', '<b>' + sp.icon + ' ' + esc(sp.n) + '</b><small>' + c.kg + ' кг × ' + c.price + ' €/кг = <b>' + c.value + ' €</b> · ден ' + c.day + '</small>'));
+    row.appendChild(UI.btn('Продай ' + c.value + ' €', 'primary small', () => { const r = Fishing.sellFish(i); UI.toast(r.msg); back(); }));
     body.appendChild(row);
   });
-  body.appendChild(UI.btn('⚖️ Продай ВСИЧКАТА риба (' + Fishing.catchValue() + ' лв)', 'primary', () => { const r = Fishing.sellFish(); UI.toast('🎣 ' + r.msg); back(); }));
+  body.appendChild(UI.btn('⚖️ Продай ВСИЧКАТА риба (' + Fishing.catchValue() + ' €)', 'primary', () => { const r = Fishing.sellFish(); UI.toast('🎣 ' + r.msg); back(); }));
 }
 UI.fishingHub = function () {
   const d = Fishing.D();
   this.openPanel('fishing', '🎣 Риболов — езерото в гората', body => {
     body.appendChild(el('p', 'muted', 'Замятай, гледай плувката и кръговете. Когато пише <b>КЪЛВЕ</b> — натисни веднага. После дръж бутона за навиване и пускай, когато напрежението е в червено. Уловът се продава по килограм.'));
     const owned = Fishing.ownedRods();
-    if (!owned.length) body.appendChild(el('p', '', 'Нямаш въдица — купи бамбуковата за 120 лв отдолу.'));
+    if (!owned.length) body.appendChild(el('p', '', 'Нямаш въдица — купи бамбуковата за 120 € отдолу.'));
     else {
       body.appendChild(el('h3', '', '🎣 На риболов'));
       for (const r of owned) {
@@ -961,7 +961,7 @@ UI.fishingHub = function () {
       const has = !!d.rods[r.id];
       const row = el('div', 'client');
       row.appendChild(el('div', '', '<b>' + r.icon + ' ' + esc(r.n) + (has ? ' ✓' : '') + '</b><small>' + esc(r.desc) + '</small>'));
-      row.appendChild(UI.btn(has ? 'Имаш я ✓' : 'Купи ' + r.price + ' лв', has ? 'small' : 'primary small', () => {
+      row.appendChild(UI.btn(has ? 'Имаш я ✓' : 'Купи ' + r.price + ' €', has ? 'small' : 'primary small', () => {
         const res = Fishing.buyRod(r.id); UI.toast(res.msg); if (res.ok) UI.fishingHub();
       }, has || Save.data.money < r.price));
       body.appendChild(row);
@@ -971,14 +971,14 @@ UI.fishingHub = function () {
       const b = BAITS[id];
       const row = el('div', 'client');
       row.appendChild(el('div', '', '<b>' + b.icon + ' ' + esc(b.n) + ' ×' + b.pack + '</b><small>Имаш: ' + d.bait[id] + ' бр.' + (id === 'lure' ? ' Привлича рядка и голяма риба.' : id === 'corn' ? ' Шаранът я обожава.' : ' Класиката — кълве всичко.') + '</small>'));
-      row.appendChild(UI.btn('Купи ' + b.price + ' лв', 'primary small', () => {
+      row.appendChild(UI.btn('Купи ' + b.price + ' €', 'primary small', () => {
         const res = Fishing.buyBait(id); UI.toast(res.msg); if (res.ok) UI.fishingHub();
       }, Save.data.money < b.price));
       body.appendChild(row);
     }
     body.appendChild(el('h3', '', '⚖️ Продай рибата по килограм'));
     fishRows55(body, () => UI.fishingHub());
-    body.appendChild(el('p', 'small muted', 'Риби: уклей, каракуда, костур, лин, шаран, пъстърва, толстолоб, щука, сом и рядка есетра (трофей, иска профи въдица). Статистика: уловени ' + d.stats.fishCaught + ' · продадено ' + d.stats.fishSoldKg + ' кг за ' + d.stats.fishSoldValue + ' лв.'));
+    body.appendChild(el('p', 'small muted', 'Риби: уклей, каракуда, костур, лин, шаран, пъстърва, толстолоб, щука, сом и рядка есетра (трофей, иска профи въдица). Статистика: уловени ' + d.stats.fishCaught + ' · продадено ' + d.stats.fishSoldKg + ' кг за ' + d.stats.fishSoldValue + ' €'));
   });
 };
 
@@ -1004,7 +1004,7 @@ if (typeof UI.tabInv === 'function') {
       const lines = owned.map(v => (v === 'car' ? '🚗' : v === 'van' ? '🚐' : v === 'scooter' ? '🛵' : '🏍') + ' ' + FUEL.names[v] + ': ' + Fuel.level(v).toFixed(1) + '/' + Fuel.cap(v) + ' л');
       lines.push('🛢 Туби с гориво: ' + d.cans + ' бр. (' + FUEL.canLiters + ' л всяка)');
       if (Fishing.ownedRods().length) lines.push('🎣 Въдици: ' + Fishing.ownedRods().map(r => r.icon + ' ' + esc(r.n)).join(', ') + ' · стръв 🪱' + d.bait.worm + ' 🌽' + d.bait.corn + ' ✨' + d.bait.lure);
-      if (Fishing.catchList().length) lines.push('🐟 Риба: ' + Fishing.catchList().length + ' бр. · ' + Fishing.catchKg() + ' кг · ~' + Fishing.catchValue() + ' лв (продава се при езерото 🎣)');
+      if (Fishing.catchList().length) lines.push('🐟 Риба: ' + Fishing.catchList().length + ' бр. · ' + Fishing.catchKg() + ' кг · ~' + Fishing.catchValue() + ' € (продава се при езерото 🎣)');
       c.appendChild(el('p', 'small', lines.join('<br>')));
       const row = el('div', 'row-wrap');
       row.appendChild(UI.btn('⛽ Бензиностанция', 'primary small', () => UI.fuelStation()));
@@ -1038,7 +1038,7 @@ if (typeof mainGoals54 === 'function') {
     list.push(
       { icon: '⛽', label: 'Зареди гориво на бензиностанцията (югоизток)', cur: Math.min(1, Fuel.D().stats.fuelBought), need: 1 },
       { icon: '🎣', label: 'Купи въдица и хвани първа риба (езерото в гората)', cur: Math.min(1, Fuel.D().stats.fishCaught), need: 1 },
-      { icon: '🐟', label: 'Продай риба за 300 лв общо', cur: Math.min(300, Fuel.D().stats.fishSoldValue), need: 300, fmt: v => UI.fmt(v) + ' лв' },
+      { icon: '🐟', label: 'Продай риба за 300 € общо', cur: Math.min(300, Fuel.D().stats.fishSoldValue), need: 300, fmt: v => UI.fmt(v) + ' €' },
     );
     return list;
   };
@@ -1047,9 +1047,9 @@ if (typeof mainGoals54 === 'function') {
 if (typeof TUT_STAGES !== 'undefined' && typeof TUT_STEPS !== 'undefined') {
   TUT_STAGES.push('Гориво и риболов');
   TUT_STEPS.push(
-    { id: 'fuel', stage: 9, chapter: 'fuel-fish', icon: '⛽', title: 'Зареди гориво', text: 'Колата, бусът, скутерът и моторът харчат гориво според скоростта. Бензиностанцията е югоизток до автосалона (табела ⛽, маркер на миникартата): 3 лв/литър, зарежда се и от превозното средство с E до колонката. Индикаторът е на километража.', reward: 25, target: { map: 'town', x: 173, y: 67, label: '⛽ бензиностанцията' },
+    { id: 'fuel', stage: 9, chapter: 'fuel-fish', icon: '⛽', title: 'Зареди гориво', text: 'Колата, бусът, скутерът и моторът харчат гориво според скоростта. Бензиностанцията е югоизток до автосалона (табела ⛽, маркер на миникартата): 3 €/литър, зарежда се и от превозното средство с E до колонката. Индикаторът е на километража.', reward: 25, target: { map: 'town', x: 173, y: 67, label: '⛽ бензиностанцията' },
       check: () => Fuel.D().stats.fuelBought > 0 },
-    { id: 'rod', stage: 9, chapter: 'fuel-fish', icon: '🎣', title: 'Купи въдица', text: 'Езерото е в гората (табела 🎣 РИБОЛОВ при кея, северозапад). Бамбукова въдица 120 лв + стръв; по-добрите въдици взимат щука, сом и трофейна есетра.', reward: 25,
+    { id: 'rod', stage: 9, chapter: 'fuel-fish', icon: '🎣', title: 'Купи въдица', text: 'Езерото е в гората (табела 🎣 РИБОЛОВ при кея, северозапад). Бамбукова въдица 120 € + стръв; по-добрите въдици взимат щука, сом и трофейна есетра.', reward: 25,
       target: () => Game.mapId === 'forest' ? { map: 'forest', x: 15, y: 10, label: '🎣 кеят на езерото' } : { map: 'town', x: 60, y: 86, label: '🌲 Гората ↓ (езерото 🎣)' },
       check: () => Fishing.ownedRods().length > 0 },
     { id: 'fish1', stage: 9, chapter: 'fuel-fish', icon: '🐟', title: 'Хвани и продай риба', text: 'Замятай, чакай плувката и кръговете. Когато пише КЪЛВЕ — натисни веднага! После дръж бутона за навиване и пускай, когато напрежението е в червено. Рибата се продава по килограм при кея.', reward: 40,
@@ -1064,16 +1064,16 @@ if (typeof TUT_CHAPTERS !== 'undefined') {
     huntCh.steps = huntCh.steps.map(s => s[1] === 'First-person лов'
       ? ['👁', 'Лов 2.0 (first person)', 'От бай Ловчо на горската поляна (табела 🦌 ЛОВ) или от магазина. Плъзгай във всички посоки, за да се прицелваш (и нагоре/надолу); ◀ ▶ оглеждат, 🔭 приближава (дръж), голям бутон 🔫 стреля, ↻ презарежда. Мерникът се люлее според оръжието — точните пушки люлеят по-малко. Пропускът плаши животните; накрая виждаш сесията: улов, кг и пари.']
       : s[1] === 'Улов по килограм'
-        ? ['⚖️', 'Улов по килограм', 'Всяко животно има тегло: кг × цена/кг = сума (лисица ~6 кг × 14 = ~84 лв). Уловът чака в раницата; продава се при бай Ловчо или бай Пушка.']
+        ? ['⚖️', 'Улов по килограм', 'Всяко животно има тегло: кг × цена/кг = сума (лисица ~6 кг × 14 = ~84 €). Уловът чака в раницата; продава се при бай Ловчо или бай Пушка.']
         : s);
   }
   TUT_CHAPTERS.push({
     id: 'fuel-fish', icon: '⛽', title: 'Гориво и риболов', desc: 'Бензиностанция, резервоари, туба, въдици, кълване и вадене.',
     steps: [
-      ['⛽', 'Бензиностанцията', 'Югоизток до автосалона — табела ⛽ БЕНЗИНОСТАНЦИЯ и маркер на миникартата. Гориво 3 лв/литър; зарежда се пеша или от превозното средство (спри до колонката и E).'],
+      ['⛽', 'Бензиностанцията', 'Югоизток до автосалона — табела ⛽ БЕНЗИНОСТАНЦИЯ и маркер на миникартата. Гориво 3 €/литър; зарежда се пеша или от превозното средство (спри до колонката и E).'],
       ['🛢', 'Резервоари и разход', 'Кола 40 л, бус 55 л, скутер 6 л, мотор 12 л. Разходът расте със скоростта и газта. Индикаторът е на километража и в HUD-а; при малко гориво има едно предупреждение.'],
-      ['🚨', 'Празен резервоар', 'Превозното средство не пали и спира по инерция. Не си заклещен: слез с E, върви пеша до бензиностанцията или изсипи туба (5 л, 25 лв) от раницата 🎒. Конят с каруцата не ползва гориво.'],
-      ['🎣', 'Езерото и въдиците', 'Горското езеро (северозапад в гората, табела 🎣 РИБОЛОВ, кей). Въдици: бамбукова 120 лв, карбонова 380, профи 900. Стръв: червейчета, царевица, блесна (рядка риба).'],
+      ['🚨', 'Празен резервоар', 'Превозното средство не пали и спира по инерция. Не си заклещен: слез с E, върви пеша до бензиностанцията или изсипи туба (5 л, 25 €) от раницата 🎒. Конят с каруцата не ползва гориво.'],
+      ['🎣', 'Езерото и въдиците', 'Горското езеро (северозапад в гората, табела 🎣 РИБОЛОВ, кей). Въдици: бамбукова 120 €, карбонова 380, профи 900. Стръв: червейчета, царевица, блесна (рядка риба).'],
       ['❗', 'Кълване с тайминг', 'Замятай и гледай плувката и кръговете — подръпванията са признаци. Когато плувката потъне и пише КЪЛВЕ, натисни веднага; подраниш ли или закъснееш — рибата бяга.'],
       ['🐟', 'Вадене с напрежение', 'Дръж бутона, за да навиваш; пускай, когато напрежението е в червено или рибата рипа. Скъсано влакно = изгубена риба. Прогресът показва колко остава.'],
       ['⚖️', 'Риба по килограм', 'Уклей, каракуда, костур, лин, шаран, пъстърва, толстолоб, щука, сом и рядка есетра. Продава се при кея: кг × цена/кг, като дивеча.'],

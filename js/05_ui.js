@@ -14,11 +14,11 @@ const UI = {
     if (!v || Game.state === 'menu') return;
     this._moneyAcc += v;
     const e = document.getElementById('moneyDelta'); if (!e) return;
-    e.textContent = (this._moneyAcc > 0 ? '+' : '') + this.fmt(this._moneyAcc) + ' лв';
+    e.textContent = (this._moneyAcc > 0 ? '+' : '') + this.fmt(this._moneyAcc) + ' €';
     e.className = 'show ' + (this._moneyAcc > 0 ? 'pos' : 'neg');
     const m = document.getElementById('hudMoney'); if (m) { m.classList.remove('pop'); void (m.offsetWidth || 0); m.classList.add('pop'); }
     const pm = document.querySelector ? document.querySelector('.panel-money') : null;
-    if (pm) pm.textContent = '💰 ' + this.fmt(Save.data.money) + ' лв';
+    if (pm) pm.textContent = '💰 ' + this.fmt(Save.data.money) + ' €';
     clearTimeout(this._moneyTimer);
     this._moneyTimer = setTimeout(() => { this._moneyAcc = 0; e.className = ''; }, 1500);
   },
@@ -36,7 +36,7 @@ const UI = {
     panel.className = (opts.cls || '') + (wasOpen === id ? ' panel-swap' : ' panel-enter');
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', String(title).replace(/<[^>]*>/g, ''));
     const h = el('div', 'panel-head', '<h2>' + title + '</h2>');
-    if (!(opts.cls || '').includes('os')) h.appendChild(el('span', 'panel-money', '💰 ' + this.fmt(Save.data.money) + ' лв'));
+    if (!(opts.cls || '').includes('os')) h.appendChild(el('span', 'panel-money', '💰 ' + this.fmt(Save.data.money) + ' €'));
     if (!opts.noClose) { const x = el('button', 'panel-close', '✕'); x.setAttribute('aria-label', 'Затвори'); x.onclick = () => { SFX.play('click'); this.closeAll(); }; h.appendChild(x); }
     panel.appendChild(h);
     const body = el('div', 'panel-body'); panel.appendChild(body); build(body);
@@ -45,7 +45,7 @@ const UI = {
   },
   toast(msg, ms = 2600, type) {
     const box = document.getElementById('toasts');
-    const kind = type || (/⚠|🚨|Нямаш|грешк|изтече|гладен|нисък баланс/i.test(msg) ? 'warn' : /\+\d+ лв|✓|Сертификат|изпълнен|готово/i.test(msg) ? 'ok' : /📱|Телеграм|Месинджър/.test(msg) ? 'msg' : 'info');
+    const kind = type || (/⚠|🚨|Нямаш|грешк|изтече|гладен|нисък баланс/i.test(msg) ? 'warn' : /\+\d+ €|✓|Сертификат|изпълнен|готово/i.test(msg) ? 'ok' : /📱|Телеграм|Месинджър/.test(msg) ? 'msg' : 'info');
     const t = el('div', 'toast ' + kind, msg); box.appendChild(t);
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 350); }, ms);
     while (box.children.length > 3) box.firstChild.remove();
@@ -55,7 +55,7 @@ const UI = {
   _set(id, text) { const e = this._el(id); if (e && e._lastText !== text) { e._lastText = text; e.textContent = text; } return e; },
   hud() {
     const d = Save.data;
-    const moneyEl = this._el('hudMoney'); const moneyTxt = '💰 ' + this.fmt(d.money) + ' лв'; if (moneyEl && moneyEl._lastMoney !== moneyTxt) { moneyEl._lastMoney = moneyTxt; const delta = document.getElementById('moneyDelta'); moneyEl.textContent = moneyTxt; if (delta) moneyEl.appendChild(delta); }
+    const moneyEl = this._el('hudMoney'); const moneyTxt = '💰 ' + this.fmt(d.money) + ' €'; if (moneyEl && moneyEl._lastMoney !== moneyTxt) { moneyEl._lastMoney = moneyTxt; const delta = document.getElementById('moneyDelta'); moneyEl.textContent = moneyTxt; if (delta) moneyEl.appendChild(delta); }
     const carried = Economy.carriedToys(), capacity = Economy.capacity();
     const cap = this._set('hudCap', '🎒 ' + carried + '/' + capacity); if (cap) cap.classList.toggle('full', carried >= capacity);
     const q = Game.mapId === 'town' ? Quartal.at(Game.player ? Game.player.x : 0, Game.player ? Game.player.y : 0) : null;
@@ -127,7 +127,7 @@ const UI = {
       const ids = Object.keys(d.inv).filter(id => ITEMS[id] && ITEMS[id].k === g && d.inv[id] > 0); if (!ids.length) continue; any = true;
       c.appendChild(el('h3', '', GROUPS[g] + (g === 'toy' ? ' <small>(носиш ' + Economy.carriedToys() + '/' + Economy.capacity() + ')</small>' : '')));
       const grid = el('div', 'grid'); c.appendChild(grid);
-      for (const id of ids) { const cell = el('div', 'item ' + g, Sprites.img(id) + '<b>' + ITEMS[id].n + '</b><span>×' + d.inv[id] + '</span>' + (ITEMS[id].v ? '<em>~' + Math.round(ITEMS[id].v * Economy.saleMult()) + ' лв</em>' : ''));
+      for (const id of ids) { const cell = el('div', 'item ' + g, Sprites.img(id) + '<b>' + ITEMS[id].n + '</b><span>×' + d.inv[id] + '</span>' + (ITEMS[id].v ? '<em>~' + Math.round(ITEMS[id].v * Economy.saleMult()) + ' €</em>' : ''));
         if (typeof Food !== 'undefined' && Food.EDIBLE[id]) cell.appendChild(this.btn('🍽 Яж', 'primary small', () => { Food.eat(id); UI.openBag('inv'); }));
         grid.appendChild(cell); }
     }
@@ -139,7 +139,7 @@ const UI = {
     const list = el('div', 'craft-list'); c.appendChild(list);
     for (const id in ITEMS) {
       const it = ITEMS[id]; if (it.k !== 'craft') continue;
-      const row = el('div', 'craft-row'); row.appendChild(el('div', 'craft-name', Sprites.img(id, 'small') + '<b>' + it.n + '</b><em>~' + Math.round(it.v * Economy.saleMult()) + ' лв</em>'));
+      const row = el('div', 'craft-row'); row.appendChild(el('div', 'craft-name', Sprites.img(id, 'small') + '<b>' + it.n + '</b><em>~' + Math.round(it.v * Economy.saleMult()) + ' €</em>'));
       const need = el('div', 'needs'); let ok = true;
       for (const k in it.recipe) { const have = Economy.count(k), want = it.recipe[k]; if (have < want) ok = false; need.appendChild(el('span', 'need' + (have >= want ? ' ok' : ''), ITEMS[k].n + ' ' + have + '/' + want)); }
       row.appendChild(need); row.appendChild(this.btn('Изработи', 'primary small', () => { if (Economy.craft(id)) { UI.toast('Изработено: ' + it.n + ' ' + choice(['(мирише на лепило и гордост)', '(почти като истинско)', '(козите биха го изяли)'])); this.tabCraft(c); } }, !ok));
@@ -159,7 +159,7 @@ const UI = {
   },
   tabMachines(c) {
     const o = Save.data.owned, list = el('div', 'grid'); c.appendChild(list);
-    [['press', 'Преса за играчки', '+30% цена на изработените'], ['toolcart', 'Тележка с инструменти', '+4 места'], ['bike', 'Колело', 'По-бързо'], ['cart', 'Количка', '+6 места'], ['phone', 'Телефон', 'Клиенти от всяко място'], ['computer', 'Компютър', 'Сайт и онлайн продажи'], ['scooter', 'Скутер „Бръм“', '400 лв · бърз, без товар'], ['motor', 'Мотор „Вихър“', '1300 лв · най-бърз, без товар'], ['car', 'Кола', 'Бързо пътуване'], ['van', 'Бус', 'стока ' + Economy.vanCargoCount() + '/99'], ['chainsaw', 'Резачка', 'дърва в гората'], ['horseCart', 'Кон с каруца', 'дърва ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + ''], ['barn', 'Кошара', 'Ферма'], ['milker', 'Машина за доене', 'Автоматично мляко'], ['hayloft', 'Сеновал', 'Храната стига за 2× повече'], ['bigfence', 'Голяма ограда', '+20% продукция · кошара 36 места']].forEach(([k, n, d]) => list.appendChild(el('div', 'item machine', Sprites.img(k) + '<b>' + n + '</b><span>' + (o[k] ? 'има се ✓' : 'няма') + '</span><em>' + d + '</em>')));
+    [['press', 'Преса за играчки', '+30% цена на изработените'], ['toolcart', 'Тележка с инструменти', '+4 места'], ['bike', 'Колело', 'По-бързо'], ['cart', 'Количка', '+6 места'], ['phone', 'Телефон', 'Клиенти от всяко място'], ['computer', 'Компютър', 'Сайт и онлайн продажи'], ['scooter', 'Скутер „Бръм“', '400 € · бърз, без товар'], ['motor', 'Мотор „Вихър“', '1300 € · най-бърз, без товар'], ['car', 'Кола', 'Бързо пътуване'], ['van', 'Бус', 'стока ' + Economy.vanCargoCount() + '/99'], ['chainsaw', 'Резачка', 'дърва в гората'], ['horseCart', 'Кон с каруца', 'дърва ' + Save.data.forest.cartWood + '/' + Save.data.forest.cartCap + ''], ['barn', 'Кошара', 'Ферма'], ['milker', 'Машина за доене', 'Автоматично мляко'], ['hayloft', 'Сеновал', 'Храната стига за 2× повече'], ['bigfence', 'Голяма ограда', '+20% продукция · кошара 36 места']].forEach(([k, n, d]) => list.appendChild(el('div', 'item machine', Sprites.img(k) + '<b>' + n + '</b><span>' + (o[k] ? 'има се ✓' : 'няма') + '</span><em>' + d + '</em>')));
   },
   tabMissions(c) {
     Quest.ensure();
@@ -168,8 +168,8 @@ const UI = {
     if (!list.length) c.appendChild(el('div', 'empty-state', '<span>🎯</span><b>Няма мисии за днес</b><small>Поспи до утре или виж дневните бизнес цели в таб „🏆 Бос“.</small>'));
     list.forEach((q, i) => {
       const done = q.have >= q.need;
-      const r = el('div', 'client'); r.appendChild(el('div', '', '<b>' + esc(q.label) + '</b><small>прогрес: ' + Math.min(q.have, q.need) + '/' + q.need + ' · награда: ' + q.reward + ' лв' + (q.rep ? ' + ' + q.rep + ' реп.' : '') + '</small>'));
-      r.appendChild(this.btn(done && !q.claimed ? 'Вземи ' + q.reward + ' лв' : (done ? 'Взето ✓' : Math.round(q.have / q.need * 100) + '%'), done && !q.claimed ? 'primary small' : 'small', () => { if (Quest.claim(i)) { UI.toast('+' + q.reward + ' лв от мисията!', 2500); UI.hud(); } UI.openBag('missions'); }, !(done && !q.claimed)));
+      const r = el('div', 'client'); r.appendChild(el('div', '', '<b>' + esc(q.label) + '</b><small>прогрес: ' + Math.min(q.have, q.need) + '/' + q.need + ' · награда: ' + q.reward + ' €' + (q.rep ? ' + ' + q.rep + ' реп.' : '') + '</small>'));
+      r.appendChild(this.btn(done && !q.claimed ? 'Вземи ' + q.reward + ' €' : (done ? 'Взето ✓' : Math.round(q.have / q.need * 100) + '%'), done && !q.claimed ? 'primary small' : 'small', () => { if (Quest.claim(i)) { UI.toast('+' + q.reward + ' € от мисията!', 2500); UI.hud(); } UI.openBag('missions'); }, !(done && !q.claimed)));
       c.appendChild(r);
     });
   },
@@ -189,8 +189,8 @@ const UI = {
       const it = ITEMS[want.item];
       body.appendChild(el('p', 'big', '„Искам <b>' + it.n + '</b>. Колко искаш за нея?“'));
       const have = Economy.count(want.item); body.appendChild(el('p', 'muted', have ? 'Имаш ' + have + ' бр. в раницата.' : 'Нямаш това в раницата.'));
-      const priceRow = el('div', 'price-row'), label = el('span', 'price', price + ' лв'), offerB = this.btn('', 'primary', () => doOffer(), have < 1);
-      const setP = v => { price = Math.max(1, v); label.textContent = price + ' лв'; offerB.textContent = 'Предложи ' + price + ' лв'; };
+      const priceRow = el('div', 'price-row'), label = el('span', 'price', price + ' €'), offerB = this.btn('', 'primary', () => doOffer(), have < 1);
+      const setP = v => { price = Math.max(1, v); label.textContent = price + ' €'; offerB.textContent = 'Предложи ' + price + ' €'; };
       const mk = (txt, d) => { const b = el('button', 'btn small', txt); b.onclick = () => { SFX.play('click'); setP(price + d); }; return b; };
       priceRow.appendChild(mk('−5', -5)); priceRow.appendChild(mk('−1', -1)); priceRow.appendChild(label); priceRow.appendChild(mk('+1', 1)); priceRow.appendChild(mk('+5', 5));
       body.appendChild(priceRow); body.appendChild(offerB); setP(price);
@@ -200,8 +200,8 @@ const UI = {
       const finish = () => { offerB.disabled = true; counterRow.innerHTML = ''; body.appendChild(this.btn('Довиждане', 'primary', () => { this.closeAll(); this.hud(); if (onDone) onDone(soldDeal); })); };
       const doOffer = acceptPrice => {
         const r = acceptPrice !== undefined ? { ok: true } : Economy.offer(want, price);
-        if (r.ok) { const got = Economy.sell(want, acceptPrice !== undefined ? acceptPrice : price, saleTag); soldDeal = true; reply.className = 'reply ok'; reply.textContent = 'Дадено! Получи ' + got + ' лв. ★'; finish(); }
-        else { reply.className = 'reply'; reply.textContent = '„' + r.text + '“'; counterRow.innerHTML = ''; if (r.counter) counterRow.appendChild(this.btn('Приемам ' + r.counter + ' лв', 'primary', () => doOffer(r.counter))); paintStrikes(); if (want.strikes >= 3) { reply.textContent += ' Детето си тръгна ядосано.'; finish(); } }
+        if (r.ok) { const got = Economy.sell(want, acceptPrice !== undefined ? acceptPrice : price, saleTag); soldDeal = true; reply.className = 'reply ok'; reply.textContent = 'Дадено! Получи ' + got + ' € ★'; finish(); }
+        else { reply.className = 'reply'; reply.textContent = '„' + r.text + '“'; counterRow.innerHTML = ''; if (r.counter) counterRow.appendChild(this.btn('Приемам ' + r.counter + ' €', 'primary', () => doOffer(r.counter))); paintStrikes(); if (want.strikes >= 3) { reply.textContent += ' Детето си тръгна ядосано.'; finish(); } }
       };
     });
   },
@@ -214,11 +214,11 @@ const UI = {
       if (bl > 0) { body.appendChild(el('p', 'big', '„Ти си онзи, който пробута фалшива карта! Не ти вярваме още ' + Math.ceil(bl) + ' секунди.“')); body.appendChild(el('p', 'muted', 'Изчакай да забравят. Децата забравят бързо, но не мигновено.')); return; }
       body.appendChild(el('p', 'big', '„R, SR и UR купувам, платинено. Commons — боклук. Холограмите и оценките вдигат цената. Пълен сет — +25%.“'));
       const list = el('div', 'ccards'); body.appendChild(list);
-      if (!cards.length) body.appendChild(el('p', 'muted', 'Нямаш карти за продаване. Само commons: ' + Cards.commons() + ' (боклук, 100 = 3 лв в киоска).'));
+      if (!cards.length) body.appendChild(el('p', 'muted', 'Нямаш карти за продаване. Само commons: ' + Cards.commons() + ' (боклук, 100 = 3 € в киоска).'));
       cards.slice(0, 24).forEach(c => {
         const wrap = el('div', 'ccard-wrap'); wrap.innerHTML = this.cardHtml(c);
-        if (c.fake) { wrap.appendChild(this.btn('Пробутай като ' + RARITY[c.fakeR].n + ' (' + Cards.price(c, npc.mult) + ' лв) — рисково', 'small danger', () => { const r = Cards.sellFake(c, npc); if (r.ok) UI.toast('Пробутана! +' + r.got + ' лв. Никой не забеляза. Засега.'); else UI.toast('„Това е фалшификат!“ — ' + npc.name + ' те издаде. −2 репутация, черен списък 2 минути.', 4000); UI.sellCards(npc); UI.hud(); })); }
-        else wrap.appendChild(this.btn('Продай за ' + Cards.price(c, npc.mult) + ' лв', 'small primary', () => { Cards.sellReal(c, npc); UI.toast('Продадено: ' + c.name + '.'); UI.sellCards(npc); UI.hud(); }));
+        if (c.fake) { wrap.appendChild(this.btn('Пробутай като ' + RARITY[c.fakeR].n + ' (' + Cards.price(c, npc.mult) + ' €) — рисково', 'small danger', () => { const r = Cards.sellFake(c, npc); if (r.ok) UI.toast('Пробутана! +' + r.got + ' € Никой не забеляза. Засега.'); else UI.toast('„Това е фалшификат!“ — ' + npc.name + ' те издаде. −2 репутация, черен списък 2 минути.', 4000); UI.sellCards(npc); UI.hud(); })); }
+        else wrap.appendChild(this.btn('Продай за ' + Cards.price(c, npc.mult) + ' €', 'small primary', () => { Cards.sellReal(c, npc); UI.toast('Продадено: ' + c.name + '.'); UI.sellCards(npc); UI.hud(); }));
         list.appendChild(wrap);
       });
       const myCards = Save.data.cards.filter(c => !c.water);
@@ -253,13 +253,13 @@ const UI = {
       SHOP_GOODS.forEach(g => {
         const owned = Save.data.owned[g.id], row = el('div', 'shop-row');
         row.appendChild(el('div', 'shop-name with-spr', Sprites.img(g.id) + '<div><b>' + g.name + '</b><small>' + g.desc + '</small></div>'));
-        row.appendChild(this.btn(owned ? 'Има се ✓' : g.price + ' лв', 'primary', () => {
+        row.appendChild(this.btn(owned ? 'Има се ✓' : g.price + ' €', 'primary', () => {
           if (Save.data.money < g.price) { SFX.play('deny'); UI.toast('Нямаш достатъчно пари.'); return; }
           Ledger.spend(g.price, 'shop'); Save.data.owned[g.id] = true;
           if (g.id === 'car' || g.id === 'van') Save.data.vehicles[g.id] = { map: 'town', x: (g.id === 'car' ? 98 : 101) * TILE + 16, y: 12 * TILE + 16 };
           if (g.id === 'scooter' || g.id === 'motor') { Save.data.vehicles[g.id] = { map: 'town', x: (g.id === 'scooter' ? 95 : 104) * TILE + 16, y: 12 * TILE + 16, dir: 0 }; UI.toast((g.id === 'scooter' ? '🛵 Скутерът' : '🏍 Моторът') + ' те чака на паркинга пред магазина. E за качване · ↑ газ · ↓ спирачка · ←/→ завиване. Без товар — само скорост!', 4800); }
           if (g.id === 'computer') { MAPS.home.grid[2][11] = 'c'; Render.invalidate(MAPS.home); Save.data.mail.unshift({ from: 'Магазинът', subj: 'Компютърът е доставен', body: 'Поставете го на бюрото вкъщи. Не го поставяйте в кошарата. Козите не харесват Костенурка ОС.' }); }
-          if (g.id === 'manager') { Save.data.managerPaidDay = Game.day; UI.toast('🧑‍💼 Иван е нает и започва ВЕДНАГА: опакова и изпраща поръчките от сайта, парите влизат сами в баланса. Заплата 75 лв/ден от утре.', 5500); TG.notify('Помощникът Иван', 'Здрасти, шефе! Поръчките от сайта вече са моя работа — ти само дръж стока на склад.'); }
+          if (g.id === 'manager') { Save.data.managerPaidDay = Game.day; UI.toast('🧑‍💼 Иван е нает и започва ВЕДНАГА: опакова и изпраща поръчките от сайта, парите влизат сами в баланса. Заплата 90 €/ден от утре.', 5500); TG.notify('Помощникът Иван', 'Здрасти, шефе! Поръчките от сайта вече са моя работа — ти само дръж стока на склад.'); }
           if (g.id === 'horseCart') { Save.data.vehicles.horseCart = { map: 'forest', x: 36 * TILE + 16, y: 41 * TILE + 16, dir: -Math.PI / 2 }; UI.toast('🐴 Конят с каруцата те чака на поляната в гората (на юг по булеварда).', 4600); }
           if (g.id === 'chainsaw') UI.toast('🪚 Резачката е твоя! Гората е на юг по булеварда — E до дърво.', 4200);
           if (g.id === 'van') UI.toast('🚐 Бусът е на паркинга. Само стока (99 бр.) — вносът без склад се взима от митницата до Районното.', 4600);
@@ -274,7 +274,7 @@ const UI = {
         ['banitsa', 'sandwich', 'juice', 'cake'].forEach(id => {
           const e = Food.EDIBLE[id], row = el('div', 'shop-row');
           row.appendChild(el('div', 'shop-name with-spr', Sprites.img(id) + '<div><b>' + ITEMS[id].n + '</b><small>глад +' + e.hunger + ' · енергия +' + e.energy + ' · яж от раницата 🎒</small></div>'));
-          row.appendChild(this.btn(e.price + ' лв', 'primary small', () => { if (Food.buy(id, false)) UI.shop(); }));
+          row.appendChild(this.btn(e.price + ' €', 'primary small', () => { if (Food.buy(id, false)) UI.shop(); }));
           fl.appendChild(row);
         });
       }
@@ -284,16 +284,16 @@ const UI = {
   // ---------- киоск ----------
   cardShop() {
     this.openPanel('kiosk', 'Киоск „Пакети и рядкости“', body => {
-      body.appendChild(el('p', 'big', '„Пакет: 10 карти за 10 лв. Холограма 1 на 10. Оценка: 5 лв на карта. Commons — за боклука.“'));
+      body.appendChild(el('p', 'big', '„Пакет: 10 карти за 10 € Холограма 1 на 10. Оценка: 5 € на карта. Commons — за боклука.“'));
       const r1 = el('div', 'btn-row');
-      r1.appendChild(this.btn('Купи пакет — ' + PACK_PRICE + ' лв', 'primary', () => { if (Save.data.money < PACK_PRICE) { SFX.play('deny'); UI.toast('Нямаш 10 лв.'); return; } Ledger.spend(PACK_PRICE, 'cards'); SFX.play('pack'); UI.hud(); UI.openPack(Cards.openPack(false)); }));
-      r1.appendChild(this.btn('Размени 100 commons → 3 лв', '', () => { if (Cards.lemonTrade()) { UI.toast('+3 лв. Картичките отидоха… някъде.'); UI.cardShop(); UI.hud(); } else { SFX.play('deny'); UI.toast('Трябват ти 100 commons. Имаш ' + Cards.commons() + '.'); } }, Cards.commons() < 100));
+      r1.appendChild(this.btn('Купи пакет — ' + PACK_PRICE + ' €', 'primary', () => { if (Save.data.money < PACK_PRICE) { SFX.play('deny'); UI.toast('Нямаш 10 €'); return; } Ledger.spend(PACK_PRICE, 'cards'); SFX.play('pack'); UI.hud(); UI.openPack(Cards.openPack(false)); }));
+      r1.appendChild(this.btn('Размени 100 commons → 3 €', '', () => { if (Cards.lemonTrade()) { UI.toast('+3 € Картичките отидоха… някъде.'); UI.cardShop(); UI.hud(); } else { SFX.play('deny'); UI.toast('Трябват ти 100 commons. Имаш ' + Cards.commons() + '.'); } }, Cards.commons() < 100));
       body.appendChild(r1);
-      body.appendChild(el('h3', '', 'Оценяване на карти (ТОШО Грейд · 5 лв/карта)'));
+      body.appendChild(el('h3', '', 'Оценяване на карти (ТОШО Грейд · 5 €/карта)'));
       const ungraded = Save.data.cards.filter(c => !c.grade && !c.water && (c.r !== 'C' || c.holo)).slice(0, 16);
       const list = el('div', 'ccards'); body.appendChild(list);
       if (!ungraded.length) body.appendChild(el('p', 'muted', 'Няма какво да се оценява. Commons без холограма не си струват дори плик.'));
-      ungraded.forEach(c => { const w = el('div', 'ccard-wrap'); w.innerHTML = this.cardHtml(c); w.appendChild(this.btn('Оцени', 'small', () => { if (Cards.grade(c)) { UI.toast(c.name + ' получи оценка ' + c.grade + '/10' + (c.grade >= 9 ? ' — колекционерско бижу!' : c.grade <= 3 ? ' — по-добре не показвай.' : '.')); UI.cardShop(); } else { SFX.play('deny'); UI.toast('Нямаш 5 лв.'); } })); list.appendChild(w); });
+      ungraded.forEach(c => { const w = el('div', 'ccard-wrap'); w.innerHTML = this.cardHtml(c); w.appendChild(this.btn('Оцени', 'small', () => { if (Cards.grade(c)) { UI.toast(c.name + ' получи оценка ' + c.grade + '/10' + (c.grade >= 9 ? ' — колекционерско бижу!' : c.grade <= 3 ? ' — по-добре не показвай.' : '.')); UI.cardShop(); } else { SFX.play('deny'); UI.toast('Нямаш 5 €'); } })); list.appendChild(w); });
       const d = Save.data.cards; const cnt = r => d.filter(c => c.r === r).length;
       body.appendChild(el('p', 'small muted', 'Колекция: C ' + cnt('C') + ' · R ' + cnt('R') + ' · SR ' + cnt('S') + ' · UR ' + cnt('U') + ' · отворени пакети: ' + Save.data.packsOpened + ' · commons за бартер: ' + Cards.commons()));
     });
@@ -330,8 +330,8 @@ const UI = {
         Auction.session.forEach(lot => {
           const row = el('div', 'lot' + (lot.done ? ' done' : ''));
           row.appendChild(el('div', 'lot-name', '<b>' + lot.name + '</b><small>' + (lot.done ? 'ПРОДАДЕНО' : 'още ' + Math.ceil(lot.timer) + ' сек') + '</small>'));
-          row.appendChild(el('div', 'lot-bid', 'Текуща оферта: <b>' + lot.bid + ' лв</b><small>' + (lot.leader ? 'Водач: ' + lot.leader : 'без оферта') + '</small>'));
-          if (!lot.done) row.appendChild(UI.btn('Наддай ' + Math.ceil(lot.bid * 1.1) + ' лв', 'primary small', () => { if (!Auction.playerBid(lot)) { SFX.play('deny'); UI.toast('Нямаш толкова пари.'); } paint(); }, Save.data.money < Math.ceil(lot.bid * 1.1)));
+          row.appendChild(el('div', 'lot-bid', 'Текуща оферта: <b>' + lot.bid + ' €</b><small>' + (lot.leader ? 'Водач: ' + lot.leader : 'без оферта') + '</small>'));
+          if (!lot.done) row.appendChild(UI.btn('Наддай ' + Math.ceil(lot.bid * 1.1) + ' €', 'primary small', () => { if (!Auction.playerBid(lot)) { SFX.play('deny'); UI.toast('Нямаш толкова пари.'); } paint(); }, Save.data.money < Math.ceil(lot.bid * 1.1)));
           list.appendChild(row);
         });
       };
@@ -351,9 +351,9 @@ const UI = {
         const hero = el('div', 'os-hero',
           '<div class="os-hero-main"><b>🐢 Костенурка ОС 95</b><small>' + (s.created ? esc(s.name) + ' · ' + esc(s.domain) + ' · ниво ' + Site.level() : 'Направи си сайт и продавай 24/7') + '</small></div>' +
           '<div class="os-stats">' +
-          '<span>💰 <b>' + d.money + ' лв</b></span>' +
+          '<span>💰 <b>' + d.money + ' €</b></span>' +
           '<span>📦 поръчки: <b>' + s.orders.length + '</b></span>' +
-          '<span>🧾 днес: <b>+' + Ledger.todaySum('earn') + ' / −' + Ledger.todaySum('spend') + ' лв</b></span>' +
+          '<span>🧾 днес: <b>+' + Ledger.todaySum('earn') + ' / −' + Ledger.todaySum('spend') + ' €</b></span>' +
           '<span>' + (Site.ivanActive() ? '🧑‍💼 Иван: <b>на линия</b> (' + ((s.ivan || {}).n || 0) + ' поръчки · ' + d.ivanFarm.n + ' от животните)' : d.owned.manager ? '🧑‍💼 Иван: <b>без заплата днес</b>' : '🧑‍💼 Иван: не е нает') + '</span>' +
           '<span>🚐 бус: <b>' + Economy.vanCargoCount() + '/99</b> · 🏠 рафт: <b>' + Economy.shelfCount() + '/200</b>' + (Economy.customsCount() ? ' · 📦 митница: <b>' + Economy.customsCount() + ' бр.</b>' : '') + '</span>' +
           '</div>');
@@ -401,12 +401,12 @@ const UI = {
     if (!s.created) {
       body.appendChild(el('p', 'big', 'Направи си сайт! Казваш му име, избираш адрес и той продава играчките ти 24/7 (дори докато спиш). Свободно е — Академията само показва похватите.'));
       const name = el('input', 'inp'); name.placeholder = 'Име на сайта (напр. „Играчки от Тошо“)'; name.maxLength = 24; body.appendChild(name);
-      const dom = el('select', 'inp'); [['mysite.bg', 0], ['tosho.com', 20], ['igrachki.xyz', 5]].forEach(([d, p]) => dom.add(new Option(d + (p ? ' — ' + p + ' лв' : ' — безплатно'), d))); body.appendChild(dom);
+      const dom = el('select', 'inp'); [['mysite.bg', 0], ['tosho.com', 20], ['igrachki.xyz', 5]].forEach(([d, p]) => dom.add(new Option(d + (p ? ' — ' + p + ' €' : ' — безплатно'), d))); body.appendChild(dom);
       const style = el('select', 'inp'); ['Неоново (играчково)', 'Ретро (кафяво)', 'Кози в ливада'].forEach((t, v) => style.add(new Option(t, v))); body.appendChild(style);
       body.appendChild(this.btn('Пусни сайта!', 'primary', () => {
         const price = dom.value === 'tosho.com' ? 20 : dom.value === 'igrachki.xyz' ? 5 : 0;
         if (!name.value.trim()) { UI.toast('Сайтът има нужда от име.'); return; }
-        if (Save.data.money < price) { SFX.play('deny'); UI.toast('Нямаш ' + price + ' лв за адреса.'); return; }
+        if (Save.data.money < price) { SFX.play('deny'); UI.toast('Нямаш ' + price + ' € за адреса.'); return; }
         Ledger.spend(price, 'shop'); Site.create(name.value.trim(), dom.value, +style.value); SFX.play('coin'); UI.toast('Сайтът е онлайн! ' + choice(['Гугъл те намери за 2 секунди. Браво.', 'Първият посетител е баба ти. Тя не знае как се цъка.'])); UI.os('site'); UI.hud();
       }));
       return;
@@ -414,27 +414,27 @@ const UI = {
     const theme = [['#0f172a', '#22d3ee'], ['#f5e6c8', '#5b3a1e'], ['#d9f99d', '#166534']][s.style];
     const head = el('div', 'site-head'); head.style.background = theme[0]; head.style.color = theme[1];
     head.innerHTML = '<b>🌐 ' + esc(s.name) + '</b> · ' + esc(s.domain) +
-      '<small>Ниво ' + Site.level() + ' · продажби ' + s.sales + ' · приход общо ' + (s.totalEarned || 0) + ' лв · посещения ' + s.visits + ' · трафик ×' + Site.trafficMult().toFixed(1) + ' · качество ' + (s.quality || 0) + '/6</small>';
+      '<small>Ниво ' + Site.level() + ' · продажби ' + s.sales + ' · приход общо ' + (s.totalEarned || 0) + ' € · посещения ' + s.visits + ' · трафик ×' + Site.trafficMult().toFixed(1) + ' · качество ' + (s.quality || 0) + '/6</small>';
     body.appendChild(head);
     // автоматизация — ясно кой обработва поръчките
-    if (Site.ivanActive()) body.appendChild(el('div', 'auto-banner ok', '🧑‍💼 <b>Иван обработва поръчките автоматично</b> (опаковане + Еконт). Днес: ' + ((s.ivan || {}).n || 0) + ' изпратени · +' + ((s.ivan || {}).sum || 0) + ' лв в баланса. Ти само дръж стока налично (раница, рафт у дома или склад).'));
-    else if (Save.data.owned.manager) body.appendChild(el('div', 'auto-banner warn', '🧑‍💼 Иван е нает, но днес няма заплата (40 лв) — поръчките чакат теб.'));
+    if (Site.ivanActive()) body.appendChild(el('div', 'auto-banner ok', '🧑‍💼 <b>Иван обработва поръчките автоматично</b> (опаковане + Еконт). Днес: ' + ((s.ivan || {}).n || 0) + ' изпратени · +' + ((s.ivan || {}).sum || 0) + ' € в баланса. Ти само дръж стока налично (раница, рафт у дома или склад).'));
+    else if (Save.data.owned.manager) body.appendChild(el('div', 'auto-banner warn', '🧑‍💼 Иван е нает, но днес няма заплата (40 €) — поръчките чакат теб.'));
     else if (Save.data.owned.bot) body.appendChild(el('div', 'auto-banner', '🤖 Ботът опакова поръчките, но изпращането е твое. Наеми Иван (магазина) за пълно авто с пари директно в баланса.'));
-    else body.appendChild(el('div', 'auto-banner', 'Поръчките се обработват ръчно: Опакова → Еконт. Помощникът Иван (магазина, 1500 лв) го прави автоматично докрай.'));
+    else body.appendChild(el('div', 'auto-banner', 'Поръчките се обработват ръчно: Опакова → Еконт. Помощникът Иван (магазина, 1500 €) го прави автоматично докрай.'));
     const orders = el('div', 'orders'); body.appendChild(orders);
     orders.appendChild(el('h3', '', 'Поръчки (' + s.orders.length + ')'));
     if (!s.orders.length) orders.appendChild(el('p', 'muted', 'Още няма поръчки. Пусни реклама (ЛайкБук Ads) или изчакай — трафикът носи клиенти.'));
     s.orders.slice(0, 30).forEach(o => {
       const stock = Economy.total(o.item);
       const r = el('div', 'client order-row');
-      r.appendChild(el('div', 'with-spr', Sprites.img(o.item) + '<div><b>' + esc(o.buyer) + '</b> иска ' + Economy.itemName(o.item) + (Save.data.hits[o.item] ? ' <span class="hit">ХИТ</span>' : '') + (o.ad ? ' <span class="hit ad">РЕКЛАМА</span>' : '') + ' за <b>' + o.price + ' лв</b><small>остава ' + Math.ceil(o.t) + ' сек · ' + (o.status === 'new' ? (stock ? 'НОВА — наличност ' + stock + ' бр.' : 'НОВА — ⚠ НЯМА СТОКА') : 'ОПАКОВАНА — избери куриер') + '</small></div>'));
+      r.appendChild(el('div', 'with-spr', Sprites.img(o.item) + '<div><b>' + esc(o.buyer) + '</b> иска ' + Economy.itemName(o.item) + (Save.data.hits[o.item] ? ' <span class="hit">ХИТ</span>' : '') + (o.ad ? ' <span class="hit ad">РЕКЛАМА</span>' : '') + ' за <b>' + o.price + ' €</b><small>остава ' + Math.ceil(o.t) + ' сек · ' + (o.status === 'new' ? (stock ? 'НОВА — наличност ' + stock + ' бр.' : 'НОВА — ⚠ НЯМА СТОКА') : 'ОПАКОВАНА — избери куриер') + '</small></div>'));
       const acts = el('div', 'btn-row');
       if (o.status === 'new') {
         acts.appendChild(UI.btn('Опакова', 'primary small', () => { if (Site.pack(o)) { SFX.play('craft'); UI.os('site'); } else { SFX.play('deny'); UI.toast('Нямаш ' + Economy.itemName(o.item) + ' в раницата, на рафта или в склада!'); } }, stock < 1));
-        if (Save.data.owned.dropship && DROPSHIP_COST[o.item] !== undefined) acts.appendChild(UI.btn('Дропшипинг (' + DROPSHIP_COST[o.item] + ' лв цена)', 'small', () => { const got = Site.dropShip(o); UI.toast('Доставчикът изпрати директно! +' + got + ' лв в баланса.'); UI.os('site'); UI.hud(); }));
+        if (Save.data.owned.dropship && DROPSHIP_COST[o.item] !== undefined) acts.appendChild(UI.btn('Дропшипинг (' + DROPSHIP_COST[o.item] + ' € цена)', 'small', () => { const got = Site.dropShip(o); UI.toast('Доставчикът изпрати директно! +' + got + ' € в баланса.'); UI.os('site'); UI.hud(); }));
         if (Site.ivanActive() && stock > 0) acts.appendChild(el('span', 'small muted', 'Иван ще я изпрати…'));
       } else {
-        for (const k in COURIERS) acts.appendChild(UI.btn(COURIERS[k].n + ' (' + COURIERS[k].fee + ' лв)', 'primary small', () => { const net = Site.ship(o, k); if (net) UI.toast('Изпратено! +' + net + ' лв в баланса.'); UI.os('site'); UI.hud(); }));
+        for (const k in COURIERS) acts.appendChild(UI.btn(COURIERS[k].n + ' (' + COURIERS[k].fee + ' €)', 'primary small', () => { const net = Site.ship(o, k); if (net) UI.toast('Изпратено! +' + net + ' € в баланса.'); UI.os('site'); UI.hud(); }));
       }
       r.appendChild(acts); orders.appendChild(r);
     });
@@ -442,7 +442,7 @@ const UI = {
     if (s.recent && s.recent.length) {
       body.appendChild(el('h3', '', 'Последни продажби (парите вече са в баланса)'));
       const rl = el('div', 'recent-sales'); body.appendChild(rl);
-      s.recent.forEach(r => rl.appendChild(el('div', 'recent-row', Sprites.img(r.item, 'tiny') + '<span>' + esc(r.buyer) + ' · ' + Economy.itemName(r.item) + (r.ad ? ' · от реклама' : '') + '</span><b class="pos">+' + r.net + ' лв</b>')));
+      s.recent.forEach(r => rl.appendChild(el('div', 'recent-row', Sprites.img(r.item, 'tiny') + '<span>' + esc(r.buyer) + ' · ' + Economy.itemName(r.item) + (r.ad ? ' · от реклама' : '') + '</span><b class="pos">+' + r.net + ' €</b>')));
     }
     body.appendChild(el('h3', '', 'Обяви (' + s.items.length + ')'));
     const listed = el('div', 'prod-grid'); body.appendChild(listed);
@@ -450,7 +450,7 @@ const UI = {
       const stock = Economy.total(it.item);
       const card = el('div', 'prod-card' + (stock ? '' : ' nostock'));
       card.innerHTML = Sprites.img(it.item, 'big') + '<b>' + Economy.itemName(it.item) + '</b>' + (Save.data.hits[it.item] ? '<span class="hit">ХИТ ' + Save.data.hits[it.item].d + '/10</span>' : '') +
-        '<small class="pr">' + it.price + ' лв</small><small>' + (stock ? 'наличност: ' + stock + ' бр.' : '⚠ няма стока — поръчките ще чакат') + '</small>';
+        '<small class="pr">' + it.price + ' €</small><small>' + (stock ? 'наличност: ' + stock + ' бр.' : '⚠ няма стока — поръчките ще чакат') + '</small>';
       const rr = el('div', 'btn-row');
       rr.appendChild(UI.btn('−', 'small', () => { it.price = Math.max(1, it.price - 1); Save.save(); UI.os('site'); }));
       rr.appendChild(UI.btn('+', 'small', () => { it.price++; Save.save(); UI.os('site'); }));
@@ -464,7 +464,7 @@ const UI = {
     const grid = el('div', 'prod-grid'); body.appendChild(grid);
     addable.forEach(id => {
       const hit = Save.data.hits[id], base = Math.round((ITEMS[id].v || 5) * Economy.saleMult() * (hit ? 1.4 : 1.2));
-      const b = el('button', 'prod-card add', Sprites.img(id, 'big') + '<b>' + ITEMS[id].n + '</b><small>×' + Economy.total(id) + ' налично</small><small class="pr">~' + base + ' лв' + (hit ? ' · ХИТ' : '') + '</small>');
+      const b = el('button', 'prod-card add', Sprites.img(id, 'big') + '<b>' + ITEMS[id].n + '</b><small>×' + Economy.total(id) + ' налично</small><small class="pr">~' + base + ' €' + (hit ? ' · ХИТ' : '') + '</small>');
       b.onclick = () => { s.items.push({ item: id, price: Math.max(1, base) }); Save.save(); SFX.play('click'); UI.os('site'); };
       grid.appendChild(b);
     });
@@ -475,7 +475,7 @@ const UI = {
     const s = Save.data.site; body.appendChild(this.btn('← Назад', 'small', () => UI.os()));
     body.appendChild(el('p', 'big', '„ЛайкБук Реклами“ — плащаш, споделяме, харесват. Понякога.' + (s.adUntil > Save.data.playtime ? ' Активна кампания: още ' + Math.ceil((s.adUntil - Save.data.playtime)) + ' сек, трафик ×' + s.adPower : '') + ''));
     if (!s.created) body.appendChild(el('p', 'muted', 'Първо си направи сайт, после рекламирай. Така е правилният ред.'));
-    ADS.forEach((a, i) => { const r = el('div', 'client'); r.appendChild(el('div', '', '<b>' + a.label + '</b><small>' + a.min + ' мин · трафик ×' + a.power + '</small>')); r.appendChild(UI.btn(a.cost + ' лв', 'primary small', () => { if (Site.buyAd(a)) UI.os('ads'); else { SFX.play('deny'); UI.toast('Нямаш ' + a.cost + ' лв.'); } }, !s.created || Save.data.money < a.cost)); body.appendChild(r); });
+    ADS.forEach((a, i) => { const r = el('div', 'client'); r.appendChild(el('div', '', '<b>' + a.label + '</b><small>' + a.min + ' мин · трафик ×' + a.power + '</small>')); r.appendChild(UI.btn(a.cost + ' €', 'primary small', () => { if (Site.buyAd(a)) UI.os('ads'); else { SFX.play('deny'); UI.toast('Нямаш ' + a.cost + ' €'); } }, !s.created || Save.data.money < a.cost)); body.appendChild(r); });
   },
   osMail(body) {
     body.appendChild(this.btn('← Назад', 'small', () => UI.os()));
@@ -488,8 +488,8 @@ const UI = {
   farm() {
     const f = Save.data.farm;
     this.openPanel('farm', 'Кошарата „Меко легло“', body => {
-      if (!Save.data.owned.barn) { body.appendChild(el('p', 'big', 'Тук ще има кошара, когато я купиш от Агро-щанда в другия град (600 лв). Засега има само една амбиция и две кокошки-призраци.')); return; }
-      body.appendChild(el('p', 'muted', 'Сено: ' + f.hay + ' · животни: ' + Economy.animalsInPasture().length + ' · събрани продукти: ' + f.collected + ' · избягали: ' + f.escaped + (Site.ivanActive() ? ' · 🧑‍💼 Иван днес събра: ' + Save.data.ivanFarm.n + ' (~' + Save.data.ivanFarm.sum + ' лв)' : '')));
+      if (!Save.data.owned.barn) { body.appendChild(el('p', 'big', 'Тук ще има кошара, когато я купиш от Агро-щанда в другия град (600 €). Засега има само една амбиция и две кокошки-призраци.')); return; }
+      body.appendChild(el('p', 'muted', 'Сено: ' + f.hay + ' · животни: ' + Economy.animalsInPasture().length + ' · събрани продукти: ' + f.collected + ' · избягали: ' + f.escaped + (Site.ivanActive() ? ' · 🧑‍💼 Иван днес събра: ' + Save.data.ivanFarm.n + ' (~' + Save.data.ivanFarm.sum + ' €)' : '')));
       const rowBtns = el('div', 'btn-row'); body.appendChild(rowBtns);
       rowBtns.appendChild(this.btn('Нахрани всички (в коритото)', 'primary', () => { Economy.feed(); UI.farm(); }, !Economy.animalsInPasture().length));
       rowBtns.appendChild(this.btn('🐐 Купи животно от бай Мишо (тук, по-скъпо)', '', () => UI.farmTrader()));
@@ -504,7 +504,7 @@ const UI = {
       if (!Economy.animalsInPasture().length) body.appendChild(el('p', 'muted', 'Пасището е празно. Животни: от пазара в другия град (доставят се директно тук с трактор) или от бай Мишо при оградата (по-скъпо, но веднага). Бусът е само за стока.'));
       body.appendChild(el('h3', '', 'Продукти'));
       const g = el('div', 'grid'); body.appendChild(g);
-      ['egg', 'milk', 'wool', 'truffle', 'alpacawool', 'cowmilk', 'cheese', 'cheese2', 'scarf', 'sweater', 'truffleoil', 'eggbox'].forEach(id => { if (Economy.total(id)) g.appendChild(el('div', 'item farm', Sprites.img(id) + '<b>' + ITEMS[id].n + '</b><span>×' + Economy.total(id) + '</span><em>~' + ITEMS[id].v + ' лв</em>')); });
+      ['egg', 'milk', 'wool', 'truffle', 'alpacawool', 'cowmilk', 'cheese', 'cheese2', 'scarf', 'sweater', 'truffleoil', 'eggbox'].forEach(id => { if (Economy.total(id)) g.appendChild(el('div', 'item farm', Sprites.img(id) + '<b>' + ITEMS[id].n + '</b><span>×' + Economy.total(id) + '</span><em>~' + ITEMS[id].v + ' €</em>')); });
       if (!g.children.length) body.appendChild(el('p', 'muted', 'Още нищо. Козите работят по свое време.'));
     });
   },
@@ -513,7 +513,7 @@ const UI = {
       body.appendChild(el('p', 'big', '„' + choice(['Животни! Всички са на година и знаят да се правят на глупави.', 'Кози, прасета, алпаки. Връщане не се приемат. Избежали — също.']) + '“'));
       body.appendChild(el('p', 'muted', '🚜 Купеното животно се доставя директно в кошарата ти с трактор. Бусът вече е само за стока (99 бр.) — животни в него не се карат. Кокошки без кошара — в кашон.'));
       const list = el('div', 'shop-list'); body.appendChild(list);
-      for (const type in Economy.ANIMALS) { const T = Economy.ANIMALS[type]; const row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name with-spr', Sprites.img('animal_' + type) + '<div><b>' + T.n + '</b><small>' + T.desc + ' Продукт: ' + ITEMS[T.prod].n + ' на ' + T.every + ' сек.</small></div>')); row.appendChild(this.btn(T.price + ' лв', 'primary', () => { Economy.buyAnimal(type); UI.market(); })); list.appendChild(row); }
+      for (const type in Economy.ANIMALS) { const T = Economy.ANIMALS[type]; const row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name with-spr', Sprites.img('animal_' + type) + '<div><b>' + T.n + '</b><small>' + T.desc + ' Продукт: ' + ITEMS[T.prod].n + ' на ' + T.every + ' сек.</small></div>')); row.appendChild(this.btn(T.price + ' €', 'primary', () => { Economy.buyAnimal(type); UI.market(); })); list.appendChild(row); }
       body.appendChild(el('p', 'small muted', 'След покупка животното вече те чака в кошарата у дома. Храни го в коритото, а Иван (ако е нает и платен) събира продукцията сам.'));
     });
   },
@@ -526,25 +526,25 @@ const UI = {
       for (const type in Economy.ANIMALS) {
         const T = Economy.ANIMALS[type], price = Economy.farmTraderPrice(type);
         const row = el('div', 'shop-row');
-        row.appendChild(el('div', 'shop-name with-spr', Sprites.img('animal_' + type) + '<div><b>' + T.n + '</b><small>' + T.desc + ' Продукт: ' + ITEMS[T.prod].n + ' · на пазара: ' + T.price + ' лв</small></div>'));
-        row.appendChild(this.btn(price + ' лв → в кошарата', 'primary', () => { if (Economy.buyAnimalAtFarm(type)) UI.farmTrader(); }, Save.data.money < price || !Save.data.owned.barn));
+        row.appendChild(el('div', 'shop-name with-spr', Sprites.img('animal_' + type) + '<div><b>' + T.n + '</b><small>' + T.desc + ' Продукт: ' + ITEMS[T.prod].n + ' · на пазара: ' + T.price + ' €</small></div>'));
+        row.appendChild(this.btn(price + ' € → в кошарата', 'primary', () => { if (Economy.buyAnimalAtFarm(type)) UI.farmTrader(); }, Save.data.money < price || !Save.data.owned.barn));
         list.appendChild(row);
       }
       const hayRow = el('div', 'shop-row');
-      hayRow.appendChild(el('div', 'shop-name with-spr', Sprites.img('hay') + '<div><b>Сено (бала)</b><small>Имаш ' + Save.data.farm.hay + ' · при Боян в другия град е 5 лв, тук — 8 лв.</small></div>'));
-      hayRow.appendChild(this.btn('8 лв', 'primary', () => { if (Save.data.money < 8) return UI.toast('Нямаш 8 лв.'); Ledger.spend(8, 'farm'); Save.data.farm.hay++; SFX.play('coin'); UI.farmTrader(); UI.hud(); }, Save.data.money < 8));
+      hayRow.appendChild(el('div', 'shop-name with-spr', Sprites.img('hay') + '<div><b>Сено (бала)</b><small>Имаш ' + Save.data.farm.hay + ' · при Боян в другия град е 5 €, тук — 8 €</small></div>'));
+      hayRow.appendChild(this.btn('8 €', 'primary', () => { if (Save.data.money < 8) return UI.toast('Нямаш 8 €'); Ledger.spend(8, 'farm'); Save.data.farm.hay++; SFX.play('coin'); UI.farmTrader(); UI.hud(); }, Save.data.money < 8));
       list.appendChild(hayRow);
     });
   },
   ivanReport() {
     const s = Save.data.site, ivan = s.ivan || { n: 0, sum: 0 };
     this.openPanel('ivan', '🧑‍💼 Помощникът Иван', body => {
-      body.appendChild(el('p', 'big', '„' + (Site.ivanActive() ? choice(['Всичко е под контрол, шефе. Поръчките летят.', 'Опаковам, изпращам, парите влизат. Ти гледай стоката да не свършва.']) : 'Днес няма заплата, шефе. 40 лв и пак съм машина.') + '“'));
-      body.appendChild(el('p', '', 'Днес изпратени поръчки: <b>' + ivan.n + '</b> · приход: <b class="money">+' + ivan.sum + ' лв</b> (вече в баланса ти: ' + Save.data.money + ' лв)'));
+      body.appendChild(el('p', 'big', '„' + (Site.ivanActive() ? choice(['Всичко е под контрол, шефе. Поръчките летят.', 'Опаковам, изпращам, парите влизат. Ти гледай стоката да не свършва.']) : 'Днес няма заплата, шефе. 40 € и пак съм машина.') + '“'));
+      body.appendChild(el('p', '', 'Днес изпратени поръчки: <b>' + ivan.n + '</b> · приход: <b class="money">+' + ivan.sum + ' €</b> (вече в баланса ти: ' + Save.data.money + ' €)'));
       body.appendChild(el('p', '', 'Чакащи поръчки в сайта: <b>' + s.orders.length + '</b>' + (s.orders.length && !s.orders.some(o => Site.canFulfill(o)) ? ' — ⚠ няма стока за тях!' : '')));
       const farmItems = Object.keys(Save.data.ivanFarm.items || {}).map(id => Economy.itemName(id) + ' ×' + Save.data.ivanFarm.items[id]).join(', ');
-      body.appendChild(el('p', '', '🐐 От животните днес: <b>' + Save.data.ivanFarm.n + ' продукта</b> (~' + Save.data.ivanFarm.sum + ' лв)' + (farmItems ? ' — ' + farmItems : '') + ' → ' + (Save.data.owned.warehouse ? 'склада' : 'рафта у дома') + '.'));
-      body.appendChild(el('p', 'muted small', 'Иван взима стока от раницата, рафта у дома И склада, изпраща с Еконт, събира сам млякото/яйцата/вълната от животните и ги складира. Заплата: 75 лв/ден.'));
+      body.appendChild(el('p', '', '🐐 От животните днес: <b>' + Save.data.ivanFarm.n + ' продукта</b> (~' + Save.data.ivanFarm.sum + ' €)' + (farmItems ? ' — ' + farmItems : '') + ' → ' + (Save.data.owned.warehouse ? 'склада' : 'рафта у дома') + '.'));
+      body.appendChild(el('p', 'muted small', 'Иван взима стока от раницата, рафта у дома И склада, изпраща с Еконт, събира сам млякото/яйцата/вълната от животните и ги складира. Заплата: 90 €/ден.'));
       body.appendChild(this.btn('Бизнес център (приходи по канали)', 'primary', () => UI.biz()));
       body.appendChild(this.btn('Довиждане', '', () => UI.closeAll()));
     });
@@ -568,7 +568,7 @@ const UI = {
       const L = Save.data.logistics, atVan = Economy.vanAtCustoms();
       body.appendChild(el('p', 'big', '„' + choice(['Пратки? Какви пратки? А, тези пратки. Подпис тук, тук и тук.', 'Бусът до рампата, товараш до 99 бройки и си тръгваш. Животни не приемаме.']) + '“ — митничарят Ганчо'));
       body.appendChild(el('div', 'auto-banner' + (atVan ? ' ok' : ' warn'),
-        !Save.data.owned.van ? '🚐 Нямаш бус. Вносът без склад чака тук, докато купиш бус „Тошо Експрес“ (магазина, 1400 лв, капацитет 99). Стоката не се губи.' :
+        !Save.data.owned.van ? '🚐 Нямаш бус. Вносът без склад чака тук, докато купиш бус „Тошо Експрес“ (магазина, 1400 €, капацитет 99). Стоката не се губи.' :
         atVan ? '🚐 Бусът е до рампата. Товар: <b>' + Economy.vanCargoCount() + '/99</b>. Натовари и разтовари на рафта у дома (E на рафта вкъщи).' :
         '🚐 Докарай буса до митницата (до Районното) и паркирай до рампата. Товар сега: <b>' + Economy.vanCargoCount() + '/99</b>.'));
       if (Save.data.owned.warehouse) body.appendChild(el('p', 'muted small', 'Имаш склад — новият внос отива директно там. Тук чака само стара стока отпреди склада.'));
@@ -630,8 +630,8 @@ const UI = {
   woodTrader() {
     this.openPanel('woodtrader', '🪵 Дърварят бай Кольо — гората', body => {
       const F = Save.data.forest, inBag = Economy.count('wood'), total = F.cartWood + inBag;
-      body.appendChild(el('p', 'big', '„' + choice(['Дърва! Режеш с резачка, товариш каруцата, аз плащам 12 лв на трупа. Просто като пън.', 'Конят е добър, каруцата — здрава, гората — пълна. Останалото е твое.']) + '“'));
-      body.appendChild(el('p', 'muted', 'Каруца: <b>' + F.cartWood + '/' + Save.data.forest.cartCap + ' трупи</b> · в раницата: <b>' + inBag + '/5</b> · отрязани дървета: ' + F.chopped + ' · продадени трупи: ' + F.sold + ' (' + F.earned + ' лв)'));
+      body.appendChild(el('p', 'big', '„' + choice(['Дърва! Режеш с резачка, товариш каруцата, аз плащам 9 € на трупа. Просто като пън.', 'Конят е добър, каруцата — здрава, гората — пълна. Останалото е твое.']) + '“'));
+      body.appendChild(el('p', 'muted', 'Каруца: <b>' + F.cartWood + '/' + Save.data.forest.cartCap + ' трупи</b> · в раницата: <b>' + inBag + '/5</b> · отрязани дървета: ' + F.chopped + ' · продадени трупи: ' + F.sold + ' (' + F.earned + ' €)'));
       const list = el('div', 'shop-list'); body.appendChild(list);
       const gear = [
         ['chainsaw', 'Резачка (моторен трион)', Economy.CHAINSAW_PRICE, 'E до дърво в гората → реже за ~3 сек, 3–5 трупи.'],
@@ -640,10 +640,10 @@ const UI = {
       gear.forEach(([id, name, price, desc]) => {
         const row = el('div', 'shop-row');
         row.appendChild(el('div', 'shop-name with-spr', Sprites.img(id) + '<div><b>' + name + '</b><small>' + desc + '</small></div>'));
-        row.appendChild(this.btn(Save.data.owned[id] ? 'Има се ✓' : price + ' лв', 'primary', () => { if (Economy.buyForestGear(id)) UI.woodTrader(); }, Save.data.owned[id]));
+        row.appendChild(this.btn(Save.data.owned[id] ? 'Има се ✓' : price + ' €', 'primary', () => { if (Economy.buyForestGear(id)) UI.woodTrader(); }, Save.data.owned[id]));
         list.appendChild(row);
       });
-      body.appendChild(this.btn('🪵 Продай всички дърва (' + total + ' × ' + Economy.WOOD_PRICE + ' лв = ' + total * Economy.WOOD_PRICE + ' лв)', 'primary', () => { Economy.sellWood(); UI.woodTrader(); }, !total));
+      body.appendChild(this.btn('🪵 Продай всички дърва (' + total + ' × ' + Economy.WOOD_PRICE + ' € = ' + total * Economy.WOOD_PRICE + ' €)', 'primary', () => { Economy.sellWood(); UI.woodTrader(); }, !total));
       body.appendChild(el('p', 'small muted', 'Как се играе: купи резачка + кон с каруца → докарай каруцата до дърветата (E за качване/слизане, ↑ газ, ↓ спирачка, ←/→ волан) → слез, E до дърво и стой неподвижно → трупите влизат в каруцата → върни се при бай Кольо и продай. Отрязаното дърво пораства отново след ~5 минути.'));
     }, { cls: 'wide' });
   },
@@ -653,15 +653,15 @@ const UI = {
     this.openPanel('agro', 'Агро-щанд „Гого“', body => {
       body.appendChild(el('p', 'big', '„' + choice(['Агроном съм, не магьосник. Но почти.', 'Кошарата е основата. После всичко е кози.']) + '“'));
       const list = el('div', 'shop-list'); body.appendChild(list);
-      goods.forEach(([id, n, p, d]) => { const row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name with-spr', Sprites.img(id) + '<div><b>' + n + '</b><small>' + d + '</small></div>')); row.appendChild(this.btn(o[id] ? 'Има се ✓' : p + ' лв', 'primary', () => { if (Save.data.money < p) { SFX.play('deny'); UI.toast('Нямаш ' + p + ' лв.'); return; } Ledger.spend(p, 'farm'); o[id] = true; if (id === 'barn') UI.toast('Кошарата е твоя! Козите вече имат адрес.', 3500); SFX.play('coin'); Save.save(); UI.agro(); UI.hud(); }, o[id])); list.appendChild(row); });
+      goods.forEach(([id, n, p, d]) => { const row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name with-spr', Sprites.img(id) + '<div><b>' + n + '</b><small>' + d + '</small></div>')); row.appendChild(this.btn(o[id] ? 'Има се ✓' : p + ' €', 'primary', () => { if (Save.data.money < p) { SFX.play('deny'); UI.toast('Нямаш ' + p + ' €'); return; } Ledger.spend(p, 'farm'); o[id] = true; if (id === 'barn') UI.toast('Кошарата е твоя! Козите вече имат адрес.', 3500); SFX.play('coin'); Save.save(); UI.agro(); UI.hud(); }, o[id])); list.appendChild(row); });
     });
   },
   haySeller() {
     this.openPanel('hay', 'Сено „Боян — сенкарят“', body => {
       body.appendChild(el('p', 'big', '„Сено! Прясно, жълто, сухо. Козите го обожават. И аз го обожавам, но не го ям.“'));
       const r = el('div', 'btn-row'); body.appendChild(r);
-      r.appendChild(this.btn('1 сено — 5 лв', 'primary', () => { if (Save.data.money < 5) return UI.toast('Нямаш 5 лв.'); Ledger.spend(5, 'farm'); Save.data.farm.hay++; SFX.play('coin'); UI.haySeller(); UI.hud(); }));
-      r.appendChild(this.btn('10 сено — 40 лв', 'primary', () => { if (Save.data.money < 40) return UI.toast('Нямаш 40 лв.'); Ledger.spend(40, 'farm'); Save.data.farm.hay += 10; SFX.play('coin'); UI.toast('10 сено. Боян ти дава и една сламена шапка. Безплатно.'); UI.haySeller(); UI.hud(); }));
+      r.appendChild(this.btn('1 сено — 5 €', 'primary', () => { if (Save.data.money < 5) return UI.toast('Нямаш 5 €'); Ledger.spend(5, 'farm'); Save.data.farm.hay++; SFX.play('coin'); UI.haySeller(); UI.hud(); }));
+      r.appendChild(this.btn('10 сено — 40 €', 'primary', () => { if (Save.data.money < 40) return UI.toast('Нямаш 40 €'); Ledger.spend(40, 'farm'); Save.data.farm.hay += 10; SFX.play('coin'); UI.toast('10 сено. Боян ти дава и една сламена шапка. Безплатно.'); UI.haySeller(); UI.hud(); }));
       body.appendChild(el('p', 'muted', 'Имаш ' + Save.data.farm.hay + ' сено.'));
     });
   },
@@ -670,8 +670,8 @@ const UI = {
       body.appendChild(el('p', 'big', '„' + choice(['Псст. Commons имаш? Мога да ги направя… интересни.', 'Без имена, без въпроси, без гаранции. Само карти.']) + '“'));
       const commons = Save.data.cards.filter(c => c.r === 'C' && !c.fake && !c.water && !c.holo);
       const r = el('div', 'btn-row'); body.appendChild(r);
-      r.appendChild(this.btn('Фалшифицирай common → „рядка“ (3 лв)', 'primary', () => { const c = commons[0]; if (!c) return UI.toast('Нямаш чисти commons.'); if (Save.data.money < 3) return UI.toast('Нямаш 3 лв.'); Cards.fakeIt(c); SFX.play('steal'); UI.toast('Сивчо намигва. Картичката вече блести съмнително. Пробутай я в училището — рисково.'); UI.shady(); }, !commons.length));
-      r.appendChild(this.btn('Евтин пакет — 4 лв (10 карти, 50% водно повредени)', '', () => { if (Save.data.money < 4) return UI.toast('Нямаш 4 лв.'); Ledger.spend(4, 'cards'); SFX.play('pack'); UI.hud(); UI.openPack(Cards.openPack(true)); }));
+      r.appendChild(this.btn('Фалшифицирай common → „рядка“ (3 €)', 'primary', () => { const c = commons[0]; if (!c) return UI.toast('Нямаш чисти commons.'); if (Save.data.money < 3) return UI.toast('Нямаш 3 €'); Cards.fakeIt(c); SFX.play('steal'); UI.toast('Сивчо намигва. Картичката вече блести съмнително. Пробутай я в училището — рисково.'); UI.shady(); }, !commons.length));
+      r.appendChild(this.btn('Евтин пакет — 4 € (10 карти, 50% водно повредени)', '', () => { if (Save.data.money < 4) return UI.toast('Нямаш 4 €'); Ledger.spend(4, 'cards'); SFX.play('pack'); UI.hud(); UI.openPack(Cards.openPack(true)); }));
       body.appendChild(el('p', 'small muted', 'Чисти commons за фалшифициране: ' + commons.length));
     });
   },
@@ -679,7 +679,7 @@ const UI = {
     this.openPanel('tavern', 'Кръчма „При козата“', body => {
       body.appendChild(el('p', 'big', '„' + choice(['Лимонада! Единствената напитка, която майка ти одобрява.', 'Тук идват избягалите кози. И избягалите съпрузи. И двата вида се връщат.']) + '“'));
       const had = Save.data.tavernDay === Save.data.day;
-      body.appendChild(this.btn(had ? 'Днес вече пи лимонада' : 'Лимонада (2 лв) — +1 репутация', 'primary', () => { if (had || Save.data.money < 2) return UI.toast(Save.data.money < 2 ? 'Нямаш 2 лв.' : 'Утре пак.'); Ledger.spend(2, 'misc'); Save.data.rep += 1; Save.data.tavernDay = Save.data.day; SFX.play('coin'); UI.toast('Кольо разказа история за коза и бивол. Всички в кръчмата те харесаха.'); UI.tavern(); UI.hud(); }, had));
+      body.appendChild(this.btn(had ? 'Днес вече пи лимонада' : 'Лимонада (2 €) — +1 репутация', 'primary', () => { if (had || Save.data.money < 2) return UI.toast(Save.data.money < 2 ? 'Нямаш 2 €' : 'Утре пак.'); Ledger.spend(2, 'misc'); Save.data.rep += 1; Save.data.tavernDay = Save.data.day; SFX.play('coin'); UI.toast('Кольо разказа история за коза и бивол. Всички в кръчмата те харесаха.'); UI.tavern(); UI.hud(); }, had));
       if (Economy.animalsInPasture().length) body.appendChild(el('p', 'muted', 'Чуваш ли блеенето зад ъгъла? Не е твоя коза. Или е.'));
     });
   },
@@ -696,7 +696,7 @@ const UI = {
       if (d.owned.manager) lines.push('„Този Иван си носят домашни баници. Го запазвай.“');
       if (!lines.length) lines.push(choice(['„Изяж супата. Тя е студена, но е супа."', '„Прибра ли си играчките? Всички 3000?“', '„Връщай се преди тъмно. Или преди по-тъмно.“']));
       body.appendChild(el('p', 'big', lines[Math.floor(Math.random() * lines.length)]));
-      if (d.allowanceDay !== d.day) body.appendChild(this.btn('Вземи джобни (2 лв)', 'primary', () => { d.allowanceDay = d.day; Ledger.earn(2, 'misc'); SFX.play('coin'); UI.toast('„Ето. Не казвай на баща си.“'); Save.save(); UI.mom(); UI.hud(); }));
+      if (d.allowanceDay !== d.day) body.appendChild(this.btn('Вземи джобни (2 €)', 'primary', () => { d.allowanceDay = d.day; Ledger.earn(2, 'misc'); SFX.play('coin'); UI.toast('„Ето. Не казвай на баща си.“'); Save.save(); UI.mom(); UI.hud(); }));
     });
   }
 };

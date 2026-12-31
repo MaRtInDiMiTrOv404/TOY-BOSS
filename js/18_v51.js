@@ -20,24 +20,24 @@ const COLLECTIBLES = [
   { id: 'gear_clearing', map: 'forest', x: 32, y: 42, hint: 'Поляната при обора на коня' },
 ];
 const ACHIEVEMENTS = [
-  { id: 'first_money', icon: '💰', n: 'Първи пари', desc: 'Спечели общо 100 лв', need: 100, reward: 15, cur: () => Save.data.stats.earnTotal || 0 },
-  { id: 'rich_1k', icon: '🤑', n: 'Хилядарка', desc: 'Дръж 1 000 лв в брой', need: 1000, reward: 40, cur: () => Save.data.money },
-  { id: 'rich_10k', icon: '👑', n: 'Десет хиляди', desc: 'Дръж 10 000 лв в брой', need: 10000, reward: 200, cur: () => Save.data.money },
-  { id: 'deals_10', icon: '🤝', n: 'Търговец', desc: 'Направи 10 продажби на деца', need: 10, reward: 30, cur: () => Save.data.deals || 0 },
-  { id: 'sales_25', icon: '🌐', n: 'Онлайн бос', desc: '25 поръчки от сайта', need: 25, reward: 60, cur: () => Save.data.site.sales || 0 },
-  { id: 'lesson_1', icon: '🎓', n: 'Първи урок', desc: 'Завърши урок в Академията', need: 1, reward: 20, cur: () => Save.data.stats.lessons || 0 },
-  { id: 'cert_3', icon: '🏅', n: 'Сертифициран', desc: 'Вземи 3 сертификата', need: 3, reward: 80, cur: () => (Save.data.academy.certs || []).length },
-  { id: 'cert_all', icon: '🎩', n: 'Магистър на бизнеса', desc: 'Всички 12 сертификата (4×3)', need: 12, reward: 400, cur: () => (Save.data.academy.certs || []).length },
-  { id: 'produced_100', icon: '🏭', n: 'Фабрикант', desc: 'Произведи 100 играчки в цеха', need: 100, reward: 70, cur: () => Save.data.stats.produced || 0 },
-  { id: 'wood_100', icon: '🪵', n: 'Дървар', desc: 'Продай 100 трупи дърва', need: 100, reward: 50, cur: () => Save.data.stats.woodSold || 0 },
-  { id: 'meals_10', icon: '🍽', n: 'Хранен бос', desc: 'Яж 10 пъти', need: 10, reward: 25, cur: () => Save.data.stats.meals || 0 },
-  { id: 'drive_5km', icon: '🚗', n: 'Шофьор', desc: 'Измини 5 км с превозно средство', need: 5, reward: 40, cur: () => Save.data.v51.driveKm || 0, fmt: v => v.toFixed(1) },
-  { id: 'speed_100', icon: '🏎', n: 'Сто километра', desc: 'Вдигни 100 км/ч', need: 100, reward: 60, cur: () => Save.data.v51.topKmh || 0 },
-  { id: 'collect_6', icon: '⚙️', n: 'Колекционер', desc: 'Намери 6 златни зъбни колела', need: 6, reward: 60, cur: () => Object.keys(Save.data.v51.collectibles || {}).length },
-  { id: 'collect_all', icon: '✨', n: 'Златният комплект', desc: 'Намери всички 12 златни зъбни колела', need: 12, reward: 250, cur: () => Object.keys(Save.data.v51.collectibles || {}).length },
-  { id: 'day_7', icon: '📅', n: 'Седмица бос', desc: 'Стигни до ден 7', need: 7, reward: 50, cur: () => Game.day },
-  { id: 'rep_25', icon: '★', n: 'Любимец на квартала', desc: 'Репутация 25', need: 25, reward: 50, cur: () => Save.data.rep || 0 },
-  { id: 'events_5', icon: '🎉', n: 'Градски човек', desc: 'Преживей 5 градски събития', need: 5, reward: 40, cur: () => Save.data.v51.eventsSeen || 0 },
+  { id: 'first_money', icon: '💰', n: 'Първи пари', desc: 'Спечели общо 100 €', need: 100, reward: 10, cur: () => Save.data.stats.earnTotal || 0 },
+  { id: 'rich_1k', icon: '🤑', n: 'Хилядарка', desc: 'Дръж 1 000 € в брой', need: 1000, reward: 28, cur: () => Save.data.money },
+  { id: 'rich_10k', icon: '👑', n: 'Десет хиляди', desc: 'Дръж 10 000 € в брой', need: 10000, reward: 140, cur: () => Save.data.money },
+  { id: 'deals_10', icon: '🤝', n: 'Търговец', desc: 'Направи 10 продажби на деца', need: 10, reward: 21, cur: () => Save.data.deals || 0 },
+  { id: 'sales_25', icon: '🌐', n: 'Онлайн бос', desc: '25 поръчки от сайта', need: 25, reward: 42, cur: () => Save.data.site.sales || 0 },
+  { id: 'lesson_1', icon: '🎓', n: 'Първи урок', desc: 'Завърши урок в Академията', need: 1, reward: 14, cur: () => Save.data.stats.lessons || 0 },
+  { id: 'cert_3', icon: '🏅', n: 'Сертифициран', desc: 'Вземи 3 сертификата', need: 3, reward: 56, cur: () => (Save.data.academy.certs || []).length },
+  { id: 'cert_all', icon: '🎩', n: 'Магистър на бизнеса', desc: 'Всички 12 сертификата (4×3)', need: 12, reward: 280, cur: () => (Save.data.academy.certs || []).length },
+  { id: 'produced_100', icon: '🏭', n: 'Фабрикант', desc: 'Произведи 100 играчки в цеха', need: 100, reward: 49, cur: () => Save.data.stats.produced || 0 },
+  { id: 'wood_100', icon: '🪵', n: 'Дървар', desc: 'Продай 100 трупи дърва', need: 100, reward: 35, cur: () => Save.data.stats.woodSold || 0 },
+  { id: 'meals_10', icon: '🍽', n: 'Хранен бос', desc: 'Яж 10 пъти', need: 10, reward: 18, cur: () => Save.data.stats.meals || 0 },
+  { id: 'drive_5km', icon: '🚗', n: 'Шофьор', desc: 'Измини 5 км с превозно средство', need: 5, reward: 28, cur: () => Save.data.v51.driveKm || 0, fmt: v => v.toFixed(1) },
+  { id: 'speed_100', icon: '🏎', n: 'Сто километра', desc: 'Вдигни 100 км/ч', need: 100, reward: 42, cur: () => Save.data.v51.topKmh || 0 },
+  { id: 'collect_6', icon: '⚙️', n: 'Колекционер', desc: 'Намери 6 златни зъбни колела', need: 6, reward: 42, cur: () => Object.keys(Save.data.v51.collectibles || {}).length },
+  { id: 'collect_all', icon: '✨', n: 'Златният комплект', desc: 'Намери всички 12 златни зъбни колела', need: 12, reward: 175, cur: () => Object.keys(Save.data.v51.collectibles || {}).length },
+  { id: 'day_7', icon: '📅', n: 'Седмица бос', desc: 'Стигни до ден 7', need: 7, reward: 35, cur: () => Game.day },
+  { id: 'rep_25', icon: '★', n: 'Любимец на квартала', desc: 'Репутация 25', need: 25, reward: 35, cur: () => Save.data.rep || 0 },
+  { id: 'events_5', icon: '🎉', n: 'Градски човек', desc: 'Преживей 5 градски събития', need: 5, reward: 28, cur: () => Save.data.v51.eventsSeen || 0 },
 ];
 const CITY_EVENTS = {
   market: { icon: '🧺', n: 'Градски пазар', desc: 'Пазарният ден носи +12% трафик към сайта ти.', siteMult: 1.12 },
@@ -46,11 +46,11 @@ const CITY_EVENTS = {
   traffic: { icon: '🚦', n: 'Задръстване', desc: 'Трафикът пълзи — карай внимателно, светофарът работи.', siteMult: 1 },
 };
 const WEEKLY = [
-  { id: 'earn', label: 'Спечели 800 лв тази седмица', need: 800, reward: 120, cur: () => Save.data.stats.earnTotal || 0 },
-  { id: 'sales', label: 'Продай 15 поръчки от сайта тази седмица', need: 15, reward: 120, cur: () => Save.data.site.sales || 0 },
-  { id: 'produce', label: 'Произведи 60 играчки в цеха тази седмица', need: 60, reward: 130, cur: () => Save.data.stats.produced || 0 },
-  { id: 'drive', label: 'Измини 8 км с превозно средство тази седмица', need: 8, reward: 100, cur: () => Save.data.v51.driveKm || 0, fmt: v => v.toFixed(1) },
-  { id: 'lessons', label: 'Завърши 4 урока в Академията тази седмица', need: 4, reward: 110, cur: () => Save.data.stats.lessons || 0 },
+  { id: 'earn', label: 'Спечели 800 € тази седмица', need: 800, reward: 84, cur: () => Save.data.stats.earnTotal || 0 },
+  { id: 'sales', label: 'Продай 15 поръчки от сайта тази седмица', need: 15, reward: 84, cur: () => Save.data.site.sales || 0 },
+  { id: 'produce', label: 'Произведи 60 играчки в цеха тази седмица', need: 60, reward: 91, cur: () => Save.data.stats.produced || 0 },
+  { id: 'drive', label: 'Измини 8 км с превозно средство тази седмица', need: 8, reward: 70, cur: () => Save.data.v51.driveKm || 0, fmt: v => v.toFixed(1) },
+  { id: 'lessons', label: 'Завърши 4 урока в Академията тази седмица', need: 4, reward: 77, cur: () => Save.data.stats.lessons || 0 },
 ];
 const PAINTS = [
   ['#d62828', 'Червена'], ['#2563eb', 'Синя'], ['#16a34a', 'Зелена'], ['#f59e0b', 'Оранжева'],
@@ -110,7 +110,7 @@ const V51 = {
     if (ch.claimed || this.challengeProgress() < def.need) return false;
     ch.claimed = true; Ledger.earn(def.reward, 'misc'); SFX.play('achievement');
     if (Game.player) Game.confetti(Game.player.x, Game.player.y, 44);
-    UI.toast('🏆 Седмично предизвикателство готово: ' + def.label + ' (+' + def.reward + ' лв)', 4600);
+    UI.toast('🏆 Седмично предизвикателство готово: ' + def.label + ' (+' + def.reward + ' €)', 4600);
     Save.save(); UI.hud();
     return true;
   },
@@ -130,8 +130,8 @@ const V51 = {
       if (newly.length && !quiet) {
         SFX.play('achievement');
         if (Game.player) Game.confetti(Game.player.x, Game.player.y, newly.length > 3 ? 70 : 40);
-        if (newly.length > 1) UI.toast('🏆 <b>' + newly.length + ' постижения</b> отключени (+' + rewardSum + ' лв) — раница → „🏆 Бос“.', 4500, null, { priority: 2, group: 'ach' });
-        else UI.toast('🏆 Постижение: <b>' + newly[0].icon + ' ' + newly[0].n + '</b> (+' + newly[0].reward + ' лв)', 4200, null, { priority: 2, group: 'ach' });
+        if (newly.length > 1) UI.toast('🏆 <b>' + newly.length + ' постижения</b> отключени (+' + rewardSum + ' €) — раница → „🏆 Бос“.', 4500, null, { priority: 2, group: 'ach' });
+        else UI.toast('🏆 Постижение: <b>' + newly[0].icon + ' ' + newly[0].n + '</b> (+' + newly[0].reward + ' €)', 4200, null, { priority: 2, group: 'ach' });
       }
       if (newly.length) { Save.save(); UI.hud(); }
     } finally { this._checking = false; }
@@ -145,7 +145,7 @@ const V51 = {
     this.D().collectibles[id] = Game.day;
     Ledger.earn(15, 'misc'); SFX.play('collect');
     if (Game.player) Game.confetti(Game.player.x, Game.player.y, 26);
-    UI.toast('⚙️ Златно зъбно колело ' + this.collectCount() + '/' + COLLECTIBLES.length + ' (+15 лв)! ' +
+    UI.toast('⚙️ Златно зъбно колело ' + this.collectCount() + '/' + COLLECTIBLES.length + ' (+15 €)! ' +
       (this.collectCount() >= COLLECTIBLES.length ? 'Комплектът е пълен — легенда!' : 'Още ' + (COLLECTIBLES.length - this.collectCount()) + ' са скрити из града, другия град и гората.'), 4600);
     Save.news('⚙️ Намерено златно зъбно колело (' + this.collectCount() + '/' + COLLECTIBLES.length + ').');
     Save.save(); UI.hud(); this.checkAchievements();
@@ -285,9 +285,9 @@ const V51 = {
     const ch = this.ensureChallenge(), def = this.challengeDef(), prog = this.challengeProgress();
     const chRow = el('div', 'client');
     chRow.appendChild(el('div', '', '<b>🏆 Седмично предизвикателство</b><small>' + def.label + ' — ' +
-      (def.fmt ? def.fmt(prog) : Math.floor(prog)) + '/' + def.need + ' · награда ' + def.reward + ' лв</small>' +
+      (def.fmt ? def.fmt(prog) : Math.floor(prog)) + '/' + def.need + ' · награда ' + def.reward + ' €</small>' +
       UI.bar(def.need ? prog / def.need * 100 : 0, '#f59e0b')));
-    chRow.appendChild(UI.btn(ch.claimed ? 'Взето ✓' : 'Вземи ' + def.reward + ' лв',
+    chRow.appendChild(UI.btn(ch.claimed ? 'Взето ✓' : 'Вземи ' + def.reward + ' €',
       prog >= def.need && !ch.claimed ? 'primary small' : 'small',
       () => { this.claimChallenge(); UI.openBag('boss'); }, ch.claimed || prog < def.need));
     body.appendChild(chRow);
@@ -299,12 +299,12 @@ const V51 = {
       const cell = el('div', 'item ach' + (got ? ' got' : ''),
         '<b>' + a.icon + ' ' + a.n + (got ? ' ✓' : '') + '</b><span>' +
         (a.fmt ? a.fmt(Math.min(cur, a.need)) : Math.min(Math.floor(cur), a.need)) + '/' + a.need + '</span><em>' +
-        a.desc + ' · +' + a.reward + ' лв</em>' + UI.bar(a.need ? clamp(cur / a.need * 100, 0, 100) : 0, got ? '#22c55e' : '#f59e0b'));
+        a.desc + ' · +' + a.reward + ' €</em>' + UI.bar(a.need ? clamp(cur / a.need * 100, 0, 100) : 0, got ? '#22c55e' : '#f59e0b'));
       grid.appendChild(cell);
     }
 
     body.appendChild(el('h3', '', '⚙️ Златни зъбни колела (' + this.collectCount() + '/' + COLLECTIBLES.length + ')'));
-    body.appendChild(el('p', 'small muted', '12 скрити из града, другия град и гората. Всяко дава +15 лв, комплектът — постижение за 250 лв. Светят и се въртят — оглеждай се!'));
+    body.appendChild(el('p', 'small muted', '12 скрити из града, другия град и гората. Всяко дава +15 €, комплектът — постижение за 250 € Светят и се въртят — оглеждай се!'));
     const cg = el('div', 'grid'); body.appendChild(cg);
     COLLECTIBLES.forEach((c, i) => {
       const got = !!this.D().collectibles[c.id];
@@ -316,7 +316,7 @@ const V51 = {
     body.appendChild(el('h3', '', '📈 Кариера на боса'));
     const st = Save.data.stats, certs = (Save.data.academy.certs || []).length;
     const career = el('div', 'grid'); body.appendChild(career);
-    [['💰 Спечелени общо', UI.fmt(st.earnTotal || 0) + ' лв'], ['🧾 Похарчени общо', UI.fmt(st.spendTotal || 0) + ' лв'],
+    [['💰 Спечелени общо', UI.fmt(st.earnTotal || 0) + ' €'], ['🧾 Похарчени общо', UI.fmt(st.spendTotal || 0) + ' €'],
      ['🌐 Поръчки от сайта', Save.data.site.sales || 0], ['🤝 Продажби на деца', Save.data.deals || 0],
      ['🎓 Сертификати', certs + '/12'], ['🏭 Произведени', st.produced || 0],
      ['🪵 Продадени трупи', st.woodSold || 0], ['🚗 Изминати км', (this.D().driveKm || 0).toFixed(1)],

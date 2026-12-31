@@ -47,7 +47,7 @@ const OLX = {
     const buyer = choice(OLX_NAMES) + (Math.random() < 0.3 ? '_' + randi(10, 99) : '');
     o.inbox.unshift({ id: Date.now() + Math.random(), listingId: listing.id, buyer, price: offer, scam, t: 'Ден ' + Save.data.day });
     o.inbox = o.inbox.slice(0, 20);
-    TG.notify('ОЛХ.бг', buyer + ' предлага ' + offer + ' лв за „' + this.nameOf(listing) + '“' + (scam ? '  ⚠ подозрително високо!' : ''), false);
+    TG.notify('ОЛХ.бг', buyer + ' предлага ' + offer + ' € за „' + this.nameOf(listing) + '“' + (scam ? '  ⚠ подозрително високо!' : ''), false);
     Save.data.msgs.unread++;
   },
   acceptOffer(off) {
@@ -65,14 +65,14 @@ const OLX = {
       o.list.splice(idx, 1); o.sold++;
       Ledger.earn(off.price, 'olx'); SFX.play('coin');
       Quest.progress('olx1'); Quest.progress('sellolx1');
-      UI.toast('Продадено на ' + off.buyer + ' за ' + off.price + ' лв! ' + choice(['„Вземам ги снощи лично.“', '„Благодаря! 5 звезди!“', '„Пиша ти за други артикули.“']), 3500);
+      UI.toast('Продадено на ' + off.buyer + ' за ' + off.price + ' €! ' + choice(['„Вземам ги снощи лично.“', '„Благодаря! 5 звезди!“', '„Пиша ти за други артикули.“']), 3500);
     }
     o.inbox = o.inbox.filter(x => x.listingId !== listing.id || x.id === off.id);
     Save.save(); UI.hud();
   },
   buy(listing) {
     const o = Save.data.olx;
-    if (Save.data.money < listing.p) { SFX.play('deny'); UI.toast('Нямаш ' + listing.p + ' лв.'); return false; }
+    if (Save.data.money < listing.p) { SFX.play('deny'); UI.toast('Нямаш ' + listing.p + ' €'); return false; }
     Ledger.spend(listing.p, 'olx'); o.bought++;
     if (listing.t === 'item') { const out = Economy.store(listing.id, listing.q); UI.toast('Купено: ' + listing.n + ' → ' + Economy.storeLabel(out) + '. Препродай по-скъпо!', 3800); }
     else if (listing.t === 'machine') { Save.data.owned[listing.id] = true; UI.toast('Купено: ' + listing.n + '!'); }
@@ -91,9 +91,9 @@ const OLX = {
   },
   buyVilla() {
     const P = 30000;
-    if (Save.data.money < P) { SFX.play('deny'); UI.toast('Имението струва ' + P + ' лв. Спри се и работи.'); return; }
+    if (Save.data.money < P) { SFX.play('deny'); UI.toast('Имението струва ' + P + ' € Спри се и работи.'); return; }
     Ledger.spend(P, 'villa'); Save.data.owned.villa = true; Save.data.rep += 5;
-    SFX.play('ur'); Save.news('Купено ИМЕНИЕ „Вила Тошо“ за 30 000 лв!!');
+    SFX.play('ur'); Save.news('Купено ИМЕНИЕ „Вила Тошо“ за 30 000 €!!');
     TG.notify('ОЛХ.бг', 'Поздрави! „Вила Тошо“ е твоя. Ключовете — под гърнето. Басейнът е с минерална вода (изненадващо).');
     UI.toast('🏛 ИМЕНИЕТО Е ТВОЕ! „Вила Тошо“ в другия град. Там има басейн, сейф и офис с компютър. +5 репутация.', 7000);
     UI.hud(); Save.save();
@@ -121,7 +121,7 @@ UI.olxTab = function (which, c) {
     c.appendChild(el('p', 'muted', 'Обяви се карти (колекционерите плащат +25%) и всякаква стока. Купувачи пишат в „Съобщения“. Внимавай: ако оферта е 2× прекалено хубава — скам е.'));
     if (!o.list.length) c.appendChild(el('p', 'muted', 'Няма обяви. Обяви карта или стока долу.'));
     o.list.forEach(l => {
-      const r = el('div', 'client'); r.appendChild(el('div', '', '<b>' + esc(OLX.nameOf(l)) + '</b><small>' + l.price + ' лв' + (l.cardId ? ' · карта' : ' · стока') + '</small>'));
+      const r = el('div', 'client'); r.appendChild(el('div', '', '<b>' + esc(OLX.nameOf(l)) + '</b><small>' + l.price + ' €' + (l.cardId ? ' · карта' : ' · стока') + '</small>'));
       const rr = el('div', 'btn-row');
       rr.appendChild(UI.btn('−', 'small', () => { l.price = Math.max(1, l.price - 1); Save.save(); UI.olx('list'); }));
       rr.appendChild(UI.btn('+', 'small', () => { l.price++; Save.save(); UI.olx('list'); }));
@@ -132,11 +132,11 @@ UI.olxTab = function (which, c) {
     const cards = Save.data.cards.filter(x => !x.water && !o.list.some(l => l.cardId === x.id)).sort((a, b) => Cards.price(b) - Cards.price(a)).slice(0, 12);
     const cl = el('div', 'ccards'); c.appendChild(cl);
     if (!cards.length) c.appendChild(el('p', 'muted', 'Колекцията е празна или вече всичко е обявено.'));
-    cards.forEach(card => { const w = el('div', 'ccard-wrap'); w.innerHTML = UI.cardHtml(card, ''); w.appendChild(UI.btn('Обяви ~' + Cards.price(card, 1.25) + ' лв', 'small primary', () => { o.list.push({ id: Date.now() + Math.random(), cardId: card.id, price: Cards.price(card, 1.25) }); Save.save(); UI.toast('Обявена: ' + card.name); UI.olx('list'); })); cl.appendChild(w); });
+    cards.forEach(card => { const w = el('div', 'ccard-wrap'); w.innerHTML = UI.cardHtml(card, ''); w.appendChild(UI.btn('Обяви ~' + Cards.price(card, 1.25) + ' €', 'small primary', () => { o.list.push({ id: Date.now() + Math.random(), cardId: card.id, price: Cards.price(card, 1.25) }); Save.save(); UI.toast('Обявена: ' + card.name); UI.olx('list'); })); cl.appendChild(w); });
     c.appendChild(el('h3', '', 'Обяви стока'));
     const items = Object.keys(Save.data.inv).filter(id => ITEMS[id] && ITEMS[id].k !== 'shady' && Save.data.inv[id] > 0 && !o.list.some(l => l.itemId === id));
     const grid = el('div', 'grid'); c.appendChild(grid);
-    items.forEach(id => { const b = el('button', 'item ' + ITEMS[id].k, Sprites.img(id) + '<b>' + ITEMS[id].n + '</b><span>×' + Save.data.inv[id] + '</span><em>обяви ~' + Math.max(2, Math.round((ITEMS[id].v || 5) * 0.9)) + ' лв</em>'); b.onclick = () => { o.list.push({ id: Date.now() + Math.random(), itemId: id, price: Math.max(2, Math.round((ITEMS[id].v || 5) * 0.9)) }); Save.save(); UI.toast('Обявено: ' + ITEMS[id].n); UI.olx('list'); }; grid.appendChild(b); });
+    items.forEach(id => { const b = el('button', 'item ' + ITEMS[id].k, Sprites.img(id) + '<b>' + ITEMS[id].n + '</b><span>×' + Save.data.inv[id] + '</span><em>обяви ~' + Math.max(2, Math.round((ITEMS[id].v || 5) * 0.9)) + ' €</em>'); b.onclick = () => { o.list.push({ id: Date.now() + Math.random(), itemId: id, price: Math.max(2, Math.round((ITEMS[id].v || 5) * 0.9)) }); Save.save(); UI.toast('Обявено: ' + ITEMS[id].n); UI.olx('list'); }; grid.appendChild(b); });
   }
   if (which === 'inbox') {
     c.appendChild(el('p', 'muted', 'Офертите идват и докато си навън (в Telegрам стига съобщение). Скамовете са с ⚠.'));
@@ -144,9 +144,9 @@ UI.olxTab = function (which, c) {
     o.inbox.forEach(off => {
       const listing = o.list.find(l => l.id === off.listingId); if (!listing) return;
       const r = el('div', 'client' + (off.scam ? ' scam' : ''));
-      r.appendChild(el('div', '', '<b>' + esc(off.buyer) + '</b> ' + (off.scam ? '⚠ подозрително' : '') + '<small>„' + esc(OLX.nameOf(listing)) + '“ — предлага ' + off.price + ' лв (ти искаш ' + listing.price + ') · ' + off.t + '</small>'));
+      r.appendChild(el('div', '', '<b>' + esc(off.buyer) + '</b> ' + (off.scam ? '⚠ подозрително' : '') + '<small>„' + esc(OLX.nameOf(listing)) + '“ — предлага ' + off.price + ' € (ти искаш ' + listing.price + ') · ' + off.t + '</small>'));
       const rr = el('div', 'btn-row');
-      rr.appendChild(UI.btn('Приеми ' + off.price + ' лв', off.scam ? 'small danger' : 'primary small', () => { OLX.acceptOffer(off); UI.olx('inbox'); }));
+      rr.appendChild(UI.btn('Приеми ' + off.price + ' €', off.scam ? 'small danger' : 'primary small', () => { OLX.acceptOffer(off); UI.olx('inbox'); }));
       rr.appendChild(UI.btn('Откажи', 'small', () => { o.inbox = o.inbox.filter(x => x.id !== off.id); Save.save(); UI.olx('inbox'); }));
       r.appendChild(rr); c.appendChild(r);
     });
@@ -155,14 +155,14 @@ UI.olxTab = function (which, c) {
     c.appendChild(el('p', 'muted', 'Пазарът се обновява всеки ден. Купи евтино → препродай в сайта, на деца или пак на ОЛХ.'));
     if (Save.data.owned.villa) c.appendChild(el('p', 'small muted', '🏛 Имението вече е твое. Вила Тошо те очаква (другият град, горе вдясно).'));
     else {
-      const v = el('div', 'client villa'); v.appendChild(el('div', '', '<b>🏛 ИМЕНИЕ „ВИЛА ТОШО“ — 30 000 лв</b><small>Басейн (минерален), офис с компютър, сейф-склад, домашно кино (телевизор). Престиж: +5 репутация. Сънът там дава +1 реп.</small>'));
-      v.appendChild(UI.btn(Save.data.money >= 30000 ? 'Купи имение — 30 000 лв' : '30 000 лв (още работиш)', Save.data.money >= 30000 ? 'primary' : 'small', () => { if (OLX.buyVilla()) UI.olx('shop'); }));
+      const v = el('div', 'client villa'); v.appendChild(el('div', '', '<b>🏛 ИМЕНИЕ „ВИЛА ТОШО“ — 30 000 €</b><small>Басейн (минерален), офис с компютър, сейф-склад, домашно кино (телевизор). Престиж: +5 репутация. Сънът там дава +1 реп.</small>'));
+      v.appendChild(UI.btn(Save.data.money >= 30000 ? 'Купи имение — 30 000 €' : '30 000 € (още работиш)', Save.data.money >= 30000 ? 'primary' : 'small', () => { if (OLX.buyVilla()) UI.olx('shop'); }));
       c.appendChild(v);
     }
     if (!o.shop.length) c.appendChild(el('p', 'muted', 'Днес пазарът е празен. Утре ще има „изненади“.'));
     o.shop.forEach((l, i) => {
       const sprId = l.t === 'animal' ? 'animal_' + l.id : l.id;
-      const r = el('div', 'client'); r.appendChild(el('div', 'with-spr', (l.t === 'card' ? '<span class="spr-emoji">🃏</span>' : Sprites.img(sprId)) + '<div><b>' + esc(l.n) + '</b><small>' + l.p + ' лв' + (l.q ? ' ×' + l.q : '') + '</small></div>'));
+      const r = el('div', 'client'); r.appendChild(el('div', 'with-spr', (l.t === 'card' ? '<span class="spr-emoji">🃏</span>' : Sprites.img(sprId)) + '<div><b>' + esc(l.n) + '</b><small>' + l.p + ' €' + (l.q ? ' ×' + l.q : '') + '</small></div>'));
       r.appendChild(UI.btn('Купи', 'primary small', () => { if (OLX.buy(l)) { o.shop.splice(i, 1); UI.olx('shop'); } }));
       c.appendChild(r);
     });
@@ -173,13 +173,13 @@ UI.olxTab = function (which, c) {
 UI.biz = function () {
   UI.openPanel('biz', '🧾 Бизнес център „Тошо & Ко“', body => {
     const lvl = Ledger.titleLevel(), nw = Ledger.netWorth();
-    body.appendChild(el('div', 'biz-hero', '<b>' + Ledger.title() + '</b><small>Ниво ' + (lvl + 1) + '/6 · нетна стойност: <b>' + nw + ' лв</b> · всичко, което продаваш, е с +' + Math.min(lvl * 2, 10) + '% (титлата работи за теб)</small>'));
+    body.appendChild(el('div', 'biz-hero', '<b>' + Ledger.title() + '</b><small>Ниво ' + (lvl + 1) + '/6 · нетна стойност: <b>' + nw + ' €</b> · всичко, което продаваш, е с +' + Math.min(lvl * 2, 10) + '% (титлата работи за теб)</small>'));
     // днешен отчет
     const t = Save.data.ledger.today;
     const eSum = Ledger.todaySum('earn'), sSum = Ledger.todaySum('spend'), net = eSum - sSum;
-    body.appendChild(el('h3', '', 'Днес: приходи ' + eSum + ' лв · разходи ' + sSum + ' лв · ' + (net >= 0 ? '+' : '−') + Math.abs(net) + ' лв'));
+    body.appendChild(el('h3', '', 'Днес: приходи ' + eSum + ' € · разходи ' + sSum + ' € · ' + (net >= 0 ? '+' : '−') + Math.abs(net) + ' €'));
     const rows = el('div', 'led-rows'); body.appendChild(rows);
-    const addRow = (label, v, pos) => { const r = el('div', 'led-row'); r.innerHTML = '<span>' + esc(label) + '</span><span class="' + (pos ? 'pos' : 'neg') + '">' + (pos ? '+' : '−') + v + ' лв</span>'; rows.appendChild(r); };
+    const addRow = (label, v, pos) => { const r = el('div', 'led-row'); r.innerHTML = '<span>' + esc(label) + '</span><span class="' + (pos ? 'pos' : 'neg') + '">' + (pos ? '+' : '−') + v + ' €</span>'; rows.appendChild(r); };
     const paintRows = () => {
       rows.innerHTML = '';
       let any = false;
@@ -202,33 +202,33 @@ UI.biz = function () {
     if (site.created) {
       body.appendChild(el('h3', '', '🌐 Сайт „' + esc(site.name) + '“'));
       const pendingValue = site.orders.reduce((a, o) => a + o.price, 0);
-      body.appendChild(el('p', 'small', 'Чакащи поръчки: <b>' + site.orders.length + '</b> (стойност ' + pendingValue + ' лв) · продажби общо: ' + site.sales + ' · приход от сайта общо: <b class="money">' + (site.totalEarned || 0) + ' лв</b>' + (Site.ivanActive() ? ' · 🧑‍💼 Иван днес: ' + ((site.ivan || {}).n || 0) + ' изпратени, +' + ((site.ivan || {}).sum || 0) + ' лв' : '')));
+      body.appendChild(el('p', 'small', 'Чакащи поръчки: <b>' + site.orders.length + '</b> (стойност ' + pendingValue + ' €) · продажби общо: ' + site.sales + ' · приход от сайта общо: <b class="money">' + (site.totalEarned || 0) + ' €</b>' + (Site.ivanActive() ? ' · 🧑‍💼 Иван днес: ' + ((site.ivan || {}).n || 0) + ' изпратени, +' + ((site.ivan || {}).sum || 0) + ' €' : '')));
       if (site.recent && site.recent.length) {
         const rl = el('div', 'recent-sales'); body.appendChild(rl);
-        site.recent.forEach(r => rl.appendChild(el('div', 'recent-row', Sprites.img(r.item, 'tiny') + '<span>' + esc(r.buyer) + ' · ' + Economy.itemName(r.item) + (r.ad ? ' · от реклама 📣' : '') + ' · ден ' + r.day + '</span><b class="pos">+' + r.net + ' лв</b>')));
+        site.recent.forEach(r => rl.appendChild(el('div', 'recent-row', Sprites.img(r.item, 'tiny') + '<span>' + esc(r.buyer) + ' · ' + Economy.itemName(r.item) + (r.ad ? ' · от реклама 📣' : '') + ' · ден ' + r.day + '</span><b class="pos">+' + r.net + ' €</b>')));
       }
     }
     // активи
     body.appendChild(el('h3', '', 'Активи'));
-    body.appendChild(el('p', 'small', '💼 Пари: ' + Save.data.money + ' лв · 📦 Стока (раница+рафт+склад+бус+митница): ' + Ledger.invValue() + ' лв · 📈 Акции: ' + Bourse.portfolio() + ' лв · 🃏 Колекция: ' + (Ledger.netWorth() - Save.data.money - Ledger.invValue() - Bourse.portfolio() - Math.round(Save.data.farm.animals.reduce((a, an) => a + (Economy.ANIMALS[an.type] ? Economy.sellPrice(an) : 0), 0))) + ' лв'));
+    body.appendChild(el('p', 'small', '💼 Пари: ' + Save.data.money + ' € · 📦 Стока (раница+рафт+склад+бус+митница): ' + Ledger.invValue() + ' € · 📈 Акции: ' + Bourse.portfolio() + ' € · 🃏 Колекция: ' + (Ledger.netWorth() - Save.data.money - Ledger.invValue() - Bourse.portfolio() - Math.round(Save.data.farm.animals.reduce((a, an) => a + (Economy.ANIMALS[an.type] ? Economy.sellPrice(an) : 0), 0))) + ' €'));
     // банка
     body.appendChild(el('h3', '', '🏦 Банка „Дядо Панда“'));
     const loan = Save.data.loan;
     const bank = el('div', 'bank-box'); body.appendChild(bank);
     const daysHeld = loan.amount ? Game.day - loan.takenDay : 0;
-    bank.appendChild(el('p', '', loan.amount ? 'Дълг: <b class="money">' + loan.amount + ' лв</b> (' + daysHeld + ' дни · лихва 3%/ден)' + (daysHeld >= 5 ? ' · <b style="color:#ff8a8a">ЛИХВАРЯТ ЗВЪНИ НА ПОЛИЦИЯТА!</b>' : '') : 'Нямаш дълг. Лихвата е 3% на ден — заемай само за сделка с гаранционен печалб.' + (loan.repaid ? ' Отдадено досега: ' + loan.repaid + ' лв.' : '')));
+    bank.appendChild(el('p', '', loan.amount ? 'Дълг: <b class="money">' + loan.amount + ' €</b> (' + daysHeld + ' дни · лихва 3%/ден)' + (daysHeld >= 5 ? ' · <b style="color:#ff8a8a">ЛИХВАРЯТ ЗВЪНИ НА ПОЛИЦИЯТА!</b>' : '') : 'Нямаш дълг. Лихвата е 3% на ден — заемай само за сделка с гаранционен печалб.' + (loan.repaid ? ' Отдадено досега: ' + loan.repaid + ' €' : '')));
     const brow = el('div', 'btn-row'); bank.appendChild(brow);
-    [500, 1500, 5000].forEach(amt => brow.appendChild(UI.btn('Заем ' + amt + ' лв', 'primary small', () => {
+    [500, 1500, 5000].forEach(amt => brow.appendChild(UI.btn('Заем ' + amt + ' €', 'primary small', () => {
       Ledger.earn(amt, 'bank'); loan.amount += amt; loan.takenDay = Game.day; SFX.play('coin');
-      TG.notify('Банка „Дядо Панда“', 'Заем ' + amt + ' лв отпуснат. „Плащаш навреме, ти си момче. Иначе знаеш…‘');
+      TG.notify('Банка „Дядо Панда“', 'Заем ' + amt + ' € отпуснат. „Плащаш навреме, ти си момче. Иначе знаеш…‘');
       Save.save(); UI.biz(); UI.hud();
     }, loan.amount + amt > 8000)));
-    if (loan.amount) brow.appendChild(UI.btn('Върни ' + Math.min(loan.amount, Save.data.money) + ' лв', 'small', () => {
+    if (loan.amount) brow.appendChild(UI.btn('Върни ' + Math.min(loan.amount, Save.data.money) + ' €', 'small', () => {
       const pay = Math.min(loan.amount, Save.data.money);
-      if (!pay) return UI.toast('Нямаш стотинка за връщане.');
+      if (!pay) return UI.toast('Нямаш цент за връщане.');
       Ledger.spend(pay, 'bank'); loan.amount -= pay; loan.repaid += pay;
       if (loan.amount <= 0) { loan.amount = 0; SFX.play('levelup'); UI.toast('Дългът е изчистен! „Право момче.“ — Дядо Панда.'); }
-      else UI.toast('Върна ' + pay + ' лв. Остават ' + loan.amount + ' лв.');
+      else UI.toast('Върна ' + pay + ' € Остават ' + loan.amount + ' €');
       Save.save(); UI.biz(); UI.hud();
     }, Save.data.money < 1));
     bank.appendChild(el('p', 'small muted', 'След 5 дни просрочие лихварят подава сигнал — полицията вдига топлината всеки ден, докато платиш.'));
@@ -258,16 +258,16 @@ const Bourse = {
     const b = Save.data.bourse, price = b.stocks[k];
     if (qty > 0) {
       const cost = Math.round(price * qty * 1.03) + 2;
-      if (Save.data.money < cost) { SFX.play('deny'); UI.toast('Нямаш ' + cost + ' лв (с комисионна 3% + 2 лв).'); return; }
+      if (Save.data.money < cost) { SFX.play('deny'); UI.toast('Нямаш ' + cost + ' € (с комисионна 3% + 2 €).'); return; }
       Ledger.spend(cost, 'bourse'); b.own[k] = (b.own[k] || 0) + qty; SFX.play('coin');
-      UI.toast('Купи ' + qty + ' × ' + Bourse.NAMES[k] + ' по ' + price + ' лв (комисионна 3% + 2 лв).');
+      UI.toast('Купи ' + qty + ' × ' + Bourse.NAMES[k] + ' по ' + price + ' € (комисионна 3% + 2 €).');
     } else {
       const have = b.own[k] || 0; const sell = Math.min(have, -qty);
       if (!sell) { SFX.play('deny'); UI.toast('Нямаш акции от ' + Bourse.NAMES[k] + '.'); return; }
       const got = Math.round(price * sell) - 1;
       b.own[k] = have - sell; Ledger.earn(got, 'bourse'); SFX.play('coin');
       Quest.progress('bourse1');
-      UI.toast('Продадe ' + sell + ' × ' + Bourse.NAMES[k] + ' за ' + got + ' лв.');
+      UI.toast('Продадe ' + sell + ' × ' + Bourse.NAMES[k] + ' за ' + got + ' €');
     }
     Save.save(); UI.hud();
   }
@@ -275,14 +275,14 @@ const Bourse = {
 UI.bourse = function () {
   UI.openPanel('bourse', '📈 Борса „Пипи Инвест“', body => {
     const b = Save.data.bourse;
-    body.appendChild(el('p', 'muted', 'Цените се движат всеки ден (спи у дома). Комисионна 1 лв. Диверсификацията не е само хубава дума — козите я уважават.'));
-    body.appendChild(el('p', 'big', 'Портфолио: <b class="money">' + Bourse.portfolio() + ' лв</b> · свободни пари: <b class="money">' + Save.data.money + ' лв</b>'));
+    body.appendChild(el('p', 'muted', 'Цените се движат всеки ден (спи у дома). Комисионна 1 € Диверсификацията не е само хубава дума — козите я уважават.'));
+    body.appendChild(el('p', 'big', 'Портфолио: <b class="money">' + Bourse.portfolio() + ' €</b> · свободни пари: <b class="money">' + Save.data.money + ' €</b>'));
     const t = el('table', 'metrics'); body.appendChild(t);
     let html = '<tr><th>Компания</th><th>Цена</th><th>Днес</th><th>Имаш</th><th>Стойност</th><th></th></tr>';
     for (const k in b.stocks) {
       const ch = b.prev && b.prev[k] ? Math.round((b.stocks[k] / b.prev[k] - 1) * 100) : 0;
       const own = b.own[k] || 0;
-      html += '<tr><td>' + Bourse.NAMES[k] + '</td><td>' + b.stocks[k].toFixed(2) + '</td><td style="color:' + (ch > 0 ? '#5cf2a8' : ch < 0 ? '#ff8a8a' : '#ccc') + '">' + (ch > 0 ? '+' : '') + ch + '%</td><td>' + own + '</td><td>' + (Math.round(own * b.stocks[k] * 100) / 100) + ' лв</td><td></td></tr>';
+      html += '<tr><td>' + Bourse.NAMES[k] + '</td><td>' + b.stocks[k].toFixed(2) + '</td><td style="color:' + (ch > 0 ? '#5cf2a8' : ch < 0 ? '#ff8a8a' : '#ccc') + '">' + (ch > 0 ? '+' : '') + ch + '%</td><td>' + own + '</td><td>' + (Math.round(own * b.stocks[k] * 100) / 100) + ' €</td><td></td></tr>';
     }
     t.innerHTML = html;
     const acts = el('div', 'btn-row'); body.appendChild(acts);
@@ -312,7 +312,7 @@ const PTest = {
   test(i) {
     const pt = Save.data.pt, c = pt.cand[i];
     if (!c || c.revealed) return;
-    if (Save.data.money < 15) { SFX.play('deny'); UI.toast('Тестването струва 15 лв (малка партида + анкета в парка).'); return; }
+    if (Save.data.money < 15) { SFX.play('deny'); UI.toast('Тестването струва 15 € (малка партида + анкета в парка).'); return; }
     Ledger.spend(15, 'misc'); c.revealed = true; SFX.play('rare');
     if (c.demand >= 7) { Save.data.hits[c.id] = { d: c.demand, price: Math.max(2, Math.round((ITEMS[c.id].v || 10) * (0.9 + c.demand * 0.06))) }; TG.notify('Тест продукти', 'ХИТ: ' + Economy.itemName(c.id) + ' — търсене ' + c.demand + '/10. Обяви го в сайта!'); }
     Save.save(); UI.hud(); UI.ptest();
@@ -327,14 +327,14 @@ UI.ptest = function () {
     pt.cand.forEach((c, i) => {
       const hit = Save.data.hits[c.id];
       const r = el('div', 'client');
-      r.appendChild(el('div', 'with-spr', Sprites.img(c.id) + '<div><b>' + Economy.itemName(c.id) + '</b><small>' + (c.revealed ? 'Търсене: ' + c.demand + '/10 — ' + PTest.verdict(c.demand) + (hit ? ' → Препоръчителна цена: ' + hit.price + ' лв' : '') : 'Скрито търсене (реалният пазар е тайна до теста)') + '</small></div>'));
-      r.appendChild(UI.btn(c.revealed ? (hit ? 'ХИТ ✓' : 'Тестван') : 'Тествай — 15 лв', c.revealed ? 'small' : 'primary small', () => PTest.test(i), c.revealed));
+      r.appendChild(el('div', 'with-spr', Sprites.img(c.id) + '<div><b>' + Economy.itemName(c.id) + '</b><small>' + (c.revealed ? 'Търсене: ' + c.demand + '/10 — ' + PTest.verdict(c.demand) + (hit ? ' → Препоръчителна цена: ' + hit.price + ' €' : '') : 'Скрито търсене (реалният пазар е тайна до теста)') + '</small></div>'));
+      r.appendChild(UI.btn(c.revealed ? (hit ? 'ХИТ ✓' : 'Тестван') : 'Тествай — 15 €', c.revealed ? 'small' : 'primary small', () => PTest.test(i), c.revealed));
       body.appendChild(r);
     });
     const hits = Object.keys(Save.data.hits);
     if (hits.length) {
       body.appendChild(el('h3', '', 'Хитове (' + hits.length + ')'));
-      hits.forEach(id => body.appendChild(el('p', 'small', '• ' + Economy.itemName(id) + ' — търсене ' + Save.data.hits[id].d + '/10 · цена ~' + Save.data.hits[id].price + ' лв')));
+      hits.forEach(id => body.appendChild(el('p', 'small', '• ' + Economy.itemName(id) + ' — търсене ' + Save.data.hits[id].d + '/10 · цена ~' + Save.data.hits[id].price + ' €')));
       body.appendChild(el('p', 'small muted', 'Обяви хитовете в „МоятСайт“ — обявите от хитове се продават 2.4× по-често.'));
     }
   }, { cls: 'os' });
@@ -369,7 +369,7 @@ UI.imports = function (tab) {
       const list = el('div', 'shop-list'); content.appendChild(list);
       listDef.forEach(e => {
         const row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name with-spr', Sprites.img(e.id === 'mystery' ? 'cardboard' : e.id) + '<div><b>' + e.n + '</b><small>' + e.desc + ' Пристига след ' + e.days + ' дни.' + (e.defect ? ' Дефекти: ' + Math.round(e.defect * 100) + '%.' : '') + '</small></div>'));
-        row.appendChild(UI.btn(e.price + ' лв', 'primary', () => { if (Daily.order(e)) { SFX.play('coin'); TG.notify('Внос', 'Поръчано от ' + (which === 'aliex' ? 'Али Експрес' : which === 'alibaba' ? 'Али Баба' : 'Директ.кн') + ': ' + e.n + '. Пристига на ден ' + (Game.day + e.days) + '.'); UI.imports(which); UI.hud(); } else UI.toast('Нямаш ' + e.price + ' лв.'); }));
+        row.appendChild(UI.btn(e.price + ' €', 'primary', () => { if (Daily.order(e)) { SFX.play('coin'); TG.notify('Внос', 'Поръчано от ' + (which === 'aliex' ? 'Али Експрес' : which === 'alibaba' ? 'Али Баба' : 'Директ.кн') + ': ' + e.n + '. Пристига на ден ' + (Game.day + e.days) + '.'); UI.imports(which); UI.hud(); } else UI.toast('Нямаш ' + e.price + ' €'); }));
         list.appendChild(row);
       });
       if (Save.data.logistics.customs.length) {

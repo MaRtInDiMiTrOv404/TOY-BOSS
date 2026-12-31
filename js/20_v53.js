@@ -33,8 +33,8 @@ const V53 = {
     const row = el('div', 'shop-row sell-row');
     row.appendChild(el('div', 'shop-name with-spr',
       Sprites.img('animal_' + type) + '<div><b>' + T.n + ' ×' + b.total + '</b>' +
-      '<small>възрастни ' + b.adults + ' (' + Economy.sellPrice({ type, adult: true, ageDays: 99 }) + ' лв) · ' +
-      T.baby.toLowerCase() + ' ' + b.young + ' (' + Economy.sellPrice({ type, adult: false, ageDays: 0 }) + ' лв)' +
+      '<small>възрастни ' + b.adults + ' (' + Economy.sellPrice({ type, adult: true, ageDays: 99 }) + ' €) · ' +
+      T.baby.toLowerCase() + ' ' + b.young + ' (' + Economy.sellPrice({ type, adult: false, ageDays: 0 }) + ' €)' +
       (b.ready ? ' · готово за събиране: ' + b.ready : '') + '</small></div>'));
     const acts = el('div', 'btn-row sell-acts');
     const ageBtn = (age, label) => {
@@ -49,11 +49,11 @@ const V53 = {
     acts.appendChild(UI.btn('+', 'small', () => { st.qty = Math.min(pool.length, st.qty + 1); st.confirm = false; refresh(); }, st.qty >= pool.length));
     const total = this.sellSum(type, st.qty, st.age);
     if (!st.confirm) {
-      acts.appendChild(UI.btn('Продай ' + Math.min(st.qty, pool.length) + ' за ' + total + ' лв', 'primary small', () => {
+      acts.appendChild(UI.btn('Продай ' + Math.min(st.qty, pool.length) + ' за ' + total + ' €', 'primary small', () => {
         st.confirm = true; refresh();
       }, !pool.length));
     } else {
-      acts.appendChild(UI.btn('⚠ Сигурен? +' + total + ' лв', 'danger small', () => {
+      acts.appendChild(UI.btn('⚠ Сигурен? +' + total + ' €', 'danger small', () => {
         st.confirm = false;
         if (Economy.sellAnimals(type, st.qty, st.age)) st.qty = 1;
         refresh();
@@ -69,7 +69,7 @@ const V53 = {
     body.appendChild(el('h3', '', '💰 Продай животни на бай Мишо'));
     body.appendChild(el('p', 'small muted',
       'Възрастно животно = <b>65%</b> от пазарната цена, малко = <b>35%</b>. ' +
-      'При „Всички“ първо се продават малките, за да пазиш двойките за раждане. Парите влизат веднага в баланса (сега: <b>' + Save.data.money + ' лв</b>).'));
+      'При „Всички“ първо се продават малките, за да пазиш двойките за раждане. Парите влизат веднага в баланса (сега: <b>' + Save.data.money + ' €</b>).'));
     if (!sum.total) {
       body.appendChild(el('p', 'muted', 'Нямаш животни за продаване. Купи двойка възрастни — те раждат малко на всеки 6 дни и фермата се пълни сама.'));
       return;
@@ -78,7 +78,7 @@ const V53 = {
       if (sum.byType[type].total) this.sellRow(body, type, refresh);
     }
     if (Save.data.farm.sold) body.appendChild(el('p', 'small muted',
-      'Досега продадени: ' + Save.data.farm.sold + ' животни за ' + (Save.data.farm.soldEarned || 0) + ' лв · родени във фермата: ' + (Save.data.farm.born || 0) + '.'));
+      'Досега продадени: ' + Save.data.farm.sold + ' животни за ' + (Save.data.farm.soldEarned || 0) + ' € · родени във фермата: ' + (Save.data.farm.born || 0) + '.'));
   },
 
   breedLine() {
@@ -101,7 +101,7 @@ const V53 = {
     const f = Save.data.farm, sum = Economy.farmSummary();
     UI.openPanel('farm', '🐐 Кошарата „Меко легло“ — ' + sum.total + '/' + sum.cap + ' животни', body => {
       if (!Save.data.owned.barn) {
-        body.appendChild(el('p', 'big', 'Тук ще има кошара, когато я купиш от Агро-щанда в другия град (600 лв). После бай Мишо при оградата продава и купува животни.'));
+        body.appendChild(el('p', 'big', 'Тук ще има кошара, когато я купиш от Агро-щанда в другия град (600 €). После бай Мишо при оградата продава и купува животни.'));
         return;
       }
       if (sum.full) body.appendChild(el('div', 'auto-banner warn',
@@ -117,10 +117,10 @@ const V53 = {
         'Малките растат 2–4 дни (пиле 2, козле/агне/прасенце 3, малка алпака/теле 4), дотогава не дават продукция. ' +
         'Чистотата пада всеки ден — мръсна кошара (&lt;30%) забавя продукцията, чиста (&gt;80%) я ускорява. ' +
         (Site.ivanActive()
-          ? '🧑‍🌾 Иван днес обслужи ' + (Save.data.ivanFarm.served || 0) + ' животни, нахрани ' + (Save.data.ivanFarm.fed || 0) + ', събра ' + Save.data.ivanFarm.n + ' продукта (~' + Save.data.ivanFarm.sum + ' лв)' + (Save.data.ivanFarm.cleaned ? ', почисти ' + Save.data.ivanFarm.cleaned + ' пъти' : '') + '.'
+          ? '🧑‍🌾 Иван днес обслужи ' + (Save.data.ivanFarm.served || 0) + ' животни, нахрани ' + (Save.data.ivanFarm.fed || 0) + ', събра ' + Save.data.ivanFarm.n + ' продукта (~' + Save.data.ivanFarm.sum + ' €)' + (Save.data.ivanFarm.cleaned ? ', почисти ' + Save.data.ivanFarm.cleaned + ' пъти' : '') + '.'
           : Save.data.owned.manager
             ? '⚠ Иван е без заплата днес — животните чакат теб (храна, събиране, чистене).'
-            : 'Иван (магазин, 1500 лв + 40/ден) може да храни, събира и чисти ВСИЧКИ животни сам.')));
+            : 'Иван (магазин, 1500 € + 40/ден) може да храни, събира и чисти ВСИЧКИ животни сам.')));
       const rowBtns = el('div', 'btn-row'); body.appendChild(rowBtns);
       rowBtns.appendChild(UI.btn('🌾 Нахрани всички (сено: ' + f.hay + ')', 'primary', () => { Economy.feed(); V53.farmPanel(); }, !sum.total));
       rowBtns.appendChild(UI.btn('🧹 Почисти кошарата (' + sum.clean + '%)', '', () => { Economy.cleanBarn(false); V53.farmPanel(); }, !sum.total));
@@ -146,7 +146,7 @@ const V53 = {
         const r = el('div', 'animal with-spr');
         r.innerHTML = Sprites.img('animal_' + a.type) + '<div class="animal-info"><b>' + esc(a.name) + '</b> <small>(' +
           (adult ? T.n + ', възрастно' : T.baby + ' — расте още ' + Math.max(1, T.grow - Math.floor(a.ageDays || 0)) + ' дни') +
-          ' · продажба ' + Economy.sellPrice(a) + ' лв)</small><br><small>глад</small>' +
+          ' · продажба ' + Economy.sellPrice(a) + ' €)</small><br><small>глад</small>' +
           UI.bar(a.hunger, a.hunger < 25 ? '#ff6b6b' : '#f59e0b') + '<small>щастие</small>' + UI.bar(a.happy, '#5cf2a8') +
           '<small>' + (!adult ? 'малко е — още не дава продукция' : a.ready ? 'ГОТОВО: ' + ITEMS[T.prod].n + ' — E до животното или Иван ще го събере' : 'продукт: ' + ITEMS[T.prod].n + ' (' + Math.floor(a.prodT / T.every * 100) + '%)') + '</small></div>';
         list.appendChild(r);
@@ -157,7 +157,7 @@ const V53 = {
       body.appendChild(el('h3', '', 'Продукти'));
       const g = el('div', 'grid'); body.appendChild(g);
       ['egg', 'milk', 'wool', 'truffle', 'alpacawool', 'cowmilk', 'cheese', 'cheese2', 'scarf', 'sweater', 'truffleoil', 'eggbox']
-        .forEach(id => { if (Economy.total(id)) g.appendChild(el('div', 'item farm', Sprites.img(id) + '<b>' + ITEMS[id].n + '</b><span>×' + Economy.total(id) + '</span><em>~' + ITEMS[id].v + ' лв</em>')); });
+        .forEach(id => { if (Economy.total(id)) g.appendChild(el('div', 'item farm', Sprites.img(id) + '<b>' + ITEMS[id].n + '</b><span>×' + Economy.total(id) + '</span><em>~' + ITEMS[id].v + ' €</em>')); });
       if (!g.children.length) body.appendChild(el('p', 'muted', 'Още нищо. Възрастните животни дават продукция, когато са нахранени.'));
     }, { cls: 'wide' });
   },
@@ -180,24 +180,24 @@ const V53 = {
         const row = el('div', 'shop-row');
         row.appendChild(el('div', 'shop-name with-spr', Sprites.img('animal_' + type) +
           '<div><b>' + T.n + (b.total ? ' (имаш ' + b.total + ')' : '') + '</b><small>' + T.desc +
-          ' Продукт: ' + ITEMS[T.prod].n + ' · пазар ' + T.price + ' лв · продажба обратно ' + Economy.sellPrice({ type, adult: true, ageDays: 99 }) + ' лв</small></div>'));
-        row.appendChild(UI.btn(price + ' лв → в кошарата', 'primary', () => { Economy.buyAnimalAtFarm(type); V53.traderPanel(); },
+          ' Продукт: ' + ITEMS[T.prod].n + ' · пазар ' + T.price + ' € · продажба обратно ' + Economy.sellPrice({ type, adult: true, ageDays: 99 }) + ' €</small></div>'));
+        row.appendChild(UI.btn(price + ' € → в кошарата', 'primary', () => { Economy.buyAnimalAtFarm(type); V53.traderPanel(); },
           Save.data.money < price || !Save.data.owned.barn || sum.full));
         list.appendChild(row);
       }
       const hayRow = el('div', 'shop-row');
       hayRow.appendChild(el('div', 'shop-name with-spr', Sprites.img('hay') +
-        '<div><b>Сено (бала)</b><small>Имаш ' + Save.data.farm.hay + ' · 1 бала храни 2 животни (сеновал: 4) · при Боян в другия град е 5 лв.</small></div>'));
+        '<div><b>Сено (бала)</b><small>Имаш ' + Save.data.farm.hay + ' · 1 бала храни 2 животни (сеновал: 4) · при Боян в другия град е 5 €</small></div>'));
       const hayActs = el('div', 'btn-row');
-      hayActs.appendChild(UI.btn('1 бала · 12 лв', 'primary small', () => V53.buyHay(1), Save.data.money < 12));
-      hayActs.appendChild(UI.btn('10 бали · 110 лв', 'small', () => V53.buyHay(10), Save.data.money < 110));
+      hayActs.appendChild(UI.btn('1 бала · 12 €', 'primary small', () => V53.buyHay(1), Save.data.money < 12));
+      hayActs.appendChild(UI.btn('10 бали · 110 €', 'small', () => V53.buyHay(10), Save.data.money < 110));
       hayRow.appendChild(hayActs); list.appendChild(hayRow);
       this.sellSection(body, () => V53.traderPanel());
     }, { cls: 'wide' });
   },
   buyHay(n) {
     const cost = n >= 10 ? 110 : 12 * n;
-    if (Save.data.money < cost) { SFX.play('deny'); UI.toast('Нямаш ' + cost + ' лв за сено.'); return; }
+    if (Save.data.money < cost) { SFX.play('deny'); UI.toast('Нямаш ' + cost + ' € за сено.'); return; }
     Ledger.spend(cost, 'farm'); Save.data.farm.hay += n; SFX.play('coin');
     UI.toast('🌾 +' + n + ' бали сено (имаш ' + Save.data.farm.hay + '). Иван и ти храните от коритото.');
     Save.save(); UI.hud(); this.traderPanel();
@@ -217,8 +217,8 @@ const V53 = {
         const row = el('div', 'shop-row');
         row.appendChild(el('div', 'shop-name with-spr', Sprites.img('animal_' + type) +
           '<div><b>' + T.n + (b.total ? ' (имаш ' + b.total + ')' : '') + '</b><small>' + T.desc +
-          ' Продукт: ' + ITEMS[T.prod].n + ' на ' + T.every + ' сек · обратно при бай Мишо: ' + Economy.sellPrice({ type, adult: true, ageDays: 99 }) + ' лв</small></div>'));
-        row.appendChild(UI.btn(T.price + ' лв', 'primary', () => { Economy.buyAnimal(type); V53.marketPanel(); },
+          ' Продукт: ' + ITEMS[T.prod].n + ' на ' + T.every + ' сек · обратно при бай Мишо: ' + Economy.sellPrice({ type, adult: true, ageDays: 99 }) + ' €</small></div>'));
+        row.appendChild(UI.btn(T.price + ' €', 'primary', () => { Economy.buyAnimal(type); V53.marketPanel(); },
           Save.data.money < T.price || (Save.data.owned.barn && sum.full)));
         list.appendChild(row);
       }
@@ -231,17 +231,17 @@ const V53 = {
     UI.openPanel('ivan', '🧑‍🌾 Помощникът Иван — поръчки и всички животни', body => {
       body.appendChild(el('p', 'big', '„' + (Site.ivanActive()
         ? choice(['Всички животни са обслужени, шефе — храня, събирам, чистя. Без лимит.', 'Обикалям кошарата животно по животно. Поръчките също летят.'])
-        : 'Днес няма заплата, шефе. 40 лв и пак обслужвам всички животни и поръчки.') + '“'));
+        : 'Днес няма заплата, шефе. 40 € и пак обслужвам всички животни и поръчки.') + '“'));
       if (!Site.ivanActive() && Save.data.owned.manager) body.appendChild(el('div', 'auto-banner warn',
-        '⚠ Иван е без заплата (75 лв/ден) — днес НЕ обслужва ' + sum.total + ' животни и поръчките. Осигури пари до утре сутрин.'));
-      body.appendChild(el('p', '', '📦 Поръчки днес: <b>' + ivan.n + '</b> · приход <b class="money">+' + ivan.sum + ' лв</b> · чакащи: <b>' + s.orders.length + '</b>' +
+        '⚠ Иван е без заплата (90 €/ден) — днес НЕ обслужва ' + sum.total + ' животни и поръчките. Осигури пари до утре сутрин.'));
+      body.appendChild(el('p', '', '📦 Поръчки днес: <b>' + ivan.n + '</b> · приход <b class="money">+' + ivan.sum + ' €</b> · чакащи: <b>' + s.orders.length + '</b>' +
         (s.orders.length && !s.orders.some(o => Site.canFulfill(o)) ? ' — ⚠ няма стока за тях!' : '')));
       const farmItems = Object.keys(f.items || {}).map(id => Economy.itemName(id) + ' ×' + f.items[id]).join(', ');
-      body.appendChild(el('p', '', '🐐 Животни днес: обслужени <b>' + (f.served || 0) + '</b> · нахранени <b>' + (f.fed || 0) + '</b> (−' + (f.hayUsed || 0) + ' сено, остават ' + Save.data.farm.hay + ') · събрани <b>' + f.n + ' продукта</b> (~' + f.sum + ' лв' + (farmItems ? ': ' + farmItems : '') + ') → ' + (Save.data.owned.warehouse ? 'склада' : 'рафта у дома') +
+      body.appendChild(el('p', '', '🐐 Животни днес: обслужени <b>' + (f.served || 0) + '</b> · нахранени <b>' + (f.fed || 0) + '</b> (−' + (f.hayUsed || 0) + ' сено, остават ' + Save.data.farm.hay + ') · събрани <b>' + f.n + ' продукта</b> (~' + f.sum + ' €' + (farmItems ? ': ' + farmItems : '') + ') → ' + (Save.data.owned.warehouse ? 'склада' : 'рафта у дома') +
         (f.cleaned ? ' · почистена кошара ×' + f.cleaned : '') + ' · чистота сега ' + sum.clean + '%.'));
       body.appendChild(el('p', 'muted small',
         'Иван минава през ВСИЧКИ ' + sum.total + ' животни: храни със сено (най-гладните първо), събира цялата готова продукция без лимит и чисти кошарата. ' +
-        'Ако сеното свърши, предупреждава веднага — купи при бай Мишо (12 лв/бала). ' + esc(this.breedLine())));
+        'Ако сеното свърши, предупреждава веднага — купи при бай Мишо (12 €/бала). ' + esc(this.breedLine())));
       const row = el('div', 'btn-row');
       row.appendChild(UI.btn('🐐 Кошарата (' + sum.total + '/' + sum.cap + ')', 'primary', () => UI.farm()));
       row.appendChild(UI.btn('📊 Бизнес център', '', () => UI.biz()));
@@ -275,10 +275,10 @@ const V53 = {
       V52.hint('farm53', '🐐 Фермата: бай Мишо купува и ПРОДАВА животни + сено. Двойка възрастни ражда малко на всеки 6 дни. Иван обслужва всички животни.');
     }
     if (Game.mapId === 'town' && tx > 140 && ty > 50) {
-      V52.hint('salon53', '🏍 Автосалонът: скутер 400 лв и мотор 1300 лв. ↑ газ · ↓ спирачка · ←/→ завиване. Без товар, само скорост.');
+      V52.hint('salon53', '🏍 Автосалонът: скутер 400 € и мотор 1300 € ↑ газ · ↓ спирачка · ←/→ завиване. Без товар, само скорост.');
     }
     if (Game.mapId === 'town' && ty > 72 && tx > 45 && tx < 75) {
-      V52.hint('forest53', '🌲 Гората е на юг по булеварда (табели 🌲 ГОРА ↓). Бай Кольо: резачка 450 лв, кон с каруца 850 лв, трупи по 12 лв.');
+      V52.hint('forest53', '🌲 Гората е на юг по булеварда (табели 🌲 ГОРА ↓). Бай Кольо: резачка 450 €, кон с каруца 850 €, трупи по 9 €');
     }
     if (Game.driving === 'scooter' || Game.driving === 'motor') {
       V52.hint('moto53', '🏍 ↑ газ · ↓ спирачка · ←/→ завиване · Space ръчна · H клаксон. Километражът е долу вдясно; спри и E за слизане.');

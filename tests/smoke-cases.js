@@ -18,7 +18,7 @@
 
   section('старт и миграция');
   ok('играта се зарежда, меню състояние', Game.state === 'menu');
-  ok('сейф версия 5.8', Save.data.version === 5.8, Save.data.version);
+  ok('сейф версия 6.1 EUR', Save.data.version === 6.1 && Save.data.currency === 'EUR', Save.data.version);
   // стар v4 сейф със сертификати и липсващи v5 полета
   const old = JSON.parse(JSON.stringify(Save.defaults()));
   delete old.academy; delete old.factory; delete old.needs; delete old.business;
@@ -81,7 +81,7 @@
   ok('производство дава продукция (минус дефекти)', made > 0 && Economy.total('made_ball') === before + made, made);
   ok('суровините се консумират', Factory.F().raw.raw_plastic <= 50 - 2 * 10 + 2);
   ok('себестойност е число > 0', Factory.unitCost('made_ball') > 0 && isFinite(Factory.unitCost('made_plush')));
-  ok('работник', Factory.hire() === true && Factory.F().workers === 1 && Factory.wagePerDay() === 85);
+  ok('работник', Factory.hire() === true && Factory.F().workers === 1 && Factory.wagePerDay() === 100);
   ok('ъпгрейд машина', Factory.upgradeMachine('table') === true && Factory.machine('table').lvl === 1);
   Factory.buyRaw('bulk', 'raw_fabric', 1);
   ok('доставка след срок се записва', Factory.F().rawOrders.length === 1);
@@ -154,11 +154,11 @@
 
   section('кон, каруца, дърва');
   Save.data.owned.chainsaw = true; Save.data.owned.horseCart = true;
-  Save.data.forest.contract = { qty: 10, have: 0, price: 16, bonus: 80, deadline: Game.day + 5, done: false };
+  Save.data.forest.contract = { qty: 10, have: 0, price: 12, bonus: 60, deadline: Game.day + 5, done: false };
   Save.data.forest.cartWood = 12; Save.data.forest.cartCap = 30;
   const moneyBefore = Save.data.money;
   Economy.sellWood();
-  ok('договор: 10×16 + 2×12 + 80 бонус', Save.data.money - moneyBefore === 160 + 24 + 80, Save.data.money - moneyBefore);
+  ok('договор: 10×12 + 2×9 + 60 бонус', Save.data.money - moneyBefore === 120 + 18 + 60, Save.data.money - moneyBefore);
   ok('договорът е изпълнен и броен', Save.data.forest.contractsDone >= 1 && Save.data.forest.cartWood === 0);
   UI.woodTrader();
   ok('панел дърва с договори/ъпгрейди', true);
@@ -413,7 +413,7 @@
   Save.applyRaw(JSON.stringify(old52));
   ok('миграция v5.3: животните се пазят като възрастни', Save.data.farm.animals.length === 3 && Save.data.farm.animals.every(a => Economy.isAdult(a)));
   ok('миграция v5.3: ферма/v53 полета', Save.data.farm.clean === 80 && !!Save.data.farm.breedNext && !!Save.data.v53.stats && Save.data.owned.scooter === false && Save.data.vehicles.motor === null);
-  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 5.8);
+  ok('миграция v5.3: обучението продължава след основите', Save.data.v52.tut.step === 9 && Save.data.v52.tut.done === false && Save.data.version === 6.1);
 
   section('v5.3 продажба на животни');
   Save.applyRaw(JSON.stringify(Save.defaults()));
@@ -431,7 +431,7 @@
   const soldYoung = Economy.sellAnimals('chicken', 1, 'young');
   ok('продажба на малко: пари в баланса, махнато от кошарата', soldYoung && soldYoung.sum === 14 && Save.data.money === moneySell + 14 && Economy.animalsInPasture().length === 2 && Game.animals.length === 2);
   const soldCow = Economy.sellAnimals('cow', 1, 'adult');
-  ok('продажба на възрастно: 585 лв и отчет', soldCow && soldCow.sum === 585 && Save.data.farm.sold === 2 && Save.data.v53.stats.animalsSold === 2);
+  ok('продажба на възрастно: 585 € и отчет', soldCow && soldCow.sum === 585 && Save.data.farm.sold === 2 && Save.data.v53.stats.animalsSold === 2);
 
   section('v5.3 раждане през 6 дни и растеж');
   Save.data.farm.animals = []; Game.animals = []; Save.data.farm.breedNext = {}; Save.data.farm.born = 0;
@@ -526,7 +526,7 @@
   ok('рязане: трупите влизат в каруцата', choppedOk && Save.data.forest.cartWood >= 3, Save.data.forest.cartWood);
   const woodMoney = Save.data.money, woodN = Save.data.forest.cartWood;
   const woodSum = Economy.sellWood();
-  ok('продажба на дърва по 12 лв', woodSum === woodN * 12 && Save.data.money === woodMoney + woodSum && Save.data.forest.cartWood === 0);
+  ok('продажба на дърва по 9 €', woodSum === woodN * 9 && Save.data.money === woodMoney + woodSum && Save.data.forest.cartWood === 0);
   Game.mapId = 'town'; Game.map = MAPS.town;
 
   section('v5.3 панели и рендер');
@@ -553,7 +553,7 @@
   old53.money = 7777; old53.settings.notify = 'all';
   old53.v52.tut = { step: 27, done: true, started: true, later: false, rewarded: { move: true } };
   Save.applyRaw(JSON.stringify(old53));
-  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 5.8 &&
+  ok('миграция v5.4: пари/прогрес запазени, v54 полета празни', Save.data.money === 7777 && Save.data.version === 6.1 &&
     Object.keys(Save.data.v54.weapons).length === 0 && Save.data.v54.catch.length === 0 && Save.data.v54.course.cert === false);
   ok('миграция v5.4: известията стават тихи, обучението продължава с лов', Save.data.settings.notify === 'less' &&
     Save.data.v52.tut.step === 27 && Save.data.v52.tut.done === false);
@@ -584,7 +584,7 @@
   const airBuy = Hunt.buyWeapon('air_sparrow');
   ok('въздушна се купува свободно + чашки подарък', airBuy.ok === true && Save.data.v54.weapons.air_sparrow && Save.data.v54.ammo.pellets === 50 && Save.data.money === 20000 - 240);
   ok('боеприпаси се купуват', Hunt.buyAmmo('pellets').ok === true && Save.data.v54.ammo.pellets === 100);
-  ok('курс: записване 450 лв', Hunt.enroll().ok === true && Save.data.v54.course.enrolled === true);
+  ok('курс: записване 450 €', Hunt.enroll().ok === true && Save.data.v54.course.enrolled === true);
   ok('курс: урок с грешен отговор не минава', Hunt.completeLesson(0, (HUNT_COURSE.lessons[0].a + 1) % 3).ok === false);
   HUNT_COURSE.lessons.forEach((l, i) => Hunt.completeLesson(i, l.a));
   ok('курс: 3 урока минати', Hunt.lessonsDone() === true);
@@ -613,7 +613,7 @@
   Hunt.spawn('sparrow', { x: 0, y: 0.5, dir: 1, scale: 1 });
   const shot1 = Hunt.fire();
   ok('изстрел в мерника = улов, боеприпас се хаби', shot1.ok === true && shot1.catch.sp === 'sparrow' && Hunt.mag.air_sparrow === ammoBefore - 1 + 1, JSON.stringify(shot1));
-  ok('уловът е в раницата с тегло и цена/кг', Hunt.catchList().length === 1 && Hunt.catchList()[0].kg > 0 && Hunt.catchList()[0].price === 130);
+  ok('уловът е в раницата с тегло и цена/кг', Hunt.catchList().length === 1 && Hunt.catchList()[0].kg > 0 && Hunt.catchList()[0].price === 98);
   Hunt.animals = []; Hunt.reloadT = 0;
   Hunt.spawn('deer', { x: 0, y: 0.5, dir: 1, scale: 1 });
   const wrongShot = Hunt.fire();
@@ -624,22 +624,22 @@
   Hunt.spawn('fox', { x: 0, y: 0.5, dir: 1, scale: 1 });
   const foxShot = Hunt.fire();
   ok('карабина: лисица уловена', foxShot.ok === true && foxShot.catch.sp === 'fox');
-  ok('лисица ~6 кг × 14 лв/кг', foxShot.catch.price === 14 && foxShot.catch.kg >= 4.5 && foxShot.catch.kg <= 7.6 &&
-    foxShot.catch.value === Math.round(foxShot.catch.kg * 14), JSON.stringify(foxShot.catch));
+  ok('лисица ~6 кг × 10 €/кг', foxShot.catch.price === 10 && foxShot.catch.kg >= 4.5 && foxShot.catch.kg <= 7.6 &&
+    foxShot.catch.value === Math.round(foxShot.catch.kg * 10), JSON.stringify(foxShot.catch));
   Hunt.animals = []; Hunt.reloadT = 0;
   Hunt.spawn('deer', { x: 0, y: 0.5, dir: 1, scale: 1 });
   const deerShot = Hunt.fire();
-  ok('карабина .308: елен уловен', deerShot.ok === true && deerShot.catch.sp === 'deer' && deerShot.catch.value > 1000);
+  ok('карабина .308: елен уловен', deerShot.ok === true && deerShot.catch.sp === 'deer' && deerShot.catch.value > 800);
   Hunt.stop();
   const moneySell54 = Save.data.money, value54 = Hunt.catchValue(), kg54 = Hunt.catchKg();
   const sold54 = Hunt.sellCatch();
   ok('продажба по кг: сума в баланса, раницата празна', sold54.ok === true && sold54.sum === value54 &&
     Save.data.money === moneySell54 + value54 && Hunt.catchList().length === 0 && Math.abs(sold54.kg - kg54) < 0.01);
   const foxExact = Hunt.addCatch('fox', 6);
-  ok('сметка: 6 кг × 14 = 84 лв', foxExact.value === 84 && foxExact.kg === 6);
+  ok('сметка: 6 кг × 10 = 60 €', foxExact.value === 60 && foxExact.kg === 6);
   const moneyFox = Save.data.money;
   const soldFox = Hunt.sellCatch(0);
-  ok('продажба на един улов: +84 лв', soldFox.sum === 84 && Save.data.money === moneyFox + 84);
+  ok('продажба на един улов: +60 €', soldFox.sum === 60 && Save.data.money === moneyFox + 60);
   // оглеждане наляво/надясно + поява на животни
   Hunt.start('izh27'); Hunt.animals = []; Hunt.view = 0;
   Hunt.keys = { ArrowRight: true }; Hunt.tick(0.5);
@@ -660,7 +660,7 @@
   old54.v54.weapons = { air_sparrow: true }; old54.v54.catch = [{ sp: 'fox', kg: 6, price: 22, value: 132, day: 3 }];
   old54.v52.tut = { step: 31, done: true, started: true, later: false, rewarded: {} };
   Save.applyRaw(JSON.stringify(old54));
-  ok('миграция v5.5→v5.7: пари/оръжие/улов запазени, версия 5.8', Save.data.money === 4321 && Save.data.version === 5.8 &&
+  ok('миграция v5.5→v5.7: пари/оръжие/улов запазени, версия 5.8', Save.data.money === 4321 && Save.data.version === 6.1 &&
     Save.data.v54.weapons.air_sparrow && Save.data.v54.catch.length === 1 && Save.data.owned.car === true);
   ok('миграция v5.5: резервоарите започват пълни', Fuel.level('car') === 40 && Fuel.level('van') === 55 && Fuel.level('scooter') === 6 && Fuel.level('motor') === 12);
   ok('миграция v5.5: обучението продължава с гориво/риболов', Save.data.v52.tut.step === 31 && Save.data.v52.tut.done === false && TUT_STEPS.length === 34 && TUT_STAGES.length === 10);
@@ -676,7 +676,7 @@
   Save.data.v55.fuel.car = 10;
   const moneyFuel = Save.data.money;
   const ref = Fuel.refuel('car', 10);
-  ok('зареждане: 10 л × 3 лв = 30 лв от баланса', ref.ok === true && ref.cost === 30 && Fuel.level('car') === 20 && Save.data.money === moneyFuel - 30);
+  ok('зареждане: 10 л × 3 € = 30 € от баланса', ref.ok === true && ref.cost === 30 && Fuel.level('car') === 20 && Save.data.money === moneyFuel - 30);
   const refFull = Fuel.refuel('car', 'full');
   ok('зареждане до пълно', refFull.ok === true && Fuel.level('car') === 40);
   Save.data.money = 5; Save.data.v55.fuel.car = 0;
@@ -749,6 +749,7 @@
   Fishing.biteIn = 0.01;
   Fishing.tick(0.05, false);
   ok('кълване след чакане', Fishing.state === 'bite' && !!Fishing.fish);
+  Fishing.fish = Fishing.species('ukley'); // детерминистично: дребна риба не къса влакното случайно
   const hook55 = Fishing.hook();
   ok('засичане в тайминга закача рибата', hook55.ok === true && Fishing.state === 'reel');
   let guard55 = 0;
@@ -767,14 +768,14 @@
   Fishing.draw(); ok('рендер риболов без грешка', true);
   Fishing.stop(); Notify.clear();
   const fishExact = Fishing.addCatch('sharan', 2.5);
-  ok('сметка риба: 2.5 кг шаран × 22 = 55 лв', fishExact.value === 55);
+  ok('сметка риба: 2.5 кг шаран × 16 = 40 €', fishExact.value === 40);
   Fishing.sellFish();
 
   section('v5.5 по-трудна икономика (ставки) + нова игра напредва');
-  ok('реклами: CPM и фуния са по-скъпи', AUDIENCES.kids.cpm >= 7 && AUDIENCES.parents.cpm >= 16 && FUNNEL.mofu[0].cost >= 140);
+  ok('реклами: CPM и фуния са по-скъпи', AUDIENCES.kids.cpm >= 9 && AUDIENCES.parents.cpm >= 20 && FUNNEL.mofu[0].cost >= 140);
   ok('внос: директ/али/алибаба са по-скъпи', SUPPLIER.find(e => e.id === 'cn_plush').price >= 240 && ALIEXPRESS[0].price >= 38 && ALIBABA[0].price >= 540);
-  ok('разходи: Иван 75/ден, наем цех 190, надница 85, данък 9%', Factory.rentPerDay() === 190 || !Factory.has(), Factory.rentPerDay());
-  ok('цени: дърва 12, курс 450, въздушна 240', Economy.WOOD_PRICE === 12 && HUNT_COURSE.price === 450 && WEAPONS[0].price === 240);
+  ok('разходи: Иван 90/ден, наем цех 230, надница 100, данък 11%', Factory.rentPerDay() === 230 || !Factory.has(), Factory.rentPerDay());
+  ok('цени: дърва 9, курс 450, въздушна 240', Economy.WOOD_PRICE === 9 && HUNT_COURSE.price === 450 && WEAPONS[0].price === 240);
   // симулация: нова игра може да напредва с работа (крафт + продажби на деца)
   Save.applyRaw(JSON.stringify(Save.defaults()));
   Game.day = 1; Game.state = 'play'; Game.mapId = 'town'; Game.map = MAPS.town;
@@ -889,7 +890,7 @@
   save55.version = 5.5; save55.money = 999; save55.v55.fuel.car = 13.5;
   Save.applyRaw(JSON.stringify(save55));
   ok('миграция v5.5→v5.7: пари и гориво запазени, версия 5.8',
-    Save.data.version === 5.8 && Save.data.money === 999 && Save.data.v55.fuel.car === 13.5);
+    Save.data.version === 6.1 && Save.data.money === 999 && Save.data.v55.fuel.car === 13.5);
   Notify.clear();
 
 
@@ -1034,7 +1035,7 @@
   save56.version = 5.6; save56.money = 1234; save56.v55.fuel.car = 21.5;
   Save.applyRaw(JSON.stringify(save56));
   ok('миграция v5.6→v5.7: пари и гориво запазени, версия 5.8',
-    Save.data.version === 5.8 && Save.data.money === 1234 && Save.data.v55.fuel.car === 21.5);
+    Save.data.version === 6.1 && Save.data.money === 1234 && Save.data.v55.fuel.car === 21.5);
   Notify.clear();
 
 
@@ -1078,7 +1079,7 @@
     v58css.includes('#panel.tut-panel{') && v58css.includes('height:min(760px,calc(100dvh - 24px))') &&
     v58css.includes('#panel.tut-panel .panel-body{flex:1;min-height:0;overflow-y:auto') &&
     v58css.includes('#panelWrap{position:fixed;inset:0}'));
-  ok('версия: index носи v5.8', (typeof __INDEX !== 'undefined' ? __INDEX : '').includes('v5.8 · ФИКСИРАНИ ОБУЧЕНИЯ'));
+  ok('версия: index носи v6.1', (typeof __INDEX !== 'undefined' ? __INDEX : '').includes('v6.1 · 3D · EUR'));
 
   // --- поведение: всички стъпки се рисуват в същата карта, без свиване ---
   Game.state = 'play'; Game.mapId = 'town'; Game.map = MAPS.town;
@@ -1131,10 +1132,81 @@
   save57.v52.tut = { step: 12, done: false, started: true, later: true, rewarded: { move: true } };
   save57.v52.chapters = { basics: true };
   Save.applyRaw(JSON.stringify(save57));
-  ok('миграция v5.7→v5.8: пари, стъпка/„по-късно“ и глави на обучението запазени, версия 5.8',
-    Save.data.version === 5.8 && Save.data.money === 777 && Save.data.v52.tut.step === 12 &&
+  ok('миграция v5.7→v6.1: пари, стъпка/„по-късно“ и глави на обучението запазени, версия 6.1',
+    Save.data.version === 6.1 && Save.data.money === 777 && Save.data.v52.tut.step === 12 &&
     Save.data.v52.tut.later === true && Save.data.v52.chapters.basics === true);
   Notify.clear();
+
+  section('v6.0 3D първо лице + структуриран инвентар');
+  const d6 = Save.defaults();
+  ok('настройки по подразбиране: 3D изглед включен, чувствителност 1', d6.settings.view3d === true && d6.settings.lookSens === 1);
+  const old6 = JSON.parse(JSON.stringify(d6)); old6.version = 5.8; delete old6.settings.view3d; delete old6.settings.lookSens; old6.money = 432; delete old6.currency;
+  Save.applyRaw(JSON.stringify(old6));
+  ok('миграция: стар сейф (без view3d) получава 3D по подразбиране, парите запазени 1:1 в EUR', Save.data.settings.view3d === true && Save.data.settings.lookSens === 1 && Save.data.money === 432 && Save.data.version === 6.1 && Save.data.currency === 'EUR');
+  ok('3D: без WebGL рендерърът не се активира и играта остава на 2D', typeof R3D !== 'undefined' && R3D.active === false && R3D.init() === false && R3D.failed === true);
+  const fw = d => { const y = R3D.camYaw(d); return [-Math.sin(y), -Math.cos(y)]; };
+  const e0 = fw(0), eS = fw(Math.PI / 2), mv1 = R3D.moveVec(0, 1, 0), mv2 = R3D.moveVec(0, 0, 1), mv3 = R3D.moveVec(-Math.PI / 2, 1, 0);
+  ok('3D: камерата при dir=0 гледа изток (+X), при dir=π/2 — юг (+Z)', Math.abs(e0[0] - 1) < 1e-9 && Math.abs(e0[1]) < 1e-9 && Math.abs(eS[1] - 1) < 1e-9 && Math.abs(eS[0]) < 1e-9);
+  ok('3D: моделите гледат по посоката на играта (rotY = −dir)', R3D.meshYaw(1.3) === -1.3);
+  ok('3D: W е напред, D е надясно (юг при поглед на изток), при поглед на север W е север', Math.abs(mv1.x - 1) < 1e-9 && Math.abs(mv1.y) < 1e-9 && Math.abs(mv2.y - 1) < 1e-9 && Math.abs(mv2.x) < 1e-9 && Math.abs(mv3.y + 1) < 1e-9 && Math.abs(mv3.x) < 1e-9);
+  const fpP = new Player(100 * TILE, 38.5 * TILE); const keepMap = Game.map, keepMapId = Game.mapId, keepPlayer = Game.player;
+  Game.player = fpP; Game.map = MAPS.town; Game.mapId = 'town'; Game.driving = null; Game.pendingMap = null; Game.fadeDir = 0; fpP.dir = 0; fpP.channel = null;
+  const y0 = fpP.y; R3D.active = true; Input.keys = { KeyW: true }; fpP.update(0.1); const fpOk1 = fpP.x > 100 * TILE && Math.abs(fpP.y - y0) < 0.01 && fpP.dir === 0;
+  Input.keys = { KeyD: true }; const x1 = fpP.x; fpP.update(0.1); const fpOk2 = fpP.y > y0 && Math.abs(fpP.x - x1) < 0.01;
+  Input.keys = { ArrowRight: true }; fpP.update(0.1); const fpOk3 = fpP.dir > 0;
+  ok('3D: W движи напред по погледа без да променя посоката; D е странично; → завърта погледа', fpOk1 && fpOk2 && fpOk3);
+  Input.keys = {}; R3D.active = false; fpP.dir = 0; fpP.x = 100 * TILE; fpP.y = 38.5 * TILE; Input.keys = { KeyW: true }; fpP.update(0.1); Input.keys = {};
+  ok('2D: W пак е „нагоре“ и героят гледа към движението', fpP.y < 38.5 * TILE && Math.abs(fpP.dir + Math.PI / 2) < 1e-9);
+  Game.player = keepPlayer; Game.map = keepMap; Game.mapId = keepMapId;
+  Save.data.inv = {}; ['ball', 'car', 'dino', 'stone', 'stick', 'wood', 'egg', 'banitsa', 'raw_plastic', 'petrock', 'cyber_candy'].forEach((id, i) => Economy.add(id, i + 1));
+  const invL = UI.invList(), invTotal = invL.reduce((a, e) => a + e.n, 0);
+  ok('инвентар: списъкът брои предметите с наличност > 0', invL.length === 11 && invTotal === 66 && invL.every(e => e.n > 0 && ITEMS[e.id]));
+  ok('инвентар: категории (дървото е „Гора“, топката — „Играчки“)', UI.invCatOf('wood') === 'forest' && UI.invCatOf('ball') === 'toy' && UI.invCatOf('cyber_candy') === 'shady');
+  const missingInfo = Object.keys(ITEMS).filter(id => !ITEM_INFO[id] || !ITEM_INFO[id].d || !ITEM_INFO[id].u);
+  ok('инвентар: всеки предмет има описание и приложение (' + Object.keys(ITEMS).length + ' предмета)', missingInfo.length === 0, missingInfo.join(','));
+  const onlyToys = UI.invFilter({ cat: 'toy', q: '', sort: 'cat' }), byQty = UI.invFilter({ cat: 'all', q: '', sort: 'qty' }), byName = UI.invFilter({ cat: 'all', q: '', sort: 'name' }), search = UI.invFilter({ cat: 'all', q: 'бани', sort: 'cat' }), noRes = UI.invFilter({ cat: 'all', q: 'zzzz', sort: 'cat' });
+  ok('инвентар: филтър по категория, търсене по име и подредба по количество/име', onlyToys.length === 3 && onlyToys.every(e => e.it.k === 'toy') && byQty[0].id === 'cyber_candy' && byQty[0].n === 11 && byName[0].id === 'banitsa' && search.length === 1 && search[0].id === 'banitsa' && noRes.length === 0);
+  ok('инвентар: рецепти, които ползват даден предмет', UI.invRecipes('stone').some(r => r.id === 'petrock') && UI.invRecipes('stone')[0].need === 1);
+  UI.openBag('inv');
+  const bagCls = document.getElementById('panel').className;
+  ok('инвентар: панелът на раницата е в широк режим (клас bag)', bagCls.includes('bag') && UI.isOpen('bag'));
+  const stubBody = el('div'); UI.tabInv(stubBody);
+  ok('инвентар: табът се рисува без грешки (обобщение, контейнери, категории, мрежа)', stubBody.children.length >= 5);
+  UI._inv.sel = 'banitsa'; UI.tabInv(stubBody);
+  ok('инвентар: избор на предмет показва детайли', UI._inv.sel === 'banitsa' && Save.data.inv.banitsa === 8);
+  const beforeEat = Save.data.needs.hunger; Save.data.needs.hunger = 40; UI.tabInv(stubBody); Food.eat('banitsa');
+  ok('инвентар: храната се яде от раницата (глад +32, бройка −1)', Save.data.needs.hunger === 72 && Save.data.inv.banitsa === 7);
+  Save.data.needs.hunger = beforeEat; UI._inv.sel = null;
+  ['craft', 'cards', 'machines', 'missions', 'boss', 'news'].forEach(t => UI.openBag(t));
+  ok('инвентар: останалите раздели (крафт, карти, машини, мисии, бос, новини) работят в новия layout', UI.isOpen('bag'));
+  UI.closeAll(true);
+  const idx6 = (typeof __INDEX !== 'undefined' ? __INDEX : ''), css6 = (typeof __CSS !== 'undefined' ? __CSS : '');
+  ok('index: Three.js, 3D рендерърът, новият инвентар и 3D елементите са включени', ['js/three.min.js', 'js/23_3d.js', 'js/24_inventory.js', 'id="fade3d"', 'id="xhair"', 'id="lookHint"', 'id="lookZone"'].every(k => idx6.includes(k)));
+  ok('CSS: стилове за 3D канвас, зона за поглед и двуколонен инвентар', ['#game3d', '#lookZone', '.bag-layout', '.inv-grid', '.inv-detail'].every(k => css6.includes(k)));
+  ok('сейфът не съдържа 3D обекти (само настройка view3d)', typeof Save.data.settings.view3d === 'boolean' && !('R3D' in Save.data) && JSON.stringify(Save.data).length < 20000);
+
+  section('v6.1 цех без материали/пари + EUR');
+  Save.applyRaw(JSON.stringify(Save.defaults())); Game.day = 1; Game.state = 'play';
+  Save.data.money = 5000;
+  Factory.acquire('rent'); Factory.buyMachine('table');
+  const q0 = Factory.F().queue.length, m0 = Save.data.money;
+  ok('цех: без суровини НЕ се добавя в опашката', Factory.queueAdd('made_ball', 10) === false && Factory.F().queue.length === q0 && Save.data.money === m0);
+  ok('цех: queueCheck казва какво липсва', Factory.queueCheck('made_ball', 10).ok === false && Factory.queueCheck('made_ball', 10).missing.length >= 2);
+  Factory.F().raw.raw_plastic = 20; Factory.F().raw.raw_packaging = 10;
+  Save.data.money = 1;
+  ok('цех: със суровини, но без пари за производство — пак не става', Factory.queueAdd('made_ball', 10) === false && Factory.F().queue.length === q0 && Factory.F().raw.raw_plastic === 20);
+  Save.data.money = 1000;
+  const cost10 = Factory.queueCheck('made_ball', 10).cost;
+  ok('цех: с материали и пари се резервират суровини и се плаща производство', Factory.queueAdd('made_ball', 10) === true && Factory.F().raw.raw_plastic === 0 && Factory.F().raw.raw_packaging === 0 && Save.data.money === 1000 - cost10 && Factory.F().queue[0].reserved === true);
+  const made61 = Factory.produce(10);
+  ok('цех: резервираната опашка произвежда без повторно отнемане на суровини', made61 > 0 && Factory.F().raw.raw_plastic === 0 && Factory.F().queue.length === 0);
+  Factory.F().raw.raw_plastic = 20; Factory.F().raw.raw_packaging = 10;
+  Factory.queueAdd('made_ball', 10);
+  const mBeforeClear = Save.data.money;
+  Factory.queueClear();
+  ok('цех: изчистване на опашката връща суровини и производствен разход', Factory.F().raw.raw_plastic === 20 && Factory.F().raw.raw_packaging === 10 && Save.data.money === mBeforeClear + cost10 && Factory.F().queue.length === 0);
+  ok('EUR: валута и версия в сейфа', Save.data.currency === 'EUR' && Save.data.version === 6.1);
+  ok('EUR: index показва EUR и няма „лв“', idx6.includes('EUR') && !idx6.includes('лв'));
 
   globalThis.__RESULT = { pass, fail, lines };
 })();

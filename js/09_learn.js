@@ -27,13 +27,13 @@ const COURSES = {
     cert: 'marketing',
     lessons: [
       ['Фуния: TOFU → MOFU → BOFU', 'Фунията е пътят на клиента. TOFU (Top of Funnel) — осведоменост: видео, мемове, блог; целта е хора да те открият. MOFU (Middle) — обмисляне: имейл курс, ретаргетинг; целта е да те запомнят. BOFU (Bottom) — решение: безплатна доставка, купони, комплекти; целта е да купят. Всяка стъпка увеличава шанса на следващата.'],
-      ['Метрики', 'CPM = цена за 1000 показа. CTR = кликове / покази (в %). CPC = цена за клик = разход / кликове. CVR = поръчки / кликове. CPA = цена за поръчка = разход / поръчки. ROAS = приход / разход (2.0 = 2 лв на 1 лв). Добра кампания: растящ ROAS и падащ CPA.'],
+      ['Метрики', 'CPM = цена за 1000 показа. CTR = кликове / покази (в %). CPC = цена за клик = разход / кликове. CVR = поръчки / кликове. CPA = цена за поръчка = разход / поръчки. ROAS = приход / разход (2.0 = 2 € на 1 €). Добра кампания: растящ ROAS и падащ CPA.'],
       ['Аудитория и креатив', 'Показвай на правилните хора: играчки → деца и родители; карти → колекционери; сирене → фермери и гурмани. Креативът решава CTR: видео гледат, мем споделят, снимка е евтина. A/B тест = две версии, печели по-добрата.'],
       ['Дневен бюджет', 'ЛайкБук харчи дневния бюджет всеки ден. Малка аудитория с висок CPM струва повече, но купува по-често. Следи ден по ден: ако CPA > печалба от поръчка — спри и смени креатива.'],
     ],
     test: [
       ['Какво е TOFU?', ['Етап на осведоменост — хората те откриват', 'Японско блюдо', 'Вид купон', 'Цена за 1000 показа'], 0],
-      ['ROAS = 3 означава', ['всеки 1 лв реклами носи 3 лв приход', '3 клика на показ', '3 дни кампания', '3 % конверсия'], 0],
+      ['ROAS = 3 означава', ['всеки 1 € реклами носи 3 € приход', '3 клика на показ', '3 дни кампания', '3 % конверсия'], 0],
       ['CPA е…', ['цената за една поръчка', 'цената за 1000 показа', 'процентът кликнали', 'броят покази'], 0],
       ['Кой креатив обикновено дава най-висок CTR?', ['Мем (споделя се много)', 'Снимка на склад', 'Празна страница', 'Текст без картина'], 0],
       ['Сирене „Зорница“ за кого се рекламира?', ['Фермери и гурмани', 'Колекционери на карти', 'Деца под 3 години', 'Никого'], 0],
@@ -45,14 +45,14 @@ const COURSES = {
     cert: 'logistics',
     lessons: [
       ['Марж и изчисление', 'Марж = цена − себестойност. Дропшипинг: доставчика праща директно на клиента, ти печелиш разликата, но без контрол над качеството. В играта: договор „Дропшипинг“ (магазинът) изпраща китайски стоки автоматично. Себестойността е в таблицата на доставчика — проверявай я преди цена!'],
-      ['Дефекти и QA', 'При едро винаги има дефектни бройки (изкривени, без части). Реалният похват: проверяваш 5–10% от пратката и броиш. Сертификатът по логистика халви дефектите — знаем как да броим, което е половината работа.'],
+      ['Дефекти и QA', 'При едро винаги има дефектни бройки (изкривени, без части). Реалният похват: проверяваш 5–10% от пратката и броиш. Сертификатът по логистика хваща дефектите — знаем как да броим, което е половината работа.'],
       ['Митница и сроки', 'При внос от три страни има митнически такси и забавяния. Правило: винаги калкулирай +15–20% върху цената за митница и винаги имай склад (никога не продавай стока, която още е на път).'],
     ],
     test: [
       ['Марж е…', ['цена минус себестойност', 'цена плюс доставката', 'броят дефектни', 'вид данък'], 0],
       ['При дропшипинг стоката…', ['отива директно от доставчика на клиента', 'минава през твоя склад', 'се връща обратно', 'се продава само едро'], 0],
       ['Колко резерва за митница е разумна?', ['15–20% върху цената', '0%', '100%', '50 копейки'], 0],
-      ['Как халвим дефектите?', ['Проверяваме 5–10% от пратката при пристигане', 'Не отварям пратката', 'Продавам веднага', 'Обвинявам козата'], 0],
+      ['Как хващаме дефектите?', ['Проверяваме 5–10% от пратката при пристигане', 'Не отварям пратката', 'Продавам веднага', 'Обвинявам козата'], 0],
     ],
   }
 };
@@ -67,7 +67,7 @@ const JOBS = [
   ] },
   { id: 'farm', client: 'Ферма „Зорница“', brief: '„Картина на кравата, цени в таблица и подредба в ред.“', pay: 200, steps: [
     { title: 'Картина с описание', code: '<img src="krava.jpg" alt="Кравата Зорница на поляна">', options: ['<img src="krava.jpg" alt="Кравата Зорница на поляна">', '<img>krava.jpg</img>', '<picture href="krava.jpg" />'], correct: 0, why: '<img> ползва src за файла и alt за описание.' },
-    { title: 'Таблица с цени', code: '<table><tr><th>Продукт</th><th>Цена</th></tr><tr><td>Мляко</td><td>14 лв</td></tr></table>', options: ['<table><tr><th>Продукт</th><th>Цена</th></tr><tr><td>Мляко</td><td>14 лв</td></tr></table>', '<grid><row>Мляко | 14 лв</row></grid>', '<ul table><li>Мляко — 14 лв</li></ul>'], correct: 0, why: 'Таблица = <table>, ред = <tr>, заглавна клетка = <th>, клетка = <td>.' },
+    { title: 'Таблица с цени', code: '<table><tr><th>Продукт</th><th>Цена</th></tr><tr><td>Мляко</td><td>14 €</td></tr></table>', options: ['<table><tr><th>Продукт</th><th>Цена</th></tr><tr><td>Мляко</td><td>14 €</td></tr></table>', '<grid><row>Мляко | 14 €</row></grid>', '<ul table><li>Мляко — 14 €</li></ul>'], correct: 0, why: 'Таблица = <table>, ред = <tr>, заглавна клетка = <th>, клетка = <td>.' },
     { title: 'Подредба в ред', code: '<style>.cards { display: flex; gap: 12px; }</style>\n<div class="cards"><p>Мляко</p><p>Сирене</p></div>', options: ['<style>.cards { display: flex; gap: 12px; }</style>\n<div class="cards"><p>Мляко</p><p>Сирене</p></div>', '<style>.cards { layout: row; space: 12px; }</style>\n<div class="cards"><p>Мляко</p><p>Сирене</p></div>', '<div class="cards" flex="true" gap="12">'], correct: 0, why: 'Flexbox: display: flex + gap за разстояние.' },
     { title: 'Форма за поръчка', code: '<form onsubmit="event.preventDefault(); alert(\'Поръчано!\')"><input required placeholder="Име"><button>Изпрати</button></form>', options: ['<form onsubmit="event.preventDefault(); alert(\'Поръчано!\')"><input required placeholder="Име"><button>Изпрати</button></form>', '<form><input required placeholder="Име"><button>Изпрати</button></form>'], correct: 0, why: 'required валидира, а onsubmit прихваща изпращането.' },
   ] },
@@ -102,7 +102,7 @@ const Learn = {
   },
   safe(html) { return String(html || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son[a-z]+=/gi, ' data-blocked='); },
   buildPage(hero, items) {
-    const list = items.length ? '<h2>Какво продаваме</h2><ul class="prod">' + items.map(it => '<li><b>' + esc(Economy.itemName(it.item)) + '</b> — ' + it.price + ' лв</li>').join('') + '</ul>' : '<p class="muted">Още няма обяви.</p>';
+    const list = items.length ? '<h2>Какво продаваме</h2><ul class="prod">' + items.map(it => '<li><b>' + esc(Economy.itemName(it.item)) + '</b> — ' + it.price + ' €</li>').join('') + '</ul>' : '<p class="muted">Още няма обяви.</p>';
     return '<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;margin:14px;line-height:1.4;background:' + ['#0f172a', '#f5e6c8', '#d9f99d'][Save.data.site.style] + ';color:' + ['#e2e8f0', '#3b2a1e', '#14532d'][Save.data.site.style] + '} .prod li{padding:6px 0;border-bottom:1px dashed rgba(128,128,128,.4)} img{max-width:120px;border-radius:8px} h1{font-size:22px;margin:0 0 8px} p{margin:0 0 8px}</style></head><body>' + this.safe(hero) + '<hr>' + list + '</body></html>';
   },
   jobsDone() { return Save.data.jobsDone || []; },
@@ -140,10 +140,10 @@ function termCommand(cmd) {
     case 'goatsay': return '  \\_^\n  (' + (arg || 'меее') + ')~~~';
     case 'date': return 'Ден ' + Save.data.day + ', ' + Math.floor(Game.clock / 60) + ':' + String(Math.floor(Game.clock % 60)).padStart(2, '0');
     case 'whoami': return 'tosho (администратор на всичко, което баба му позволява)';
-    case 'bourse': return Object.keys(Bourse.NAMES).map(k => Bourse.NAMES[k] + ': ' + Save.data.bourse.stocks[k].toFixed(2) + ' лв').join('\n') + '\nпортфолио: ' + Bourse.portfolio() + ' лв';
+    case 'bourse': return Object.keys(Bourse.NAMES).map(k => Bourse.NAMES[k] + ': ' + Save.data.bourse.stocks[k].toFixed(2) + ' €').join('\n') + '\nпортфолио: ' + Bourse.portfolio() + ' €';
     case 'olx': return 'обяви: ' + Save.data.olx.list.length + ' · оферти: ' + Save.data.olx.inbox.length + ' · продадени: ' + Save.data.olx.sold + ' · скамнати: ' + Save.data.olx.scammed;
     case 'heat': { const h = Math.round(Save.data.police.heat); return 'топлина при полицията: ' + h + '%\nарести: ' + Save.data.police.arrests + (h > 60 ? '\nСЪВЕТ: разходи се преди chase.' : ''); }
-    case 'neofetch': return '  ___     tosho@tortuga\n [o_o]    ОС: Костенурка 95\n /(   )\\  Обвивка: козлова (ko-shell)\n  \\___/   Ден ' + Save.data.day + ' · пари: ' + Save.data.money + ' лв · реп: ' + Save.data.rep;
+    case 'neofetch': return '  ___     tosho@tortuga\n [o_o]    ОС: Костенурка 95\n /(   )\\  Обвивка: козлова (ko-shell)\n  \\___/   Ден ' + Save.data.day + ' · пари: ' + Save.data.money + ' € · реп: ' + Save.data.rep;
     case 'clear': return '__CLEAR__';
     default: return c + ': командата не е намерена (опитай help)';
   }

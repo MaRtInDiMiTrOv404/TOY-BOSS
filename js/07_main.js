@@ -47,7 +47,7 @@
     const head = el('div', 'slot-head', '<b>' + esc(info.name) + '</b><small>Слот ' + info.n + (Save.slot === info.n && !info.empty ? ' · последно игран' : '') + '</small>');
     card.appendChild(head);
     if (info.empty) card.appendChild(el('p', 'slot-info muted', 'Празен профил — започни нова империя.'));
-    else card.appendChild(el('p', 'slot-info', '💰 <b>' + info.money + ' лв</b> · 📅 Ден ' + info.day + (info.site ? ' · 🌐 ' + esc(info.site) : '') + (info.ts ? '<br><small class="muted">запазено: ' + fmtDate(info.ts) + '</small>' : '')));
+    else card.appendChild(el('p', 'slot-info', '💰 <b>' + info.money + ' €</b> · 📅 Ден ' + info.day + (info.site ? ' · 🌐 ' + esc(info.site) : '') + (info.ts ? '<br><small class="muted">запазено: ' + fmtDate(info.ts) + '</small>' : '')));
     const row = el('div', 'btn-row'); card.appendChild(row);
     if (!info.empty) row.appendChild(UI.btn(inGame && Save.slot === info.n ? '▶ Продължи тук' : '▶ Продължи', 'primary small', () => { SFX.init(); SFX.play('click'); startGame(info.n, false); }));
     row.appendChild(UI.btn(info.empty ? '✨ Нова игра' : 'Нова игра', (info.empty ? 'primary ' : '') + 'small', () => {
@@ -62,7 +62,7 @@
       const del = el('button', 'btn small ghost danger', '🗑');
       del.title = 'Изтрий профила';
       del.onclick = () => {
-        if (!confirm('Изтриване на слот ' + info.n + ' („' + info.name + '“, ' + info.money + ' лв, ден ' + info.day + ')? Това не може да се върне.')) return;
+        if (!confirm('Изтриване на слот ' + info.n + ' („' + info.name + '“, ' + info.money + ' €, ден ' + info.day + ')? Това не може да се върне.')) return;
         Save.deleteSlot(info.n); refreshSlots(); if (UI.isOpen('slots')) UI.slotsPanel();
         UI.toast('Слот ' + info.n + ' е изтрит.');
       };
@@ -103,6 +103,7 @@
     document.body.classList.toggle('reduce-motion', !!Save.data.settings.reduceMotion);
     if (typeof V51 !== 'undefined') V51.start();
     if (typeof Render !== 'undefined') Render.applyQuality();
+    if (typeof R3D !== 'undefined') R3D.setEnabled(!!(Save.data.settings && Save.data.settings.view3d !== false)); // v6.0: 3D първо лице по подразбиране (Настройки → Изглед)
     if (typeof V52 !== 'undefined') V52.onStart(fresh, Save.slotInfo(slot).name); // нова игра: увод → tutorial; продължаване: без увод, едно соло „добре дошъл“
     if (!fresh && typeof V5 !== 'undefined') V5.offline();
     V5.ensureGoals();
@@ -122,9 +123,10 @@
       body.appendChild(UI.btn('🔫 Магазин за оръжия и ловен курс', '', () => UI.gunshop()));
       body.appendChild(UI.btn('📊 Бизнес център (P&L/KPI)', '', () => UI.biz()));
       body.appendChild(UI.btn('🏭 Цех за играчки', '', () => UI.factory()));
+      body.appendChild(UI.btn('🎮 Изглед: ' + ((Save.data.settings && Save.data.settings.view3d !== false) ? '3D първо лице' : '2D отгоре'), '', () => { const st = Save.data.settings; st.view3d = !(st.view3d !== false); Save.save(); if (typeof R3D !== 'undefined') R3D.setEnabled(st.view3d); pauseMenu(); }));
       body.appendChild(UI.btn('⚙️ Настройки', '', () => UI.settings(false)));
       body.appendChild(UI.btn('🏆 Постижения, колекция и кариера', '', () => UI.achievements()));
-      body.appendChild(UI.btn('🏆 Кредити и версия v5.8', '', () => UI.credits()));
+      body.appendChild(UI.btn('🏆 Кредити и версия v6.1', '', () => UI.credits()));
       body.appendChild(UI.btn('Чийтове (демо)', '', () => UI.cheats()));
       body.appendChild(UI.btn('Запази и изход към менюто', '', () => { persist(); UI.closeAll(); Game.state = 'menu'; $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); refreshSlots(); }));
     });
@@ -180,7 +182,7 @@
       if (Game.fade >= 1 && Game.fadeDir > 0) { Game.fade = 1; Game.fadeDir = -1; if (Game.pendingMap) { Game.syncAnimals(); const p = Game.pendingMap; Game.pendingMap = null; Game.enterMap(p[0], p[1], p[2]); if (Game.driving) Save.data.vehicles[Game.driving] = { map: Game.mapId, x: Game.player.x, y: Game.player.y, dir: Game.player.dir }; Rain.set(!!Save.data.rain && Game.map.outdoor); UI.hud(); } }
       if (Game.fade <= 0) { Game.fade = 0; Game.fadeDir = 0; }
     }
-    Render.frame(dt);
+    if (typeof R3D !== 'undefined' && R3D.active) R3D.frame(dt); else Render.frame(dt); // v6.0: 3D или 2D изглед
   }
   requestAnimationFrame(loop);
 })();

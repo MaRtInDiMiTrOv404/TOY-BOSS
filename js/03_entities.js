@@ -63,8 +63,8 @@ const Game = {
         if (Save.data.playtime >= Save.data.forest.trees[key]) { if (MAPS.forest.grid[ty] && MAPS.forest.grid[ty][tx] === 'o') MAPS.forest.grid[ty][tx] = 'T'; delete Save.data.forest.trees[key]; }
         else if (MAPS.forest.grid[ty] && MAPS.forest.grid[ty][tx] === 'T') MAPS.forest.grid[ty][tx] = 'o';
       }
-      if (typeof V52 !== 'undefined') V52.hint('map_forest', '🌲 Гората: бай Кольо е на поляната. Резачка + каруца → трупи по 12 лв.');
-      if (!Save.data.owned.chainsaw || !Save.data.owned.horseCart) setTimeout(() => { if (Game.mapId === 'forest') UI.toast('🌲 Бай Кольо е на поляната на север (следвай пътя): резачка 450 лв + кон с каруца 850 лв. После E до дърво → трупи в каруцата → продай при него по 12 лв.', 5600, null, { priority: 1, group: 'forest-guide' }); }, 600);
+      if (typeof V52 !== 'undefined') V52.hint('map_forest', '🌲 Гората: бай Кольо е на поляната. Резачка + каруца → трупи по 9 €');
+      if (!Save.data.owned.chainsaw || !Save.data.owned.horseCart) setTimeout(() => { if (Game.mapId === 'forest') UI.toast('🌲 Бай Кольо е на поляната на север (следвай пътя): резачка 450 € + кон с каруца 850 € После E до дърво → трупи в каруцата → продай при него по 12 €', 5600, null, { priority: 1, group: 'forest-guide' }); }, 600);
     }
     if (id === 'home') {
       const want = Save.data.owned.computer ? 'c' : '.';
@@ -194,9 +194,23 @@ class Player {
   update(dt) {
     this.petCd = Math.max(0, this.petCd - dt);
     if (Game.driving) { this.updateDriving(dt); this.edgeCheck(); return; }
-    const ax = Input.axis(); this.moving = Math.hypot(ax.x, ax.y) > 0.05;
+    let mx, my;
+    if (typeof R3D !== 'undefined' && R3D.active) {
+      // v6.0 3D първо лице: W/S напред-назад по посоката на погледа, A/D странично,
+      // ←/→ завъртане (мишката/плъзгането въртят погледа през R3D). Скоростта и
+      // колизиите са същите като в 2D — променя се само посоката на движение.
+      const k = Input.keys;
+      let fwd = (k['KeyW'] || k['ArrowUp'] ? 1 : 0) - (k['KeyS'] || k['ArrowDown'] ? 1 : 0);
+      let strafe = (k['KeyD'] ? 1 : 0) - (k['KeyA'] ? 1 : 0);
+      let turn = (k['ArrowRight'] ? 1 : 0) - (k['ArrowLeft'] ? 1 : 0);
+      if (Input.joy.active) { if (Math.abs(Input.joy.y) > 0.15) fwd = -Input.joy.y; if (Math.abs(Input.joy.x) > 0.15) { strafe = Input.joy.x; turn = 0; } }
+      if (turn) this.dir += turn * dt * 2.4;
+      const d = Math.hypot(fwd, strafe); if (d > 1) { fwd /= d; strafe /= d; }
+      const v = R3D.moveVec(this.dir, fwd, strafe); mx = v.x; my = v.y;
+    } else { const ax = Input.axis(); mx = ax.x; my = ax.y; }
+    this.moving = Math.hypot(mx, my) > 0.05;
     if (this.moving) {
-      moveWithCollision(this, ax.x * this.speedMax * dt, ax.y * this.speedMax * dt, this.radius); this.dir = Math.atan2(ax.y, ax.x);
+      moveWithCollision(this, mx * this.speedMax * dt, my * this.speedMax * dt, this.radius); if (!(typeof R3D !== 'undefined' && R3D.active)) this.dir = Math.atan2(my, mx);
       this.bike = Save.data.owned.bike;
       if (this.channel) { this.channel = null; UI.toast('Действието беше прекъснато — стой неподвижно!'); }
     }
@@ -787,7 +801,7 @@ function findTarget() {
     const ch = (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) ? 'H' : m.grid[ty][tx];
     if (ch === 'T' && Game.mapId === 'forest') {
       const d = dist(p.x, p.y, tx * TILE + 16, ty * TILE + 16);
-      if (d < 1.9 * TILE) consider(d - 8, { type: 'tree', tx, ty, label: Save.data.owned.chainsaw ? '🪚 Режи дървото (резачка, ~3 сек' + (Economy.cartNear(tx * TILE + 16, ty * TILE + 16, 8) ? ', трупите в каруцата' : Save.data.owned.horseCart ? ' — докарай каруцата наблизо!' : ' — без каруца носиш 5 трупи') + ')' : '🌲 Дърво — трябва ти резачка (450 лв при бай Кольо на поляната)' });
+      if (d < 1.9 * TILE) consider(d - 8, { type: 'tree', tx, ty, label: Save.data.owned.chainsaw ? '🪚 Режи дървото (резачка, ~3 сек' + (Economy.cartNear(tx * TILE + 16, ty * TILE + 16, 8) ? ', трупите в каруцата' : Save.data.owned.horseCart ? ' — докарай каруцата наблизо!' : ' — без каруца носиш 5 трупи') + ')' : '🌲 Дърво — трябва ти резачка (450 € при бай Кольо на поляната)' });
       continue;
     }
     const info = tileInfo(ch); if (!info) continue;
@@ -863,14 +877,14 @@ function doInteract(t) {
       case 'market': UI.market(); return;
       case 'agro': UI.agro(); return;
       case 'hayseller': UI.haySeller(); return;
-      case 'nodesk': UI.toast('Бюрото е празно. Компютър се купува от магазина (350 лв).'); return;
+      case 'nodesk': UI.toast('Бюрото е празно. Компютър се купува от магазина (350 €).'); return;
       case 'shelf': case 'supply': startChannel({ type: 'tile', tx: t.tx, ty: t.ty, kind: t.kind }); return;
     }
   }
   if (t.type === 'toy') startChannel(t);
   if (t.type === 'tree') {
-    if (!Save.data.owned.chainsaw) { SFX.play('deny'); UI.toast('Трябва ти резачка (моторен трион) — 450 лв при дърваря бай Кольо на поляната в гората или в магазина.'); return; }
-    if (Save.data.forest.cartWood >= Save.data.forest.cartCap && Economy.count('wood') >= 5) { SFX.play('deny'); UI.toast('Каруцата и раницата са пълни с дърва. Продай ги при бай Кольо (12 лв/трупа).'); return; }
+    if (!Save.data.owned.chainsaw) { SFX.play('deny'); UI.toast('Трябва ти резачка (моторен трион) — 450 € при дърваря бай Кольо на поляната в гората или в магазина.'); return; }
+    if (Save.data.forest.cartWood >= Save.data.forest.cartCap && Economy.count('wood') >= 5) { SFX.play('deny'); UI.toast('Каруцата и раницата са пълни с дърва. Продай ги при бай Кольо (9 €/трупа).'); return; }
     Game.player.channel = { t: 0, dur: [2.8, 2.1, 1.5][Save.data.forest.sawLevel || 0], kind: 'tree', tx: t.tx, ty: t.ty, sfxT: 0 };
     Game.player.dir = Math.atan2(t.ty * TILE + 16 - Game.player.y, t.tx * TILE + 16 - Game.player.x);
     SFX.play('chainsaw');

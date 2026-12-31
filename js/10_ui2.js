@@ -41,7 +41,7 @@ const CardGame = {
   },
   finish() {
     const g = Save.data.cardgame; if (!g) return null; const win = g.wins > g.losses, tie = g.wins === g.losses; let text = '';
-    if (g.stake.money) { const m = Math.min(g.stake.money, Save.data.money), gain = Math.round(g.stake.money * CardGame.odds(g.tier)); if (win) { Ledger.earn(gain, 'cards'); text = '+' + gain + ' лв'; } else if (!tie) { Ledger.spend(m, 'cards'); text = '−' + m + ' лв'; } else text = 'Без промяна.'; }
+    if (g.stake.money) { const m = Math.min(g.stake.money, Save.data.money), gain = Math.round(g.stake.money * CardGame.odds(g.tier)); if (win) { Ledger.earn(gain, 'cards'); text = '+' + gain + ' €'; } else if (!tie) { Ledger.spend(m, 'cards'); text = '−' + m + ' €'; } else text = 'Без промяна.'; }
     else { if (win) { Save.data.cards.push(g.oppStake); text = 'Вземаш „' + g.oppStake.name + '“ (' + RARITY[g.oppStake.r].n + ')'; } else if (!tie) { text = 'Губиш залога си: „' + g.stake.cardName + '“'; } else text = 'Без промяна.'; }
     if (win) Save.data.duelsWon = (Save.data.duelsWon || 0) + 1; else if (!tie) Save.data.duelsLost = (Save.data.duelsLost || 0) + 1;
     if (win) Quest.progress('duel1');
@@ -65,7 +65,7 @@ Object.assign(UI, {
       const tier = npc.tier || 0, odds = CardGame.odds(tier);
       body.appendChild(el('p', 'big', esc(npc.name) + ' е ' + ['новобранец (слаби карти, залог 1:1)', 'напреднал (по-силни карти, печелиш ' + odds.toFixed(1) + '× залога)', 'шампион (силни карти, печелиш ' + odds.toFixed(1) + '× залога)'][tier] + '.'));
       const r = el('div', 'btn-row'); body.appendChild(r);
-      [20, 50, 100].forEach(m => r.appendChild(this.btn(m + ' лв' + (tier ? ' → печелиш ' + Math.round(m * odds) + ' лв' : ''), 'primary', () => { if (Save.data.money < m) return UI.toast('Нямаш ' + m + ' лв.'); CardGame.start(npc, { money: m }); UI.cardGamePlay(); }, Save.data.money < m)));
+      [20, 50, 100].forEach(m => r.appendChild(this.btn(m + ' €' + (tier ? ' → печелиш ' + Math.round(m * odds) + ' €' : ''), 'primary', () => { if (Save.data.money < m) return UI.toast('Нямаш ' + m + ' €'); CardGame.start(npc, { money: m }); UI.cardGamePlay(); }, Save.data.money < m)));
       r.appendChild(this.btn('Карта срещу карта', 'primary', () => { UI.cardGameStake(npc); }, mine.length < 2));
     });
   },
@@ -123,12 +123,12 @@ Object.assign(UI, {
       body.appendChild(el('p', 'muted', 'Дневен бюджет се харчи всеки ден (спи у дома, за да мине ден). Всяка конверсия става истинска поръчка в „МоятСайт“ — ' + (Site.ivanActive() ? 'Иван я изпраща автоматично и парите влизат в баланса (виж Бизнес центъра → Сайт).' : 'обработи я ръчно или наеми Иван, за да влизат парите сами.') + ' CPM = цена/1000 показа · CTR = кликове/покази · CPC = цена/клик · CPA = цена/поръчка · ROAS = стойност на поръчките/разход.'));
       if (!Save.data.site.created || !Save.data.site.items.length) body.appendChild(el('p', 'big', '⚠ Нямаш активни обяви в сайта — кампаниите са на пауза и НЕ харчат бюджет. Добави продукти в „МоятСайт“.'));
       const sum = Save.data.ads.summary;
-      if (sum && sum.conv) body.appendChild(el('div', 'auto-banner ok', '📣 Последен ден: <b>' + sum.conv + ' поръчки от реклами</b> (разход ' + (sum.cost || 0) + ' лв) · чакащи в сайта: ' + Save.data.site.orders.length + ' · баланс: ' + Save.data.money + ' лв.'));
+      if (sum && sum.conv) body.appendChild(el('div', 'auto-banner ok', '📣 Последен ден: <b>' + sum.conv + ' поръчки от реклами</b> (разход ' + (sum.cost || 0) + ' €) · чакащи в сайта: ' + Save.data.site.orders.length + ' · баланс: ' + Save.data.money + ' €'));
       const list = el('div', 'camps'); body.appendChild(list);
       if (!A.campaigns.length) list.appendChild(el('p', 'muted', 'Няма кампании. Създай първата.'));
       A.campaigns.forEach((c, i) => {
         const box = el('div', 'camp'); list.appendChild(box);
-        box.appendChild(el('div', 'camp-head', '<b>' + esc(c.name) + '</b> <small>' + AUDIENCES[c.audience].n + ' · ' + CREATIVES[c.creative].n + ' · ' + c.daily + ' лв/ден · оставащи дни: ' + c.daysLeft + (c.paused ? ' · ПАУЗИРАНА (няма пари)' : '') + '</small>'));
+        box.appendChild(el('div', 'camp-head', '<b>' + esc(c.name) + '</b> <small>' + AUDIENCES[c.audience].n + ' · ' + CREATIVES[c.creative].n + ' · ' + c.daily + ' €/ден · оставащи дни: ' + c.daysLeft + (c.paused ? ' · ПАУЗИРАНА (няма пари)' : '') + '</small>'));
         if (c.daysLeft > 0) box.appendChild(this.btn('Спри кампанията', 'small', () => { c.daysLeft = 0; Save.save(); UI.adsManager(); }));
         if (c.results.length) {
           const t = el('table', 'metrics'); box.appendChild(t);
@@ -141,10 +141,10 @@ Object.assign(UI, {
       const sel = (opts, def) => { const s = el('select', 'inp'); for (const k in opts) s.add(new Option(opts[k].n, k)); s.value = def; return s; };
       const aud = sel(AUDIENCES, 'parents'), cre = sel(CREATIVES, 'image'), daily = el('input', 'inp'), days = el('input', 'inp');
       daily.type = 'number'; daily.value = 10; days.type = 'number'; days.value = 3;
-      row.appendChild(el('label', '', 'Аудитория')); row.appendChild(aud); row.appendChild(el('label', '', 'Креатив')); row.appendChild(cre); row.appendChild(el('label', '', 'Дневен бюджет (лв)')); row.appendChild(daily); row.appendChild(el('label', '', 'Дни')); row.appendChild(days);
+      row.appendChild(el('label', '', 'Аудитория')); row.appendChild(aud); row.appendChild(el('label', '', 'Креатив')); row.appendChild(cre); row.appendChild(el('label', '', 'Дневен бюджет (€)')); row.appendChild(daily); row.appendChild(el('label', '', 'Дни')); row.appendChild(days);
       body.appendChild(this.btn('Стартирай кампания', 'primary', () => {
         const d = Math.max(1, Math.floor(+daily.value || 0)), n = Math.max(1, Math.floor(+days.value || 0));
-        if (Save.data.money < d) return UI.toast('Трябва ти поне ' + d + ' лв за първия ден.');
+        if (Save.data.money < d) return UI.toast('Трябва ти поне ' + d + ' € за първия ден.');
         A.campaigns.push({ id: Date.now(), name: name.value.trim() || 'Кампания ' + (A.campaigns.length + 1), audience: aud.value, creative: cre.value, daily: d, daysLeft: n, spent: 0, results: [] });
         SFX.play('coin'); UI.toast('Кампанията тръгна. Утре ще видиш първите числа. (Лягай си, за да ускориш.)'); UI.adsManager();
       }));
@@ -168,8 +168,8 @@ Object.assign(UI, {
       for (const stage of ['tofu', 'mofu', 'bofu']) {
         body.appendChild(el('h3', '', ({ tofu: 'TOFU', mofu: 'MOFU', bofu: 'BOFU' })[stage]));
         const row = el('div', 'btn-row'); body.appendChild(row);
-        FUNNEL[stage].forEach(opt => row.appendChild(this.btn(opt.n + (opt.cost ? ' (' + opt.cost + ' лв)' : ''), f[stage] === opt.id ? 'primary' : '', () => {
-          if (f[stage] === opt.id) return; if (Save.data.money < opt.cost) return UI.toast('Нямаш ' + opt.cost + ' лв.');
+        FUNNEL[stage].forEach(opt => row.appendChild(this.btn(opt.n + (opt.cost ? ' (' + opt.cost + ' €)' : ''), f[stage] === opt.id ? 'primary' : '', () => {
+          if (f[stage] === opt.id) return; if (Save.data.money < opt.cost) return UI.toast('Нямаш ' + opt.cost + ' €');
           Ledger.spend(opt.cost, 'ads'); f[stage] = opt.id; SFX.play('coin'); Save.save(); UI.funnel();
         })));
       }
@@ -227,7 +227,7 @@ Object.assign(UI, {
     this.openPanel('os', 'Работа — сайтове за клиенти', body => {
       body.appendChild(this.btn('← Назад', 'small', () => UI.os()));
       body.appendChild(el('p', 'muted', 'Клиентът иска сайт. Избираш правилния код стъпка по стъпка. Всяка грешка струва 15% от цената. Сертификатът по уеб разработка дава +25% заплата. Накрая виждаш истинския резултат.'));
-      JOBS.forEach(j => { const done = Learn.jobsDone().includes(j.id), row = el('div', 'client'); row.appendChild(el('div', '', '<b>' + j.client + '</b><small>' + j.brief + ' · ' + j.pay + ' лв' + (done ? ' · готово ✓' : '') + '</small>')); row.appendChild(this.btn(done ? 'Готово' : 'Поеми поръчката', 'primary small', () => { Learn.takeJob(j); UI.jobStep(); }, done)); body.appendChild(row); });
+      JOBS.forEach(j => { const done = Learn.jobsDone().includes(j.id), row = el('div', 'client'); row.appendChild(el('div', '', '<b>' + j.client + '</b><small>' + j.brief + ' · ' + j.pay + ' €' + (done ? ' · готово ✓' : '') + '</small>')); row.appendChild(this.btn(done ? 'Готово' : 'Поеми поръчката', 'primary small', () => { Learn.takeJob(j); UI.jobStep(); }, done)); body.appendChild(row); });
     }, { cls: 'os' });
   },
   jobStep(result) {
@@ -247,7 +247,7 @@ Object.assign(UI, {
   jobDone(job) {
     const st = Save.data.job, page = '<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui;padding:16px;background:#fff8ea;color:#222} table{border-collapse:collapse} td,th{border:1px solid #999;padding:4px 10px}</style></head><body>' + st.code.join('\n') + '</body></html>', pay = Learn.finishJob();
     this.openPanel('os', 'Готово: ' + job.client, body => {
-      body.appendChild(el('p', 'big', 'Сайтът е готов и работи. Клиентът плаща <b>' + pay + ' лв</b>' + (st.mistakes ? ' (−15% за всяка грешка)' : '') + '. ' + choice(['„Точно така го исках!“', '„По-добре от това, което прави братовчед ми.“', '„Ще те препоръчам на всички в кооперацията.“'])));
+      body.appendChild(el('p', 'big', 'Сайтът е готов и работи. Клиентът плаща <b>' + pay + ' €</b>' + (st.mistakes ? ' (−15% за всяка грешка)' : '') + '. ' + choice(['„Точно така го исках!“', '„По-добре от това, което прави братовчед ми.“', '„Ще те препоръчам на всички в кооперацията.“'])));
       const f = el('iframe', 'preview'); f.setAttribute('sandbox', 'allow-scripts'); f.srcdoc = page; body.appendChild(f);
       body.appendChild(this.btn('Друга поръчка', 'primary', () => UI.jobs()));
     }, { cls: 'os' });
@@ -293,10 +293,10 @@ Object.assign(UI, {
   // ---------- мандра ----------
   dairy() {
     this.openPanel('dairy', 'Мандра „Зорница“ — затворен цикъл', body => {
-      if (!Save.data.owned.dairy) { body.appendChild(el('p', 'big', 'Мандрата се купува от Агро-щанда (3000 лв). С нею млякото става сирене, вълната — пуловер, трюфелите — масло.')); return; }
+      if (!Save.data.owned.dairy) { body.appendChild(el('p', 'big', 'Мандрата се купува от Агро-щанда (3000 €). С нею млякото става сирене, вълната — пуловер, трюфелите — масло.')); return; }
       body.appendChild(el('p', 'muted', 'Продуктите от животните се преработват в по-скъпи. Суровините се взимат от раницата, рафта у дома или склада. Иван събира продукцията сам на рафта/в склада.'));
       const list = el('div', 'shop-list'); body.appendChild(list);
-      PROCESS.forEach(p => { const need = Object.keys(p.need).map(k => Economy.itemName(k) + ' ' + Economy.total(k) + '/' + p.need[k]).join(', '), row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name with-spr', Sprites.img(p.out) + '<div><b>' + p.n + '</b><small>~' + p.v + ' лв · нужно: ' + need + '</small></div>')); row.appendChild(this.btn('Направи', 'primary', () => { if (Daily.process(p)) { UI.toast('Готово: ' + p.n + '. ' + choice(['Мирише на село.', 'Баба ти би се гордяла.', 'Кравата одобрява.'])); UI.dairy(); UI.hud(); } else UI.toast('Липсват суровини.'); }, !Daily.canProcess(p))); list.appendChild(row); });
+      PROCESS.forEach(p => { const need = Object.keys(p.need).map(k => Economy.itemName(k) + ' ' + Economy.total(k) + '/' + p.need[k]).join(', '), row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name with-spr', Sprites.img(p.out) + '<div><b>' + p.n + '</b><small>~' + p.v + ' € · нужно: ' + need + '</small></div>')); row.appendChild(this.btn('Направи', 'primary', () => { if (Daily.process(p)) { UI.toast('Готово: ' + p.n + '. ' + choice(['Мирише на село.', 'Баба ти би се гордяла.', 'Кравата одобрява.'])); UI.dairy(); UI.hud(); } else UI.toast('Липсват суровини.'); }, !Daily.canProcess(p))); list.appendChild(row); });
       body.appendChild(this.btn('Обяви продуктите в сайта', '', () => { for (const p of PROCESS) if (Economy.total(p.out) && !Save.data.site.items.some(x => x.item === p.out)) Save.data.site.items.push({ item: p.out, price: p.v }); Save.save(); UI.toast('Обявено в сайта.'); }));
     });
   },
@@ -305,8 +305,8 @@ Object.assign(UI, {
   cheats() {
     this.openPanel('cheats', 'Чийтове (демо)', body => {
       body.appendChild(el('p', 'muted', 'Това е демо — понякога просто трябват пари. Банката в главата ти работи денонощно.'));
-      body.appendChild(this.btn('+1000 лв', 'primary', () => { Ledger.earn(1000, 'cheat'); SFX.play('coin'); Save.save(); UI.hud(); UI.toast('+1000 лв. Тошо, откъде ти са тия пари?'); UI.cheats(); }));
-      body.appendChild(this.btn('+10 000 лв', '', () => { Ledger.earn(10000, 'cheat'); SFX.play('coin'); Save.save(); UI.hud(); UI.toast('+10 000 лв. Вече си банкер.'); UI.cheats(); }));
+      body.appendChild(this.btn('+1000 €', 'primary', () => { Ledger.earn(1000, 'cheat'); SFX.play('coin'); Save.save(); UI.hud(); UI.toast('+1000 € Тошо, откъде ти са тия пари?'); UI.cheats(); }));
+      body.appendChild(this.btn('+10 000 €', '', () => { Ledger.earn(10000, 'cheat'); SFX.play('coin'); Save.save(); UI.hud(); UI.toast('+10 000 € Вече си банкер.'); UI.cheats(); }));
       body.appendChild(this.btn('5 пакета карти (50 карти)', '', () => { for (let i = 0; i < 5; i++) Cards.openPack(false); Cards.checkSets(); SFX.play('pack'); Save.save(); UI.toast('50 карти. Сивчо е ревнив.'); UI.cheats(); }));
       body.appendChild(this.btn('Изчисти предупрежденията и топлината', '', () => { Save.data.warnings = 0; Save.data.police.heat = 0; Save.save(); UI.hud(); UI.toast('Учителките и полицията забравиха. Този път.'); UI.cheats(); }));
       body.appendChild(this.btn('Тест: арест от полицията (затвор)', '', () => { Police.testArrest(); }));

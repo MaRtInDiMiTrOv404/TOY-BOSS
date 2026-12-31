@@ -14,13 +14,13 @@ const V5_SUPPLIERS = [
 ];
 const MENTOR_TIPS = [
   'Паричният поток е кислород: печалба на хартия не плаща заплати. Дръж резерв за 3–5 дни разходи.',
-  'Маржът е крал: продукт за 2 лв, продаден за 6, е по-добър от продукт за 20, продаден за 22 — ако се върти бързо.',
+  'Маржът е крал: продукт за 2 €, продаден за 6, е по-добър от продукт за 20, продаден за 22 — ако се върти бързо.',
   'Реинвестирай печалбата: стока → продажби → повече стока/машини. Но първо си плати храната и резерва.',
   'Рекламата без добра страница е вода в пробита кофа. Първо цена и снимка, после бюджет.',
   'ROAS под 2 при тънък марж обикновено е загуба. Смятай: приход − стока − доставка − реклама = истина.',
   'Складът е замразени пари. Ако нещо стои 7 дни, намали цената или го вържи в комплект.',
   'Качеството е най-евтината реклама: едно добро ревю продава седмици наред.',
-  'Не купувай машина с последната си стотинка. Остави пари за суровини и надници.',
+  'Не купувай машина с последната си цент. Остави пари за суровини и надници.',
   'Тествай малко, скалирай печелившото. Това важи за продукти, реклами и цехове.',
   'Договорът за дърва е урок по труд: сигурна цена срещу количество и срок. Така работят и големите бизнеси.',
   'Гладният бос взима лоши решения. Яж, спи, после преговаряй.',
@@ -93,11 +93,11 @@ const V5 = {
   },
   // ---- tutorial ----
   TUTORIAL: [
-    { id: 'money', text: 'Изкарай първите пари: продай играчка на дете, работи в кафенето или събери нещо за продаване.', check: () => Save.data.deals > 0 || Save.data.money >= 25 || Ledger.todaySum('earn') > 0, reward: 10 },
-    { id: 'stock', text: 'Купи или изработи стока за продаване (магазин, ОЛХ или занаят в раницата).', check: () => (Save.data.stats.stockBought || 0) > 0 || Object.keys(Save.data.inv).length >= 3, reward: 10 },
-    { id: 'food', text: 'Нахрани се: бистрото до магазина (баница 5 лв), кухнята вкъщи или храна от раницата 🎒.', check: () => (Save.data.stats.meals || 0) > 0, reward: 8 },
-    { id: 'online', text: 'Пусни онлайн продажби: компютър (350 лв) → сайт → обява → първа поръчка. Или реклама, ако вече имаш сайт.', check: () => Save.data.site.created && Save.data.site.items.length > 0, reward: 20 },
-    { id: 'learn', text: 'Учи бизнес: отвори Академията в компютъра и завърши един урок (Маркетинг е добър старт).', check: () => (Save.data.stats.lessons || 0) > 0, reward: 15 },
+    { id: 'money', text: 'Изкарай първите пари: продай играчка на дете, работи в кафенето или събери нещо за продаване.', check: () => Save.data.deals > 0 || Save.data.money >= 25 || Ledger.todaySum('earn') > 0, reward: 7 },
+    { id: 'stock', text: 'Купи или изработи стока за продаване (магазин, ОЛХ или занаят в раницата).', check: () => (Save.data.stats.stockBought || 0) > 0 || Object.keys(Save.data.inv).length >= 3, reward: 7 },
+    { id: 'food', text: 'Нахрани се: бистрото до магазина (баница 10 €), кухнята вкъщи или храна от раницата 🎒.', check: () => (Save.data.stats.meals || 0) > 0, reward: 6 },
+    { id: 'online', text: 'Пусни онлайн продажби: компютър (350 €) → сайт → обява → първа поръчка. Или реклама, ако вече имаш сайт.', check: () => Save.data.site.created && Save.data.site.items.length > 0, reward: 14 },
+    { id: 'learn', text: 'Учи бизнес: отвори Академията в компютъра и завърши един урок (Маркетинг е добър старт).', check: () => (Save.data.stats.lessons || 0) > 0, reward: 10 },
   ],
   tutorialCheck() {
     const t = Save.data.tutorial;
@@ -112,7 +112,7 @@ const V5 = {
         UI.toast('🎓 Tutorial завършен! Вече си бос: продавай, учи, произвеждай, храни се. Дневните цели са горе в HUD-а.', 5600);
         TG.notify('Менторът бай Бизнес', 'Завърши основите. Сега скалирай: Академия, цех, реклами с ROAS над 2 и резерв за лоши дни.');
       } else {
-        UI.toast('✅ Стъпка готова (+' + s.reward + ' лв). Следваща цел: ' + this.TUTORIAL[t.step].text, 5600);
+        UI.toast('✅ Стъпка готова (+' + s.reward + ' €). Следваща цел: ' + this.TUTORIAL[t.step].text, 5600);
       }
       Save.save(); UI.hud();
     }
@@ -123,13 +123,13 @@ const V5 = {
     if (g.day === Game.day && g.list.length) return g.list;
     const st = Save.data.stats, s = Save.data.site;
     const pool = [
-      { id: 'sales', label: 'Продай 3 поръчки от сайта', need: 3, reward: 12, base: s.sales || 0, cur: () => Save.data.site.sales || 0 },
-      { id: 'meals', label: 'Яж 2 пъти днес (босът се храни)', need: 2, reward: 5, base: st.meals || 0, cur: () => Save.data.stats.meals || 0 },
-      { id: 'lesson', label: 'Завърши 1 урок в Академията', need: 1, reward: 10, base: st.lessons || 0, cur: () => Save.data.stats.lessons || 0 },
-      { id: 'stock', label: 'Зареди стока/суровини (20 бр.)', need: 20, reward: 8, base: st.stockBought || 0, cur: () => Save.data.stats.stockBought || 0 },
-      { id: 'produce', label: 'Произведи 10 играчки в цеха', need: 10, reward: 15, base: st.produced || 0, cur: () => Save.data.stats.produced || 0 },
-      { id: 'wood', label: 'Продай 15 трупи дърва', need: 15, reward: 10, base: st.woodSold || 0, cur: () => Save.data.stats.woodSold || 0 },
-      { id: 'earn', label: 'Изкарай 100 лв приход днес', need: 100, reward: 10, base: 0, cur: () => Ledger.todaySum('earn') },
+      { id: 'sales', label: 'Продай 3 поръчки от сайта', need: 3, reward: 8, base: s.sales || 0, cur: () => Save.data.site.sales || 0 },
+      { id: 'meals', label: 'Яж 2 пъти днес (босът се храни)', need: 2, reward: 4, base: st.meals || 0, cur: () => Save.data.stats.meals || 0 },
+      { id: 'lesson', label: 'Завърши 1 урок в Академията', need: 1, reward: 7, base: st.lessons || 0, cur: () => Save.data.stats.lessons || 0 },
+      { id: 'stock', label: 'Зареди стока/суровини (20 бр.)', need: 20, reward: 6, base: st.stockBought || 0, cur: () => Save.data.stats.stockBought || 0 },
+      { id: 'produce', label: 'Произведи 10 играчки в цеха', need: 10, reward: 10, base: st.produced || 0, cur: () => Save.data.stats.produced || 0 },
+      { id: 'wood', label: 'Продай 15 трупи дърва', need: 15, reward: 7, base: st.woodSold || 0, cur: () => Save.data.stats.woodSold || 0 },
+      { id: 'earn', label: 'Изкарай 100 € приход днес', need: 100, reward: 7, base: 0, cur: () => Ledger.todaySum('earn') },
     ];
     // избираме 3 според състоянието: винаги хранене/приход + релевантни
     const picks = [pool[6], pool[1]];
@@ -157,13 +157,13 @@ const V5 = {
     const list = this.ensureGoals();
     const open = list.find(g => !g.claimed);
     if (!open) return '🎯 Дневните цели са готови ✓';
-    return '🎯 ' + open.label + ' (' + this.goalProgress(open) + '/' + open.need + ', +' + open.reward + ' лв)';
+    return '🎯 ' + open.label + ' (' + this.goalProgress(open) + '/' + open.need + ', +' + open.reward + ' €)';
   },
   claimGoal(i) {
     const g = Save.data.goals.list[i];
     if (!g || g.claimed || this.goalProgress(g) < g.need) return false;
     g.claimed = true; Ledger.earn(g.reward, 'misc'); SFX.play('coin'); Save.save(); UI.hud();
-    UI.toast('🎯 Цел изпълнена: ' + g.label + ' (+' + g.reward + ' лв)', 3600);
+    UI.toast('🎯 Цел изпълнена: ' + g.label + ' (+' + g.reward + ' €)', 3600);
     return true;
   },
   mentorTip(force) {
@@ -173,7 +173,7 @@ const V5 = {
     m.lastDay = Game.day;
     let tip;
     if (Save.data.money < 60) tip = 'Балансът е нисък. Спри рекламите, продай склад, събери дърва или работи — кешът е кислород.';
-    else if (Save.data.needs.hunger < 35) tip = 'Гладен бос = бавен бос. Баницата в бистрото е 5 лв и се изплаща за минути работа.';
+    else if (Save.data.needs.hunger < 35) tip = 'Гладен бос = бавен бос. Баницата в бистрото е 5 € и се изплаща за минути работа.';
     else if (typeof Factory !== 'undefined' && Factory.has() && Factory.F().queue.length && !Factory.canMake(Factory.F().queue[0].item)) tip = 'Цехът чака суровини. Планирай доставките 2 дни напред — празна машина пак яде поддръжка.';
     else if (Ledger.invValue() > Save.data.money * 3 && Save.data.money < 500) tip = 'Имаш много пари в склад и малко кеш. Намали цени/пусни комплект и обърни стоката в пари.';
     else { tip = MENTOR_TIPS[m.idx % MENTOR_TIPS.length]; m.idx++; }
@@ -186,9 +186,9 @@ const V5 = {
     if (Game.day > 1 && Game.day % 7 === 1) {
       const week = this.pnl(7);
       if (week.net > 0) {
-        const tax = Math.max(1, Math.round(week.net * 0.09 * Academy.taxMult()));
+        const tax = Math.max(1, Math.round(week.net * 0.11 * Academy.taxMult()));
         Ledger.spend(tax, 'tax'); Save.data.business.taxPaid += tax;
-        TG.notify('Данъчна служба „Усмивка“', 'Седмичен данък: ' + tax + ' лв (9% от печалбата ' + week.net + ' лв' + (Academy.taxMult() < 1 ? ', с облекчение от курс Финанси' : '') + '). Бизнесът расте, държавата забелязва.');
+        TG.notify('Данъчна служба „Усмивка“', 'Седмичен данък: ' + tax + ' € (11% от печалбата ' + week.net + ' €' + (Academy.taxMult() < 1 ? ', с облекчение от курс Финанси' : '') + '). Бизнесът расте, държавата забелязва.');
       }
     }
     this.ensureGoals();
@@ -196,7 +196,7 @@ const V5 = {
     const b = Save.data.business;
     if (Save.data.money < 40 && b.lowCashWarnDay !== Game.day) {
       b.lowCashWarnDay = Game.day;
-      TG.notify('Менторът бай Бизнес', '⚠ Нисък баланс (' + Save.data.money + ' лв). Резервът ти стига за ~' + this.cashRunway() + ' дни фиксирани разходи. Продай стока, спри реклами, не взимай заем без план.');
+      TG.notify('Менторът бай Бизнес', '⚠ Нисък баланс (' + Save.data.money + ' €). Резервът ти стига за ~' + this.cashRunway() + ' дни фиксирани разходи. Продай стока, спри реклами, не взимай заем без план.');
     }
   },
   tick(dt) {
@@ -262,7 +262,7 @@ if (typeof Site !== 'undefined' && Site.trafficMult) {
       Ledger.spend(refund, 'returns');
       if (Math.random() < 0.5) Economy.store(o.item, 1);
       b.rating = clamp(b.rating - 0.05, 1, 5);
-      TG.notify('МоятСайт', 'Връщане/рекламация: ' + Economy.itemName(o.item) + ' — върнати ' + refund + ' лв на клиента. Качеството и описанието свалят връщанията (курс „Магазин“).');
+      TG.notify('МоятСайт', 'Връщане/рекламация: ' + Economy.itemName(o.item) + ' — върнати ' + refund + ' € на клиента. Качеството и описанието свалят връщанията (курс „Магазин“).');
     }
   };
 }
@@ -280,17 +280,17 @@ UI.biz = function () {
         ['Данъци', -p.tax], ['Връщания', -p.returns], ['Всички разходи', -p.costs], ['ЧИСТА ПЕЧАЛБА', p.net],
       ];
       const t = el('div', 'pnl');
-      rows.forEach(([n, v]) => t.appendChild(el('div', 'pnl-row' + (n.startsWith('ЧИСТА') ? ' total' : ''), '<span>' + n + '</span><b class="' + (v >= 0 ? 'pos' : 'neg') + '">' + (v >= 0 ? '+' : '') + v + ' лв</b>')));
+      rows.forEach(([n, v]) => t.appendChild(el('div', 'pnl-row' + (n.startsWith('ЧИСТА') ? ' total' : ''), '<span>' + n + '</span><b class="' + (v >= 0 ? 'pos' : 'neg') + '">' + (v >= 0 ? '+' : '') + v + ' €</b>')));
       body.appendChild(t);
     };
     table('Днес (P&L)', today);
     table('Последни 7 дни (P&L)', week);
     body.appendChild(el('h3', '', 'KPI табло'));
     const grid = el('div', 'grid'); body.appendChild(grid);
-    [['Конверсия', k.conv + '%', 'поръчки / посещения'], ['Средна поръчка', k.aov + ' лв', 'AOV'],
-     ['Брутен марж (7 дни)', k.margin + '%', 'след COGS'], ['Склад (стойност)', k.stock + ' лв', 'замразени пари'],
+    [['Конверсия', k.conv + '%', 'поръчки / посещения'], ['Средна поръчка', k.aov + ' €', 'AOV'],
+     ['Брутен марж (7 дни)', k.margin + '%', 'след COGS'], ['Склад (стойност)', k.stock + ' €', 'замразени пари'],
      ['Оборот на склад', k.turnover, 'COGS / склад (7 дни)'], ['Връщания', k.returns, 'общо'],
-     ['Данъци платени', Save.data.business.taxPaid + ' лв', '9% седмично от печалбата'], ['Баланс', Save.data.money + ' лв', 'кеш']].forEach(([n, v, note]) =>
+     ['Данъци платени', Save.data.business.taxPaid + ' €', '11% седмично от печалбата'], ['Баланс', Save.data.money + ' €', 'кеш']].forEach(([n, v, note]) =>
       grid.appendChild(el('div', 'item', '<b>' + n + '</b><span>' + v + '</span><em>' + note + '</em>')));
     body.appendChild(el('h3', '', 'Доставчици и преговори'));
     body.appendChild(el('p', 'small muted', 'Преговаряй веднъж дневно с всеки доставчик. Успех = трайна отстъпка до −18% (курс Финанси помага). Текуща обща отстъпка включва и академичен бонус.'));
@@ -310,30 +310,30 @@ UI.biz = function () {
     body.appendChild(el('h3', '', 'Дневни бизнес цели'));
     V5.ensureGoals().forEach((g, i) => {
       const p = V5.goalProgress(g), row = el('div', 'client');
-      row.appendChild(el('div', '', '<b>' + g.label + '</b><small>' + p + '/' + g.need + ' · награда ' + g.reward + ' лв</small>' + UI.bar(g.need ? p / g.need * 100 : 0, '#22c55e')));
-      row.appendChild(UI.btn(g.claimed ? 'Взето ✓' : 'Вземи ' + g.reward + ' лв', p >= g.need && !g.claimed ? 'primary small' : 'small', () => { V5.claimGoal(i); UI.biz(); }, g.claimed || p < g.need));
+      row.appendChild(el('div', '', '<b>' + g.label + '</b><small>' + p + '/' + g.need + ' · награда ' + g.reward + ' €</small>' + UI.bar(g.need ? p / g.need * 100 : 0, '#22c55e')));
+      row.appendChild(UI.btn(g.claimed ? 'Взето ✓' : 'Вземи ' + g.reward + ' €', p >= g.need && !g.claimed ? 'primary small' : 'small', () => { V5.claimGoal(i); UI.biz(); }, g.claimed || p < g.need));
       body.appendChild(row);
     });
     // титла, активи и банка (от стария бизнес център)
     const lvl = Ledger.titleLevel();
-    body.appendChild(el('h3', '', '🏆 ' + Ledger.title() + ' · нетна стойност ' + Ledger.netWorth() + ' лв'));
-    body.appendChild(el('p', 'small', '💼 Пари: ' + Save.data.money + ' лв · 📦 Стока: ' + Ledger.invValue() + ' лв · 📈 Акции: ' + (typeof Bourse !== 'undefined' ? Bourse.portfolio() : 0) + ' лв · титлата дава +' + Math.min(lvl * 2, 10) + '% цена на всичко'));
+    body.appendChild(el('h3', '', '🏆 ' + Ledger.title() + ' · нетна стойност ' + Ledger.netWorth() + ' €'));
+    body.appendChild(el('p', 'small', '💼 Пари: ' + Save.data.money + ' € · 📦 Стока: ' + Ledger.invValue() + ' € · 📈 Акции: ' + (typeof Bourse !== 'undefined' ? Bourse.portfolio() : 0) + ' € · титлата дава +' + Math.min(lvl * 2, 10) + '% цена на всичко'));
     body.appendChild(el('h3', '', '🏦 Банка „Дядо Панда“'));
     const loan = Save.data.loan, ratePct = Math.round(Academy.loanRate() * 1000) / 10;
     const daysHeld = loan.amount ? Game.day - loan.takenDay : 0;
-    body.appendChild(el('p', '', loan.amount ? 'Дълг: <b>' + loan.amount + ' лв</b> (' + daysHeld + ' дни · лихва ' + ratePct + '%/ден)' + (daysHeld >= 5 ? ' · <b style="color:#ff8a8a">ЛИХВАРЯТ ЗВЪНИ НА ПОЛИЦИЯТА!</b>' : '') : 'Нямаш дълг. Лихвата е ' + ratePct + '% на ден — заемай само за сделка с сигурна печалба.' + (Academy.loanRate() < 0.02 ? ' (облекчена от курс Финанси)' : '')));
+    body.appendChild(el('p', '', loan.amount ? 'Дълг: <b>' + loan.amount + ' €</b> (' + daysHeld + ' дни · лихва ' + ratePct + '%/ден)' + (daysHeld >= 5 ? ' · <b style="color:#ff8a8a">ЛИХВАРЯТ ЗВЪНИ НА ПОЛИЦИЯТА!</b>' : '') : 'Нямаш дълг. Лихвата е ' + ratePct + '% на ден — заемай само за сделка с сигурна печалба.' + (Academy.loanRate() < 0.02 ? ' (облекчена от курс Финанси)' : '')));
     const brow = el('div', 'btn-row'); body.appendChild(brow);
-    [500, 1500, 5000].forEach(amt => brow.appendChild(UI.btn('Заем ' + amt + ' лв', 'primary small', () => {
+    [500, 1500, 5000].forEach(amt => brow.appendChild(UI.btn('Заем ' + amt + ' €', 'primary small', () => {
       Ledger.earn(amt, 'bank'); loan.amount += amt; loan.takenDay = Game.day; SFX.play('coin');
-      TG.notify('Банка „Дядо Панда“', 'Заем ' + amt + ' лв отпуснат. „Плащаш навреме, ти си момче. Иначе знаеш…“');
+      TG.notify('Банка „Дядо Панда“', 'Заем ' + amt + ' € отпуснат. „Плащаш навреме, ти си момче. Иначе знаеш…“');
       Save.save(); UI.biz(); UI.hud();
     }, loan.amount + amt > 8000)));
-    if (loan.amount) brow.appendChild(UI.btn('Върни ' + Math.min(loan.amount, Save.data.money) + ' лв', 'small', () => {
+    if (loan.amount) brow.appendChild(UI.btn('Върни ' + Math.min(loan.amount, Save.data.money) + ' €', 'small', () => {
       const pay = Math.min(loan.amount, Save.data.money);
-      if (!pay) { UI.toast('Нямаш стотинка за връщане.'); return; }
+      if (!pay) { UI.toast('Нямаш цент за връщане.'); return; }
       Ledger.spend(pay, 'bank'); loan.amount -= pay; loan.repaid = (loan.repaid || 0) + pay;
       if (loan.amount <= 0) { loan.amount = 0; SFX.play('levelup'); UI.toast('Дългът е изчистен! „Право момче.“ — Дядо Панда.'); }
-      else UI.toast('Върна ' + pay + ' лв. Остават ' + loan.amount + ' лв.');
+      else UI.toast('Върна ' + pay + ' € Остават ' + loan.amount + ' €');
       Save.save(); UI.biz(); UI.hud();
     }, Save.data.money < 1));
     body.appendChild(UI.btn('🧑‍🏫 Съвет от ментора', 'small', () => { V5.mentorTip(true); UI.toast('Менторът ти писа в Telegram 📱', 2800); }));
@@ -354,8 +354,17 @@ UI.settings = function (fromMenu) {
     row('🖼 Качество на графиката', { auto: 'Авто', high: 'Високо', low: 'Ниско (бързо)' }[st.quality], () => {
       st.quality = st.quality === 'auto' ? 'high' : st.quality === 'high' ? 'low' : 'auto';
       if (typeof Render !== 'undefined' && Render.applyQuality) Render.applyQuality();
+      if (typeof R3D !== 'undefined' && R3D.applyQuality) R3D.applyQuality();
       Save.save(); UI.settings(fromMenu);
     });
+    // v6.0: изглед 3D първо лице / 2D отгоре + чувствителност на погледа
+    const has3d = typeof R3D !== 'undefined' && (R3D.ready || !R3D.failed);
+    row('🎮 Изглед', (st.view3d !== false ? '3D първо лице' : '2D отгоре') + (has3d ? '' : ' (3D не е наличен)'), () => {
+      st.view3d = st.view3d === false; Save.save();
+      if (typeof R3D !== 'undefined') R3D.setEnabled(st.view3d);
+      UI.settings(fromMenu);
+    });
+    row('🖱 Чувствителност на погледа', { 0.5: 'Ниска', 1: 'Нормална', 1.6: 'Висока', 2.4: 'Много висока' }[st.lookSens || 1] || 'Нормална', () => { st.lookSens = st.lookSens === 0.5 ? 1 : st.lookSens === 1 || !st.lookSens ? 1.6 : st.lookSens === 1.6 ? 2.4 : 0.5; Save.save(); UI.settings(fromMenu); });
     row('🧑‍🏫 Менторски съвети', st.mentor ? 'Включени' : 'Изключени', () => { st.mentor = !st.mentor; Save.save(); UI.settings(fromMenu); });
     row('🔔 Известия (по подразбиране: малко)', { all: 'Включени', less: 'По-малко', off: 'Само важни' }[st.notify || 'less'], () => {
       st.notify = st.notify === 'all' || !st.notify ? 'less' : st.notify === 'less' ? 'off' : 'all';
@@ -385,10 +394,10 @@ UI.settings = function (fromMenu) {
   });
 };
 UI.credits = function () {
-  UI.openPanel('credits', '🏆 ИГРАЧКОВИЯТ БОС 4 — v5.8', body => {
-    body.appendChild(el('div', 'with-spr', Sprites.img('cert', 'big') + '<div><b>v5.8 „Фиксирани обучения“</b><small>Обученията вече стоят фиксирани спрямо екрана и не пречат на играта: картата на интерактивното обучение е на едно и също място с еднакъв размер във всяка стъпка (и при шофиране не се свива), бутоните са винаги долу в нея, уводът е с фиксирана карта, а главите „Как се играе“ и ловният курс са във фиксиран панел със скрол вътре. Преди това v5.7 „Фиксирани текстове и трафик по платна“: Всички изскачащи текстове излизат на едно и също място горе в средата, в прозорец с еднакъв размер, и не пречат на играта. Известията са много по-малко — само важните; човек на пътя казва нещо само веднъж на ден. Трафикът е фиксиран точно по платната с дясно движение: колите не криволичат, завоите в кръстовището са по дъга към правилното платно, спират на стоп-линията преди пешеходната пътека и тръгват плавно. Преди това v5.6 „Реалистичен град“: градът вече не изглежда евтино: естествени приглушени цветове, трева с петна и суха земя, асфалт с пукнатини, кръпки и износена маркировка, тротоари с плочки и бордюри, вода с пяна по брега и тръстика, сгради с керемиди, витрини, первази и климатици, слоести корони на дърветата, коли с обем, тъмни стъкла и врати, премиум стъклен UI. Паркираните коли са само 8 на логични места (бяха 21). Поправени гличове: плочки без фон, коли/хора/дървета в грешен ред, светофар без пауза, телепорт при завой, застъпващи се коли, NPC заклещени в стени, камера извън картата, дълъг prompt извън телефона. Преди това v5.5: лов 2.0 с zoom, гориво и бензиностанция, риболов по килограм, по-трудна икономика. Обучение в 10 етапа/34 стъпки.</small></div>'));
+  UI.openPanel('credits', '🏆 ИГРАЧКОВИЯТ БОС 4 — v6.1', body => {
+    body.appendChild(el('div', 'with-spr', Sprites.img('cert', 'big') + '<div><b>v6.1 „3D, евро и честен труд“</b> — валутата вече е EUR навсякъде, парите се изкарват по-трудно (реклами, награди, лов/риба/дърва, разходи), цехът произвежда само с резервирани суровини и платен производствен разход, 3D моделите са детайлни. Сейфът се пази изцяло. Преди това <b>v6.0 „3D първо лице + структуриран инвентар“</b><small>Играта вече се играе в 3D от първо лице (мишка за поглед, WASD за движение; на телефон — джойстик и плъзгане), с нов структуриран инвентар: категории, търсене, подредба и детайли за всеки предмет. Цялата логика, икономика и сейфовете остават както в предишните версии, а 2D изгледът е запазен като опция. <br><br><b>v5.8 „Фиксирани обучения“</b> — Обученията вече стоят фиксирани спрямо екрана и не пречат на играта: картата на интерактивното обучение е на едно и също място с еднакъв размер във всяка стъпка (и при шофиране не се свива), бутоните са винаги долу в нея, уводът е с фиксирана карта, а главите „Как се играе“ и ловният курс са във фиксиран панел със скрол вътре. Преди това v5.7 „Фиксирани текстове и трафик по платна“: Всички изскачащи текстове излизат на едно и също място горе в средата, в прозорец с еднакъв размер, и не пречат на играта. Известията са много по-малко — само важните; човек на пътя казва нещо само веднъж на ден. Трафикът е фиксиран точно по платната с дясно движение: колите не криволичат, завоите в кръстовището са по дъга към правилното платно, спират на стоп-линията преди пешеходната пътека и тръгват плавно. Преди това v5.6 „Реалистичен град“: градът вече не изглежда евтино: естествени приглушени цветове, трева с петна и суха земя, асфалт с пукнатини, кръпки и износена маркировка, тротоари с плочки и бордюри, вода с пяна по брега и тръстика, сгради с керемиди, витрини, первази и климатици, слоести корони на дърветата, коли с обем, тъмни стъкла и врати, премиум стъклен UI. Паркираните коли са само 8 на логични места (бяха 21). Поправени гличове: плочки без фон, коли/хора/дървета в грешен ред, светофар без пауза, телепорт при завой, застъпващи се коли, NPC заклещени в стени, камера извън картата, дълъг prompt извън телефона. Преди това v5.5: лов 2.0 с zoom, гориво и бензиностанция, риболов по килограм, по-трудна икономика. Обучение в 10 етапа/34 стъпки.</small></div>'));
     body.appendChild(el('p', '', 'Игра, която учи на реален бизнес и труд: марж, паричен поток, ROAS/CAC, склад, качество, преговори и дисциплина — с хумор и без скука.'));
     body.appendChild(el('p', 'small muted', 'Всичко в играта е фикция и пародия. „Специалните стоки“, полицията и дилърът Чочо са измислени и не описват реални хора, стоки или дейности.'));
-    body.appendChild(el('p', 'small muted', 'Версия: v5.8 · Ванилия HTML/CSS/JS · Canvas спрайтове, без външни файлове · 3 профила + autosave · PWA (може да се инсталира на телефон).'));
+    body.appendChild(el('p', 'small muted', 'Версия: v6.1 · Ванилия HTML/CSS/JS · Canvas спрайтове, без външни файлове · 3 профила + autosave · PWA (може да се инсталира на телефон).'));
   });
 };

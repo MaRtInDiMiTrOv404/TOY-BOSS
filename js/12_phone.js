@@ -37,8 +37,8 @@ const StreetMeet = {
     const m = { id: Date.now() + Math.random(), type: 'street', name: choice(BUYER_NAMES) + (Math.random() < 0.3 ? ' „' + choice(['Рибата', 'Кольо-Тихия', 'Бай Чифта', 'Съняка', 'Големия'] ) + '“' : ''), item, qty, unit, place: choice(STREET_SPOTS), price, expire: d.playtime + rand(220, 340), status: 'new', map: 'town' };
     d.msgs.msgr.unshift(m); d.msgs.msgr = d.msgs.msgr.slice(0, 12);
     d.msgs.unread++;
-    TG.notify('Улицата', m.name + ': „Търся ' + Economy.itemName(item) + ' ×' + qty + '. ' + m.place[2] + '. Имам ' + price + ' лв готови (' + unit + ' лв/бр). Не се проточвай.“', false,
-      { toast: '📱 Улицата: клиент иска ' + Economy.itemName(item) + ' ×' + qty + ' за ' + price + ' лв — Telegram → Приеми/Откажи', priority: 2, group: 'street' });
+    TG.notify('Улицата', m.name + ': „Търся ' + Economy.itemName(item) + ' ×' + qty + '. ' + m.place[2] + '. Имам ' + price + ' € готови (' + unit + ' €/бр). Не се проточвай.“', false,
+      { toast: '📱 Улицата: клиент иска ' + Economy.itemName(item) + ' ×' + qty + ' за ' + price + ' € — Telegram → Приеми/Откажи', priority: 2, group: 'street' });
     SFX.play('msg');
     Save.news('Клиент по Телеграм за ' + Economy.itemName(item) + '.');
     Save.save(); UI.hud();
@@ -71,7 +71,7 @@ const TG = {
 const Phone = {
   view: null, thread: null,
   open() {
-    if (!Save.data.owned.phone) { UI.toast('Нямаш телефон. Купи го от магазина (150 лв).'); return; }
+    if (!Save.data.owned.phone) { UI.toast('Нямаш телефон. Купи го от магазина (150 €).'); return; }
     Save.data.msgs.unread = 0; UI.hud();
     this.view = null; this.thread = null;
     this.paint();
@@ -132,7 +132,7 @@ const Phone = {
         for (const m of street) {
           const left = Math.max(0, Math.round(m.expire - Save.data.playtime));
           const r = el('div', 'chat-row' + (m.status === 'new' ? ' hot' : ''));
-          r.appendChild(el('div', 'chat-info', '<b>' + esc(m.name) + '</b><small>' + Economy.itemName(m.item) + ' ×' + (m.qty || 1) + ' · ' + m.price + ' лв · ' + m.place[2] + (m.status === 'new' ? ' · ' + left + 'с' : m.status === 'accepted' ? ' · ОТИДИ! ' + left + 'с' : ' · ✔ сделка') + '</small>'));
+          r.appendChild(el('div', 'chat-info', '<b>' + esc(m.name) + '</b><small>' + Economy.itemName(m.item) + ' ×' + (m.qty || 1) + ' · ' + m.price + ' € · ' + m.place[2] + (m.status === 'new' ? ' · ' + left + 'с' : m.status === 'accepted' ? ' · ОТИДИ! ' + left + 'с' : ' · ✔ сделка') + '</small>'));
           if (m.status === 'new') { r.appendChild(UI.btn('Приеми', 'primary small', () => { Phone.accept(m.id); app.openTgThread('Улицата'); }, false)); r.appendChild(UI.btn('Откажи', 'small', () => { m.status = 'expired'; if (Save.data.street) Save.data.street.declined++; Save.save(); app.openTgThread('Улицата'); }, false)); }
           else if (m.status === 'accepted') r.appendChild(UI.btn('Мястото 📍', 'small', () => { UI.toast('📍 ' + m.place[2] + ' — златният кръг на миникартата клатушка. ' + left + ' сек остават.', 4200); }));
           list.appendChild(r);

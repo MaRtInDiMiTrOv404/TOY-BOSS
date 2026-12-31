@@ -23,39 +23,39 @@ const AMMO = {
   bullets22: { n: 'Патрони .22 LR', pack: 20, price: 48, icon: '🔩' },
   bullets308: { n: 'Патрони .308', pack: 10, price: 95, icon: '🔩' },
 };
-// need = минимална сила на оръжието; kg = средно тегло; price = лв/кг; size = размер на екрана
+// need = минимална сила на оръжието; kg = средно тегло; price = €/кг; size = размер на екрана
 const SPECIES = [
-  { id: 'sparrow', n: 'Врабче', icon: '🐦', kind: 'bird', need: 1, kg: 0.03, price: 130, size: 0.035, speed: 0.55, col: '#8a6a4a', w: 10 },
-  { id: 'quail', n: 'Пъдпъдък', icon: '🐦', kind: 'bird', need: 1, kg: 0.12, price: 78, size: 0.045, speed: 0.7, col: '#a8895a', w: 5 },
-  { id: 'dove', n: 'Гугутка', icon: '🕊', kind: 'bird', need: 1, kg: 0.18, price: 58, size: 0.055, speed: 0.5, col: '#c9b8a8', w: 8 },
-  { id: 'magpie', n: 'Сврака', icon: '🐦', kind: 'bird', need: 1, kg: 0.22, price: 39, size: 0.06, speed: 0.62, col: '#2b2b33', w: 5 },
-  { id: 'pigeon', n: 'Гълъб', icon: '🕊', kind: 'bird', need: 1, kg: 0.32, price: 46, size: 0.065, speed: 0.58, col: '#7a8699', w: 8 },
-  { id: 'crow', n: 'Врана', icon: '🐦', kind: 'bird', need: 2, kg: 0.5, price: 26, size: 0.075, speed: 0.52, col: '#1f2430', w: 4 },
-  { id: 'woodpigeon', n: 'Гривяк', icon: '🕊', kind: 'bird', need: 2, kg: 0.45, price: 52, size: 0.075, speed: 0.6, col: '#5a6b7d', w: 6 },
-  { id: 'pheasant', n: 'Фазан', icon: '🦚', kind: 'bird', need: 2, kg: 1.2, price: 29, size: 0.09, speed: 0.48, col: '#b45309', w: 5 },
-  { id: 'duck', n: 'Патица', icon: '🦆', kind: 'bird', need: 3, kg: 1.1, price: 26, size: 0.085, speed: 0.66, col: '#2f7a5c', w: 4 },
-  { id: 'goose', n: 'Гъска', icon: '🪿', kind: 'bird', need: 4, kg: 3, price: 23, size: 0.11, speed: 0.5, col: '#e5e0d5', w: 3 },
-  { id: 'hare', n: 'Заек', icon: '🐇', kind: 'game', need: 4, kg: 3.5, price: 12, size: 0.09, speed: 0.85, col: '#9a7b5a', w: 7 },
-  { id: 'fox', n: 'Лисица', icon: '🦊', kind: 'game', need: 4, kg: 6, price: 14, size: 0.12, speed: 0.7, col: '#d2691e', w: 6 },
-  { id: 'badger', n: 'Язовец', icon: '🦡', kind: 'game', need: 5, kg: 9, price: 10, size: 0.12, speed: 0.45, col: '#6b7280', w: 4 },
-  { id: 'roe', n: 'Сърна', icon: '🦌', kind: 'game', need: 6, kg: 22, price: 13, size: 0.17, speed: 0.75, col: '#a06a3a', w: 5 },
-  { id: 'wolf', n: 'Вълк', icon: '🐺', kind: 'game', need: 7, kg: 35, price: 16, size: 0.18, speed: 0.8, col: '#5a6068', w: 3 },
-  { id: 'mouflon', n: 'Муфлон', icon: '🐏', kind: 'game', need: 7, kg: 45, price: 10, size: 0.19, speed: 0.6, col: '#7a5a3a', w: 3 },
-  { id: 'boar', n: 'Дива свиня', icon: '🐗', kind: 'game', need: 8, kg: 65, price: 9, size: 0.2, speed: 0.65, col: '#4a3a30', w: 4 },
-  { id: 'deer', n: 'Елен', icon: '🦌', kind: 'game', need: 9, kg: 110, price: 12, size: 0.24, speed: 0.7, col: '#8a5a33', w: 3 },
+  { id: 'sparrow', n: 'Врабче', icon: '🐦', kind: 'bird', need: 1, kg: 0.03, price: 98, size: 0.035, speed: 0.55, col: '#8a6a4a', w: 10 },
+  { id: 'quail', n: 'Пъдпъдък', icon: '🐦', kind: 'bird', need: 1, kg: 0.12, price: 58, size: 0.045, speed: 0.7, col: '#a8895a', w: 5 },
+  { id: 'dove', n: 'Гугутка', icon: '🕊', kind: 'bird', need: 1, kg: 0.18, price: 44, size: 0.055, speed: 0.5, col: '#c9b8a8', w: 8 },
+  { id: 'magpie', n: 'Сврака', icon: '🐦', kind: 'bird', need: 1, kg: 0.22, price: 29, size: 0.06, speed: 0.62, col: '#2b2b33', w: 5 },
+  { id: 'pigeon', n: 'Гълъб', icon: '🕊', kind: 'bird', need: 1, kg: 0.32, price: 34, size: 0.065, speed: 0.58, col: '#7a8699', w: 8 },
+  { id: 'crow', n: 'Врана', icon: '🐦', kind: 'bird', need: 2, kg: 0.5, price: 20, size: 0.075, speed: 0.52, col: '#1f2430', w: 4 },
+  { id: 'woodpigeon', n: 'Гривяк', icon: '🕊', kind: 'bird', need: 2, kg: 0.45, price: 39, size: 0.075, speed: 0.6, col: '#5a6b7d', w: 6 },
+  { id: 'pheasant', n: 'Фазан', icon: '🦚', kind: 'bird', need: 2, kg: 1.2, price: 22, size: 0.09, speed: 0.48, col: '#b45309', w: 5 },
+  { id: 'duck', n: 'Патица', icon: '🦆', kind: 'bird', need: 3, kg: 1.1, price: 20, size: 0.085, speed: 0.66, col: '#2f7a5c', w: 4 },
+  { id: 'goose', n: 'Гъска', icon: '🪿', kind: 'bird', need: 4, kg: 3, price: 17, size: 0.11, speed: 0.5, col: '#e5e0d5', w: 3 },
+  { id: 'hare', n: 'Заек', icon: '🐇', kind: 'game', need: 4, kg: 3.5, price: 9, size: 0.09, speed: 0.85, col: '#9a7b5a', w: 7 },
+  { id: 'fox', n: 'Лисица', icon: '🦊', kind: 'game', need: 4, kg: 6, price: 10, size: 0.12, speed: 0.7, col: '#d2691e', w: 6 },
+  { id: 'badger', n: 'Язовец', icon: '🦡', kind: 'game', need: 5, kg: 9, price: 8, size: 0.12, speed: 0.45, col: '#6b7280', w: 4 },
+  { id: 'roe', n: 'Сърна', icon: '🦌', kind: 'game', need: 6, kg: 22, price: 10, size: 0.17, speed: 0.75, col: '#a06a3a', w: 5 },
+  { id: 'wolf', n: 'Вълк', icon: '🐺', kind: 'game', need: 7, kg: 35, price: 12, size: 0.18, speed: 0.8, col: '#5a6068', w: 3 },
+  { id: 'mouflon', n: 'Муфлон', icon: '🐏', kind: 'game', need: 7, kg: 45, price: 8, size: 0.19, speed: 0.6, col: '#7a5a3a', w: 3 },
+  { id: 'boar', n: 'Дива свиня', icon: '🐗', kind: 'game', need: 8, kg: 65, price: 7, size: 0.2, speed: 0.65, col: '#4a3a30', w: 4 },
+  { id: 'deer', n: 'Елен', icon: '🦌', kind: 'game', need: 9, kg: 110, price: 9, size: 0.24, speed: 0.7, col: '#8a5a33', w: 3 },
 ];
 const HUNT_COURSE = {
   price: 450, pass: 70,
   lessons: [
     { t: 'Безопасност на първо място', txt: 'Оръжието винаги се смята за заредено. Цевта никога не сочи към човек, пръстът е извън спусъка до изстрела, а зад целта трябва да е чисто. В гората се стреля само по ясно разпознат дивеч.', q: 'Кое е първото правило?', opts: ['Стреляй бързо', 'Цевта никога към човек, пръст извън спусъка', 'Зареждай вкъщи'], a: 1 },
     { t: 'Кое оръжие за кой дивеч', txt: 'Въздушната пушка е за дребни птици. Гладкоцевната (ИЖ-27 и др.) е за птици, заек, лисица и язовец. Карабината е за едър дивеч: сърна, дива свиня, елен. Слабо оръжие срещу голямо животно само го плаши.', q: 'С какво се ловува елен?', opts: ['Въздушна пушка', 'Карабина .308', 'Прашка'], a: 1 },
-    { t: 'Уловът се продава по килограм', txt: 'Изкупувачът плаща тегло × цена за килограм според вида. Лисица ~6 кг × 14 лв = ~84 лв. Елен ~110 кг × 12 лв = ~1320 лв. Патроните са разход — смятай, преди да стреляш.', q: 'Лисица 6 кг по 14 лв/кг е…', opts: ['20 лв', '84 лв', '62 лв'], a: 1 },
+    { t: 'Уловът се продава по килограм', txt: 'Изкупувачът плаща тегло × цена за килограм според вида. Лисица ~6 кг × 14 € = ~84 € Елен ~110 кг × 12 € = ~1320 € Патроните са разход — смятай, преди да стреляш.', q: 'Лисица 6 кг по 14 €/кг е…', opts: ['20 €', '84 €', '62 €'], a: 1 },
   ],
   test: [
     { q: 'Кога се слага пръст на спусъка?', opts: ['Винаги', 'Само в момента на изстрела', 'При носене'], a: 1 },
     { q: 'Въздушна пушка срещу елен?', opts: ['Става отблизо', 'Не върши работа — трябва карабина', 'Става с много чашки'], a: 1 },
     { q: 'ИЖ-27 е…', opts: ['Карабина', 'Гладкоцевна двуцевка 12 кал.', 'Въздушна пушка'], a: 1 },
-    { q: 'Сърна 22 кг по 13 лв/кг = ?', opts: ['42 лв', '286 лв', '440 лв'], a: 1 },
+    { q: 'Сърна 22 кг по 13 €/кг = ?', opts: ['42 €', '286 €', '440 €'], a: 1 },
     { q: 'Преди изстрел проверяваш…', opts: ['Само целта', 'Целта и какво има зад нея', 'Нищо'], a: 1 },
     { q: 'Ловното оръжие се купува…', opts: ['Свободно от всеки', 'След ловен курс със сертификат', 'Само онлайн'], a: 1 },
   ],
@@ -77,8 +77,8 @@ const Hunt = {
     const w = this.weapon(id), d = this.D();
     if (!w) return { ok: false, msg: 'Няма такова оръжие.' };
     if (d.weapons[id]) return { ok: false, msg: 'Вече имаш ' + w.n + '.' };
-    if (this.locked(w)) return { ok: false, msg: '🔒 ' + w.n + ' иска ловен курс със сертификат. Курсът е тук при бай Пушка (450 лв, уроци + тест).' };
-    if (Save.data.money < w.price) return { ok: false, msg: 'Нямаш достатъчно пари: трябват ' + w.price + ' лв.' };
+    if (this.locked(w)) return { ok: false, msg: '🔒 ' + w.n + ' иска ловен курс със сертификат. Курсът е тук при бай Пушка (450 €, уроци + тест).' };
+    if (Save.data.money < w.price) return { ok: false, msg: 'Нямаш достатъчно пари: трябват ' + w.price + ' €' };
     Ledger.spend(w.price, 'shop');
     d.weapons[id] = true;
     const starter = AMMO[w.ammo].pack;
@@ -89,7 +89,7 @@ const Hunt = {
   buyAmmo(id) {
     const a = AMMO[id], d = this.D();
     if (!a) return { ok: false, msg: 'Няма такива боеприпаси.' };
-    if (Save.data.money < a.price) return { ok: false, msg: 'Нямаш достатъчно пари: трябват ' + a.price + ' лв.' };
+    if (Save.data.money < a.price) return { ok: false, msg: 'Нямаш достатъчно пари: трябват ' + a.price + ' €' };
     Ledger.spend(a.price, 'shop');
     d.ammo[id] += a.pack;
     Save.save(); UI.hud();
@@ -99,7 +99,7 @@ const Hunt = {
     const d = this.D();
     if (d.course.cert) return { ok: false, msg: 'Вече имаш ловен сертификат ✓' };
     if (d.course.enrolled) return { ok: true, msg: 'Вече си записан — продължи уроците.' };
-    if (Save.data.money < HUNT_COURSE.price) return { ok: false, msg: 'Нямаш достатъчно пари: курсът е ' + HUNT_COURSE.price + ' лв.' };
+    if (Save.data.money < HUNT_COURSE.price) return { ok: false, msg: 'Нямаш достатъчно пари: курсът е ' + HUNT_COURSE.price + ' €' };
     Ledger.spend(HUNT_COURSE.price, 'courses');
     d.course.enrolled = true;
     Save.save(); UI.hud();
@@ -108,7 +108,7 @@ const Hunt = {
   completeLesson(i, answer) {
     const d = this.D(), l = HUNT_COURSE.lessons[i];
     if (!l) return { ok: false, msg: 'Няма такъв урок.' };
-    if (!d.course.enrolled) return { ok: false, msg: 'Първо се запиши за курса (450 лв).' };
+    if (!d.course.enrolled) return { ok: false, msg: 'Първо се запиши за курса (450 €).' };
     if (i > 0 && !d.course.lessons[i - 1]) return { ok: false, msg: 'Уроците са по ред — първо урок ' + i + '.' };
     if (answer !== l.a) return { ok: false, msg: 'Грешен отговор — прочети урока пак.' };
     d.course.lessons[i] = true;
@@ -159,7 +159,7 @@ const Hunt = {
     d.stats.soldValue += sum;
     Ledger.earn(sum, 'farm');
     Save.save(); UI.hud();
-    return { ok: true, n: items.length, kg, sum, msg: 'Продадено: ' + items.length + ' бр., ' + kg + ' кг = +' + sum + ' лв.' };
+    return { ok: true, n: items.length, kg, sum, msg: 'Продадено: ' + items.length + ' бр., ' + kg + ' кг = +' + sum + ' €' };
   },
   // ---------- first-person лов ----------
   poolFor(w) {
@@ -192,7 +192,7 @@ const Hunt = {
   },
   start(weaponId) {
     const owned = this.ownedWeapons();
-    if (!owned.length) return { ok: false, msg: 'Нямаш оръжие. Въздушна пушка се купува в магазина 🔫 ОРЪЖИЯ (югоизток до автосалона), от 240 лв.' };
+    if (!owned.length) return { ok: false, msg: 'Нямаш оръжие. Въздушна пушка се купува в магазина 🔫 ОРЪЖИЯ (югоизток до автосалона), от 240 €' };
     const w = this.weapon(weaponId) && this.D().weapons[weaponId] ? this.weapon(weaponId) : owned[owned.length - 1];
     this.weaponId = w.id;
     this.active = true; this.view = 0; this.animals = []; this.spawnT = 0.4; this.reloadT = 0; this.recoil = 0;
@@ -287,7 +287,7 @@ const Hunt = {
         best.a.state = 'hit'; best.a.t = 0;
         d.stats.hits++;
         const item = this.addCatch(sp.id);
-        this.msg = sp.icon + ' ' + sp.n + ': ' + item.kg + ' кг × ' + item.price + ' лв/кг = ' + item.value + ' лв (в раницата)';
+        this.msg = sp.icon + ' ' + sp.n + ': ' + item.kg + ' кг × ' + item.price + ' €/кг = ' + item.value + ' € (в раницата)';
         this.msgT = 3;
         result = { ok: true, catch: item, msg: this.msg };
       }
@@ -493,7 +493,7 @@ const Hunt = {
     const w = this.weapon(this.weaponId), d = this.D();
     if (w) {
       this._dom.info.innerHTML = '<b>' + w.icon + ' ' + esc(w.n) + '</b><span>Патрони: ' + (this.mag[w.id] || 0) + '/' + w.mag +
-        ' · резерв ' + d.ammo[w.ammo] + '</span><span>🦌 Улов: ' + d.catch.length + ' бр. · ' + this.catchKg() + ' кг · ~' + this.catchValue() + ' лв</span>';
+        ' · резерв ' + d.ammo[w.ammo] + '</span><span>🦌 Улов: ' + d.catch.length + ' бр. · ' + this.catchKg() + ' кг · ~' + this.catchValue() + ' €</span>';
     }
     this._dom.msg.textContent = this.msg || '';
     this._dom.msg.classList.toggle('hidden', !this.msg);
@@ -511,11 +511,11 @@ function mainGoals54() {
   const d = Hunt.D(), nw = Ledger.netWorth();
   const nextTitle = Ledger.TITLE.find(t => nw < t[0]);
   const list = [
-    { icon: '👑', label: nextTitle ? 'Следваща титла „' + nextTitle[1] + '“' : 'Най-високата титла е твоя', cur: nw, need: nextTitle ? nextTitle[0] : nw, fmt: v => UI.fmt(v) + ' лв нетна стойност' },
+    { icon: '👑', label: nextTitle ? 'Следваща титла „' + nextTitle[1] + '“' : 'Най-високата титла е твоя', cur: nw, need: nextTitle ? nextTitle[0] : nw, fmt: v => UI.fmt(v) + ' € нетна стойност' },
     { icon: '🎯', label: 'Купи въздушна пушка (магазин 🔫 ОРЪЖИЯ)', cur: Hunt.ownedWeapons().some(w => w.cls === 'air') ? 1 : 0, need: 1 },
     { icon: '🦌', label: 'Първи улов на лов (гората, бай Ловчо)', cur: Math.min(1, d.stats.caught), need: 1 },
-    { icon: '🎓', label: 'Ловен курс със сертификат (450 лв при бай Пушка)', cur: d.course.cert ? 1 : 0, need: 1 },
-    { icon: '⚖️', label: 'Продай дивеч за 1000 лв общо', cur: Math.min(1000, d.stats.soldValue), need: 1000, fmt: v => UI.fmt(v) + ' лв' },
+    { icon: '🎓', label: 'Ловен курс със сертификат (450 € при бай Пушка)', cur: d.course.cert ? 1 : 0, need: 1 },
+    { icon: '⚖️', label: 'Продай дивеч за 1000 € общо', cur: Math.min(1000, d.stats.soldValue), need: 1000, fmt: v => UI.fmt(v) + ' €' },
     { icon: '🏭', label: 'Собствен/нает цех за играчки', cur: (Save.data.factory.owned || Save.data.factory.rented) ? 1 : 0, need: 1 },
     { icon: '🎓', label: 'Сертификати от Академията: 4', cur: Math.min(4, (Save.data.academy.certs || []).length), need: 4 },
   ];
@@ -530,8 +530,8 @@ UI.goals = function () {
       const prog = V5.goalProgress(g), done = prog >= g.need;
       const row = el('div', 'client');
       row.appendChild(el('div', '', '<b>' + (g.claimed ? '✓ ' : done ? '🎯 ' : '') + esc(g.label) + '</b><small>' +
-        Math.min(prog, g.need) + '/' + g.need + ' · награда ' + g.reward + ' лв</small>' + UI.bar(g.need ? prog / g.need * 100 : 0, done ? '#22c55e' : '#f59e0b')));
-      row.appendChild(UI.btn(g.claimed ? 'Взето ✓' : 'Вземи ' + g.reward + ' лв', done && !g.claimed ? 'primary small' : 'small',
+        Math.min(prog, g.need) + '/' + g.need + ' · награда ' + g.reward + ' €</small>' + UI.bar(g.need ? prog / g.need * 100 : 0, done ? '#22c55e' : '#f59e0b')));
+      row.appendChild(UI.btn(g.claimed ? 'Взето ✓' : 'Вземи ' + g.reward + ' €', done && !g.claimed ? 'primary small' : 'small',
         () => { V5.claimGoal(i); UI.goals(); }, !(done && !g.claimed)));
       body.appendChild(row);
     });
@@ -540,8 +540,8 @@ UI.goals = function () {
       body.appendChild(el('h3', '', '🏆 Седмична цел'));
       const row = el('div', 'client');
       row.appendChild(el('div', '', '<b>' + esc(def.label) + '</b><small>' + (def.fmt ? def.fmt(prog) : Math.floor(prog)) + '/' + def.need +
-        ' · награда ' + def.reward + ' лв</small>' + UI.bar(def.need ? prog / def.need * 100 : 0, '#f59e0b')));
-      row.appendChild(UI.btn(ch.claimed ? 'Взето ✓' : 'Вземи ' + def.reward + ' лв', prog >= def.need && !ch.claimed ? 'primary small' : 'small',
+        ' · награда ' + def.reward + ' €</small>' + UI.bar(def.need ? prog / def.need * 100 : 0, '#f59e0b')));
+      row.appendChild(UI.btn(ch.claimed ? 'Взето ✓' : 'Вземи ' + def.reward + ' €', prog >= def.need && !ch.claimed ? 'primary small' : 'small',
         () => { V51.claimChallenge(); UI.goals(); }, ch.claimed || prog < def.need));
       body.appendChild(row);
     }
@@ -574,17 +574,17 @@ function catchRows54(body, back) {
     body.appendChild(el('p', 'muted', 'Нямаш улов. Ловът е в гората при бай Ловчо (табела 🦌 ЛОВ) — трябва ти оръжие и боеприпаси.'));
     return;
   }
-  body.appendChild(el('p', '', '⚖️ Улов в раницата: <b>' + list.length + ' бр. · ' + Hunt.catchKg() + ' кг · общо ' + Hunt.catchValue() + ' лв</b>'));
+  body.appendChild(el('p', '', '⚖️ Улов в раницата: <b>' + list.length + ' бр. · ' + Hunt.catchKg() + ' кг · общо ' + Hunt.catchValue() + ' €</b>'));
   list.forEach((c, i) => {
     const sp = Hunt.species(c.sp) || { icon: '🦌', n: c.sp };
     const row = el('div', 'client');
-    row.appendChild(el('div', '', '<b>' + sp.icon + ' ' + esc(sp.n) + '</b><small>' + c.kg + ' кг × ' + c.price + ' лв/кг = <b>' + c.value + ' лв</b> · ден ' + c.day + '</small>'));
-    row.appendChild(UI.btn('Продай ' + c.value + ' лв', 'primary small', () => {
+    row.appendChild(el('div', '', '<b>' + sp.icon + ' ' + esc(sp.n) + '</b><small>' + c.kg + ' кг × ' + c.price + ' €/кг = <b>' + c.value + ' €</b> · ден ' + c.day + '</small>'));
+    row.appendChild(UI.btn('Продай ' + c.value + ' €', 'primary small', () => {
       const r = Hunt.sellCatch(i); UI.toast(r.msg); back();
     }));
     body.appendChild(row);
   });
-  body.appendChild(UI.btn('⚖️ Продай ВСИЧКИЯ улов (' + Hunt.catchValue() + ' лв)', 'primary', () => {
+  body.appendChild(UI.btn('⚖️ Продай ВСИЧКИЯ улов (' + Hunt.catchValue() + ' €)', 'primary', () => {
     const r = Hunt.sellCatch(); UI.toast('🎯 ' + r.msg); back();
   }));
 }
@@ -593,11 +593,11 @@ UI.gunshop = function () {
   this.openPanel('gunshop', '🔫 Магазин за оръжия „Точен изстрел“', body => {
     body.appendChild(el('p', 'muted', 'Бай Пушка: „Въздушните са свободни. Ловните искат курс със сертификат — така е по закон и по акъл.“'));
     const courseRow = el('div', 'client');
-    courseRow.appendChild(el('div', '', '<b>🎓 Ловен курс — ' + HUNT_COURSE.price + ' лв</b><small>' +
+    courseRow.appendChild(el('div', '', '<b>🎓 Ловен курс — ' + HUNT_COURSE.price + ' €</b><small>' +
       (d.course.cert ? 'Сертификат ✓ — ловните оръжия са отключени.' :
         d.course.enrolled ? 'Записан: уроци ' + HUNT_COURSE.lessons.filter((l, i) => d.course.lessons[i]).length + '/3' + (d.course.best ? ' · най-добър тест ' + d.course.best + '%' : '') :
           '3 урока + тест (70%). Отключва гладкоцевни и карабини.') + '</small>'));
-    courseRow.appendChild(UI.btn(d.course.cert ? 'Сертификат ✓' : d.course.enrolled ? 'Продължи курса' : 'Запиши се (' + HUNT_COURSE.price + ' лв)',
+    courseRow.appendChild(UI.btn(d.course.cert ? 'Сертификат ✓' : d.course.enrolled ? 'Продължи курса' : 'Запиши се (' + HUNT_COURSE.price + ' €)',
       'primary small', () => UI.course(), d.course.cert));
     body.appendChild(courseRow);
     const huntRow = el('div', 'client');
@@ -617,7 +617,7 @@ UI.gunshop = function () {
       const a = AMMO[id];
       const row = el('div', 'client');
       row.appendChild(el('div', '', '<b>' + a.icon + ' ' + esc(a.n) + ' ×' + a.pack + '</b><small>Имаш: ' + d.ammo[id] + ' бр.</small>'));
-      row.appendChild(UI.btn('Купи ' + a.price + ' лв', 'primary small', () => {
+      row.appendChild(UI.btn('Купи ' + a.price + ' €', 'primary small', () => {
         const r = Hunt.buyAmmo(id); UI.toast(r.msg); if (r.ok) UI.gunshop();
       }, Save.data.money < a.price));
       body.appendChild(row);
@@ -631,8 +631,8 @@ function weaponRow54(w) {
   const row = el('div', 'client');
   row.appendChild(el('div', '', '<b>' + w.icon + ' ' + esc(w.n) + (owned ? ' ✓' : locked ? ' 🔒' : '') + '</b><small>' +
     esc(w.desc) + '<br>Сила ' + w.power + ' · точност ' + Math.round(w.acc * 100) + '% · магазин ' + w.mag + ' · ' + AMMO[w.ammo].n +
-    (locked ? '<br>🔒 Иска ловен курс със сертификат — курсът е горе в този магазин (300 лв).' : '') + '</small>'));
-  row.appendChild(UI.btn(owned ? 'Имаш я ✓' : locked ? '🔒 Курс първо' : 'Купи ' + UI.fmt(w.price) + ' лв',
+    (locked ? '<br>🔒 Иска ловен курс със сертификат — курсът е горе в този магазин (300 €).' : '') + '</small>'));
+  row.appendChild(UI.btn(owned ? 'Имаш я ✓' : locked ? '🔒 Курс първо' : 'Купи ' + UI.fmt(w.price) + ' €',
     owned || locked ? 'small' : 'primary small', () => {
       if (locked) { UI.course(); return; }
       const r = Hunt.buyWeapon(w.id); UI.toast(r.msg); if (r.ok) UI.gunshop();
@@ -647,9 +647,9 @@ UI.course = function () {
       body.appendChild(UI.btn('🔫 Към магазина', 'primary', () => UI.gunshop()));
       return;
     }
-    body.appendChild(el('p', 'muted', 'Цена ' + HUNT_COURSE.price + ' лв еднократно. 3 урока с въпрос след всеки + тест от 6 въпроса. Минава се с 70% (5 от 6). Повторният тест е безплатен.'));
+    body.appendChild(el('p', 'muted', 'Цена ' + HUNT_COURSE.price + ' € еднократно. 3 урока с въпрос след всеки + тест от 6 въпроса. Минава се с 70% (5 от 6). Повторният тест е безплатен.'));
     if (!d.course.enrolled) {
-      body.appendChild(UI.btn('Запиши се за ' + HUNT_COURSE.price + ' лв', 'primary', () => {
+      body.appendChild(UI.btn('Запиши се за ' + HUNT_COURSE.price + ' €', 'primary', () => {
         const r = Hunt.enroll(); UI.toast(r.msg); if (r.ok) UI.course();
       }, Save.data.money < HUNT_COURSE.price));
       return;
@@ -714,7 +714,7 @@ UI.huntHub = function () {
     body.appendChild(el('p', 'muted', '„Поляната е твоя, бос. Оглеждай се наляво-надясно, мерникът е в центъра. Уловът плащам по килограм — тегло × цена според вида.“'));
     const owned = Hunt.ownedWeapons();
     if (!owned.length) {
-      body.appendChild(el('p', '', 'Нямаш оръжие. Въздушна пушка от 240 лв се купува в града: магазин 🔫 ОРЪЖИЯ (югоизток до автосалона, маркер на миникартата).'));
+      body.appendChild(el('p', '', 'Нямаш оръжие. Въздушна пушка от 240 € се купува в града: магазин 🔫 ОРЪЖИЯ (югоизток до автосалона, маркер на миникартата).'));
     } else {
       body.appendChild(el('h3', '', '🦌 Избери оръжие и тръгвай'));
       for (const w of owned) {
@@ -725,11 +725,11 @@ UI.huntHub = function () {
         }));
         body.appendChild(row);
       }
-      body.appendChild(el('p', 'small muted', 'С въздушна: врабчета, гугутки, гълъби, гривяци, фазани. С ловна/карабина: заек, лисица (~6 кг × 22 = ~132 лв), язовец, сърна, дива свиня, елен. Слабо оръжие срещу голямо животно не върши работа.'));
+      body.appendChild(el('p', 'small muted', 'С въздушна: врабчета, гугутки, гълъби, гривяци, фазани. С ловна/карабина: заек, лисица (~6 кг × 22 = ~132 €), язовец, сърна, дива свиня, елен. Слабо оръжие срещу голямо животно не върши работа.'));
     }
     body.appendChild(el('h3', '', '⚖️ Продай улова по килограм'));
     catchRows54(body, () => UI.huntHub());
-    body.appendChild(el('p', 'small muted', 'Статистика: изстрели ' + d.stats.shots + ' · уловени ' + d.stats.caught + ' · продадено ' + d.stats.soldKg + ' кг за ' + d.stats.soldValue + ' лв.'));
+    body.appendChild(el('p', 'small muted', 'Статистика: изстрели ' + d.stats.shots + ' · уловени ' + d.stats.caught + ' · продадено ' + d.stats.soldKg + ' кг за ' + d.stats.soldValue + ' €'));
   });
 };
 // бърз достъп от раницата → „🏆 Бос“: цели, лов, магазин
@@ -753,7 +753,7 @@ if (typeof UI.tabInv === 'function') {
     if (Hunt.ownedWeapons().length || d.catch.length) {
       c.appendChild(el('h3', '', '🔫 Оръжия и улов'));
       const lines = Hunt.ownedWeapons().map(w => w.icon + ' ' + esc(w.n) + ' (боеприпаси: ' + d.ammo[w.ammo] + ')');
-      if (d.catch.length) lines.push('⚖️ Улов: ' + d.catch.length + ' бр. · ' + Hunt.catchKg() + ' кг · ~' + Hunt.catchValue() + ' лв (продава се при бай Ловчо/бай Пушка)');
+      if (d.catch.length) lines.push('⚖️ Улов: ' + d.catch.length + ' бр. · ' + Hunt.catchKg() + ' кг · ~' + Hunt.catchValue() + ' € (продава се при бай Ловчо/бай Пушка)');
       c.appendChild(el('p', 'small', lines.join('<br>')));
       const row = el('div', 'row-wrap');
       row.appendChild(UI.btn('🦌 Лов / продай улова', 'primary small', () => UI.huntHub()));

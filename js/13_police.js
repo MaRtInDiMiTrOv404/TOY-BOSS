@@ -143,10 +143,10 @@ const Police = {
         Save.data.police.heat = 10; Save.save();
         UI.toast('Изпразни ' + cnt + ' бр. в доказателствената торба. „Умен ход. Тръгвай.“'); Save.save(); UI.hud(); UI.closeAll(true); Game.state = 'play';
       }, !shady));
-      row.appendChild(UI.btn('Глоба ' + bail + ' лв („разбирам се с хората“)', 'small danger', () => {
-        if (Save.data.money < bail) { UI.toast('Нямаш ' + bail + ' лв. Полицаят се ухилва: „Тогава иди с мен.“'); Police.arrest(n, 'Не плати глобата'); return; }
+      row.appendChild(UI.btn('Глоба ' + bail + ' € („разбирам се с хората“)', 'small danger', () => {
+        if (Save.data.money < bail) { UI.toast('Нямаш ' + bail + ' €. Полицаят се ухилва: „Тогава иди с мен.“'); Police.arrest(n, 'Не плати глобата'); return; }
         Ledger.spend(bail, 'fine'); Save.data.police.heat = Math.max(0, Save.data.police.heat - 60); Save.save();
-        UI.toast('Плати ' + bail + ' лв. Никой не видя нищо. Нищо. −60% топлина.'); Save.news('Платих глоба ' + bail + ' лв на ' + n.name + '.'); UI.hud(); UI.closeAll(true); Game.state = 'play';
+        UI.toast('Плати ' + bail + ' € Никой не видя нищо. Нищо. −60% топлина.'); Save.news('Платих глоба ' + bail + ' € на ' + n.name + '.'); UI.hud(); UI.closeAll(true); Game.state = 'play';
       }, Save.data.police.heat < 20));
       row.appendChild(UI.btn('„Нищо не правя, тръгвам си“', 'small', () => {
         Save.data.police.heat = Math.max(0, Save.data.police.heat - 10); Save.save();
@@ -181,9 +181,9 @@ UI.jail = function (n, reason, confiscated) {
     if (confiscated) body.appendChild(el('p', 'reply', 'Конфискувани: ' + confiscated + ' бр. „специална стока“ (изгорени в барел).'));
     body.appendChild(el('p', 'muted', 'Арест №' + P.arrests + ' · изборът е ТВОЙ, но ти си на 6:'));
     const r1 = el('div', 'btn-row'); body.appendChild(r1);
-    r1.appendChild(UI.btn('💰 Плати парична гаранция — ' + bail + ' лв', 'primary', () => {
+    r1.appendChild(UI.btn('💰 Плати парична гаранция — ' + bail + ' €', 'primary', () => {
       Ledger.spend(bail, 'fine'); Save.data.police.jailed++;
-      SFX.play('coin'); Save.news('Излязох с гаранция ' + bail + ' лв.');
+      SFX.play('coin'); Save.news('Излязох с гаранция ' + bail + ' €');
       UI.toast('Гаранцията е платена. „Следващия път арестът струва двойно.“', 4000);
       Police.release();
     }, Save.data.money < bail));
@@ -235,9 +235,9 @@ UI.dealer = function (n) {
     const list = el('div', 'shop-list'); body.appendChild(list);
     DRUGS.forEach(d => {
       const price = Math.round(d.buy * disc);
-      const row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name with-spr', Sprites.img(d.id) + '<div><b>' + d.n + '</b><small>' + d.desc + ' Продажна цена на улицата: ~' + d.sell + ' лв. Имаш: ' + (Save.data.inv[d.id] || 0) + '</small></div>'));
-      row.appendChild(UI.btn(price + ' лв', 'primary', () => {
-        if (Save.data.money < price) { SFX.play('deny'); UI.toast('Нямаш ' + price + ' лв. „Тогава дай шишен капак. Той струва по-малко от уважението ми.“'); return; }
+      const row = el('div', 'shop-row'); row.appendChild(el('div', 'shop-name with-spr', Sprites.img(d.id) + '<div><b>' + d.n + '</b><small>' + d.desc + ' Продажна цена на улицата: ~' + d.sell + ' € Имаш: ' + (Save.data.inv[d.id] || 0) + '</small></div>'));
+      row.appendChild(UI.btn(price + ' €', 'primary', () => {
+        if (Save.data.money < price) { SFX.play('deny'); UI.toast('Нямаш ' + price + ' € „Тогава дай шишен капак. Той струва по-малко от уважението ми.“'); return; }
         Ledger.spend(price, 'street'); Economy.add(d.id, 1); Save.data.crimes.bought++;
         SFX.play('steal'); Save.save(); UI.hud();
         UI.toast('Взе ' + d.n + '. „Не ми благодаря. Изчезвай бързо, децата гледат.“ (полицията продължава да те следи при носене!)', 4000);
